@@ -7,6 +7,15 @@ type Action = (chain: Chain, result: MinigameResult) => Promise<TxResult | void>
 export const actions: Partial<Record<ChainAction, Action>> = {
   ensureAccount: async chain => { await chain.ensureAccount(); },
   fundWithFriendbot: async chain => { await chain.ensureAccount(); return chain.fundWithFriendbot(); },
+  addTrustline: async (chain, result) => {
+    const choice = result.choice;
+    if (!choice || !('issuer' in choice)) throw new ChainError('no_path', 'No asset was cleared');
+    await chain.ensureAccount();
+    // A trustline locks 0.5 XLM; a direct link to this lesson may come before funding.
+    const xlm = Number((await chain.balances()).find(b => b.code === 'XLM')?.amount ?? 0);
+    if (xlm < 2) await chain.fundWithFriendbot();
+    return chain.addTrustline(choice);
+  },
 };
 
 export function chainAction(name: ChainAction): Action {
