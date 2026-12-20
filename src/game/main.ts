@@ -2,7 +2,7 @@ import type { Chain } from '../chain/types';
 import type { LessonId, View } from './types';
 import { LESSON_META, setUnlockAll } from './chapters';
 import { FakeWorld } from './fake-world';
-import { load, save } from './progress';
+import { load, save, STORAGE_KEY, V1_KEY } from './progress';
 import { accessible, parseRoute, route } from './router';
 import { lessons } from '../lessons/content/lessons';
 import { runLesson } from '../lessons/runner';
@@ -12,8 +12,9 @@ document.title = 'Stellar Atlas';
 const params = new URLSearchParams(location.search);
 const mock = params.get('chain') === 'mock';
 const testing = mock && params.get('test') === '1';
-const key = mock ? 'so.progress.mock' : 'so.progress';
-const p = load(key);
+// Mock progress stays apart so mock hashes never mix with testnet ones.
+const key = mock ? STORAGE_KEY + '.mock' : STORAGE_KEY;
+const p = load(key, mock ? null : V1_KEY);
 const persist = () => save(p, key);
 setUnlockAll(params.get('unlock') === 'all');
 const world = new FakeWorld();
@@ -59,14 +60,16 @@ async function display(direct = false) {
   controller = new AbortController();
   const { signal } = controller;
   if (testing) delete window.__so;
-  if (el.querySelector('[data-step=stars]') && p.resume?.step === 'stars') p.resume = null;
   const parsed = parseRoute(location.hash) ?? {screen:'title'};
   // A direct `?lesson=` link opens its game even before the map unlocks it.
   let view = direct ? parsed : accessible(parsed, p);
   if ((view.screen === 'lesson' && !lessons[view.id]) ||
       ['settings','dojo','timeline'].includes(view.screen)) view = {screen:'galaxy'};
   if (location.hash && route(view) !== location.hash) history.replaceState(null, '', route(view));
-  p.view = view;
+  // A finished attempt waits on its stars screen only while that lesson is open.
+  if (p.resume?.step === 'stars' && !(view.screen === 'lesson' && view.id === p.resume.lesson)) p.resume = null;
+  // The title is never saved as the place to continue from.
+  if (view.screen !== 'title') p.view = view;
   persist();
   el.replaceChildren();
   world.setPaused(false);
@@ -79,8 +82,14 @@ async function display(direct = false) {
       await world.showTitle();
       if (signal.aborted) return;
       const resume = p.resume;
-      el.innerHTML = `<div class="title-page"><h1>Stellar Atlas</h1><button class="primary">${resume ? 'Continue' : 'Play'}</button></div>`;
-      el.querySelector('button')!.onclick = () => navigate(resume ? {screen:'lesson',id:resume.lesson} : {screen:'galaxy'});
+      const saved = !!resume || Object.keys(p.stars).length > 0;
+      let last: View = p.view.screen === 'title' ? {screen:'galaxy'} : accessible(p.view, p);
+      if (last.screen === 'lesson') {
+        const chapter = LESSON_META[last.id].chapter;
+        last = chapter === 'final' ? {screen:'galaxy'} : {screen:'chapter', id: chapter};
+      }
+      el.innerHTML = `<div class="title-page"><h1>Stellar Atlas</h1><button class="primary">${saved ? 'Continue' : 'Play'}</button></div>`;
+      el.querySelector('button')!.onclick = () => navigate(resume ? {screen:'lesson',id:resume.lesson} : last);
       return;
     }
     case 'galaxy':

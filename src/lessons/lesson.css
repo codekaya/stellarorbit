@@ -51,3 +51,4 @@
 }
 .lesson-card .ledgers { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0; padding: 0; list-style: none }
 .lesson-card .ledgers li { background: #e2efe5; border-radius: 10px; padding: 6px 12px; font: 700 16px/1.4 var(--font-body); font-variant-numeric: tabular-nums }
+.lesson-card .sources { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; font-size: 15px }

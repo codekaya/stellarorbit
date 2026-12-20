@@ -58,7 +58,7 @@
 .palette .remove { background: transparent; box-shadow: inset 0 0 0 2px #ecd3c0 }
 .hint { min-height: 2.6em; color: #81574e; font-size: 14.5px; line-height: 1.3; text-wrap: balance; display: grid; place-items: center }
 .reserve-game .controls h2 + p { max-width: 460px }
-.reserve-game .station { height: 190px }
+.reserve-game .station { min-height: 190px }
 @media (max-width: 640px) {
   .reserve-game .controls { padding: 12px 10px; gap: 8px }
   .readout { gap: 10px; font-size: 13.5px }
@@ -67,8 +67,8 @@
   .palette button svg { width: 30px; height: 30px }
   .palette small { display: none }
   .hint { font-size: 13.5px }
-  .reserve-game .station { height: 228px }
+  .reserve-game .station { min-height: 228px }
   .reserve .waterline text, .reserve .waterline rect, .reserve .balance-mark { display: none }
   .reserve .waterline path { stroke-width: 6 }
 }
-@media (max-height: 740px) { .reserve-game .station { height: 196px } }
+@media (max-height: 740px) { .reserve-game .station { min-height: 196px } }

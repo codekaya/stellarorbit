@@ -18,7 +18,7 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
   return new Promise(resolve => {
     const controller = new AbortController();
     const { signal } = controller;
-    ctx.signal.addEventListener('abort', () => finish(false), { once: true });
+    ctx.signal.addEventListener('abort', () => finish(false), { once: true, signal });
     const f = frame(el, 'Fuel & Reserve', 'reserve-game');
     const animate = animator(signal, ctx.reduced);
     let started = performance.now(), roundStart = started;
@@ -198,7 +198,7 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
       ctx.sfx('loss');
       hud();
       f.prompt(lives ? 'One life lost. The round is yours to try again.' : 'No lives left. Back to the first plan.');
-      f.controls.innerHTML = `<h2>${title}</h2><p>${reason}</p>
+      f.controls.innerHTML = `<div role="alert"><h2>${title}</h2><p>${reason}</p></div>
         <button class="primary retry">${lives ? 'Retry round' : 'Restart game'}</button>`;
       f.get<HTMLButtonElement>('.retry').focus({ preventScroll: true });
       if (!lives) { index = 0; score = 0; lives = 3; }
@@ -215,7 +215,7 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
       svg.classList.add('won');
       draw();
       f.prompt(index === rounds.length - 1 ? 'Every plan stands. Wick lights the lantern.' : 'The plan stands above the waterline.');
-      f.controls.innerHTML = `<h2>+${gained} points</h2><p>${xlm(s.balance - minimum(s))} XLM above the minimum · ${s.actions} actions${s.surged ? ` · ${s.surged} in busy spells` : ''}</p>`;
+      f.controls.innerHTML = `<div role="status"><h2>+${gained} points</h2><p>${xlm(s.balance - minimum(s))} XLM above the minimum · ${s.actions} actions${s.surged ? ` · ${s.surged} in busy spells` : ''}</p></div>`;
       await wait(signal, ctx.reduced ? 1600 : 1100);
       if (signal.aborted) return;
       if (index === rounds.length - 1) finish(true);

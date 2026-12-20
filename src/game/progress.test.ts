@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { award, fresh, parse, starsFor } from './progress';
+import { award, fresh, load, parse, save, starsFor, STORAGE_KEY, V1_KEY } from './progress';
 import { keys } from '../lessons/content/lessons';
 import type { Lesson, Resume } from './types';
 
@@ -28,6 +28,26 @@ describe('progress load', () => {
     expect(p.muted).toBe(true);
     expect(Object.values(p.stars)).toEqual([3]);
     expect(Object.values(p.txs)).toEqual([tx]);
+  });
+});
+
+describe('progress storage', () => {
+  it('saves to so.v2.progress and reads v1 only when no v2 record exists', () => {
+    const store = new Map<string, string>();
+    globalThis.localStorage = {
+      getItem: k => store.get(k) ?? null, setItem: (k, v) => void store.set(k, v),
+    } as Storage;
+    store.set(V1_KEY, JSON.stringify({ v: 1, stars: { birth: 3 }, best: {}, submitted: {}, muted: false }));
+    expect(STORAGE_KEY).toBe('so.v2.progress');
+    const migrated = load();
+    expect(Object.values(migrated.stars)).toEqual([3]);
+    save(migrated);
+    expect(store.has(STORAGE_KEY)).toBe(true);
+    store.set(V1_KEY, 'v1 stays untouched');
+    expect(load().stars).toEqual(migrated.stars);
+    expect(store.get(V1_KEY)).toBe('v1 stays untouched');
+    expect(load(STORAGE_KEY + '.mock', null)).toEqual(fresh());
+    Reflect.deleteProperty(globalThis, 'localStorage');
   });
 });
 

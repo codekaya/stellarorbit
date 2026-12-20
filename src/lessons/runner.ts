@@ -123,17 +123,26 @@ export function runLesson(el: HTMLElement, p: Progress, lesson: Lesson, ctx: Run
           if (!load) throw new Error('Unknown game ' + lesson.minigame.id);
           const { mount } = await load();
           if (signal.aborted) return;
-          const result = await mount(el, lesson.minigame, { ...ctx, chain });
+          const result = await mount(el, lesson.minigame, { ...ctx, chain, title: lesson.title });
           if (signal.aborted) return;
           gameOver(r, lesson, result);
           save();
         }
         if (r.step === 'chain') {
-          const wait = document.createElement('div');
-          wait.className = 'pending panel';
-          wait.setAttribute('role','status');
-          wait.textContent = pendingText[lesson.chainAction!] ?? 'Writing to the ledger…';
-          el.append(wait);
+          el.dataset.step = 'chain';
+          const text = pendingText[lesson.chainAction!] ?? 'Writing to the ledger…';
+          // Over a finished game the scene keeps animating behind a small card;
+          // after a reload or Retry one card replaces whatever was shown.
+          if (el.querySelector(':scope > .path-game')) {
+            el.querySelector(':scope > .pending')?.remove();
+            const wait = document.createElement('div');
+            wait.className = 'pending panel';
+            wait.setAttribute('role','status');
+            wait.textContent = text;
+            el.append(wait);
+          } else {
+            card(lesson.title, text).setAttribute('role', 'status');
+          }
           const action = chainAction(lesson.chainAction!);
           await runAction(p, r, () => action(chain, r.result!), save);
           if (signal.aborted) return;
@@ -166,7 +175,7 @@ export function runLesson(el: HTMLElement, p: Progress, lesson: Lesson, ctx: Run
         }, false)));
         box.append(options);
       } else {
-        box.insertAdjacentHTML('beforeend', `<p><b>${r.quizFirstTry ? 'Correct!' : 'Answer'} ${quiz.options[quiz.answer]}</b></p><p>${quiz.why}</p>`);
+        box.insertAdjacentHTML('beforeend', `<p><b>${r.quizFirstTry ? 'Correct:' : 'Answer:'} ${quiz.options[quiz.answer]}</b></p><p>${quiz.why}</p>`);
         box.append(button('See stars', () => { award(p, lesson); void render(); }));
       }
       return;
@@ -182,6 +191,13 @@ export function runLesson(el: HTMLElement, p: Progress, lesson: Lesson, ctx: Run
     world.celebrate('star');
   }
 
+  // Keyboard players land on the card's main action after every step.
+  const focus = new MutationObserver(() => {
+    const main = el.querySelector<HTMLButtonElement>(':scope > .lesson-card button.primary');
+    if (main && !el.contains(document.activeElement)) main.focus({ preventScroll: true });
+  });
+  focus.observe(el, { childList: true });
+  signal.addEventListener('abort', () => focus.disconnect(), { once: true });
   el.className = 'lesson';
   void render();
 }

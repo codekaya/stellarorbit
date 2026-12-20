@@ -36,7 +36,7 @@
 .walkway.lit, .walkway[data-track="-1"] { stroke: #ffcd67 }
 .floating-key, .walker .traveler { animation: float 2.8s ease-in-out infinite }
 .walking .traveler { animation: none }
-.station { height: 164px; display: grid; align-items: center; justify-items: center }
+.station { min-height: 164px; display: grid; align-items: center; justify-items: center }
 .controls {
   display: grid;
   gap: 12px;
@@ -81,7 +81,7 @@
   .prompt { font-size: 16px; margin: 20px auto 12px; min-height: 48px; max-width: 320px }
   .status { gap: 16px; font-size: 15px }
   .status:before, .status:after { width: 24px }
-  .station { height: 210px }
+  .station { min-height: 210px }
   .controls { gap: 10px; padding: 16px 12px; font-size: 16px; border-radius: 20px }
   .turns { display: grid; grid-template-columns: auto 1fr auto; width: 100%; gap: 10px }
   .turns .walk { width: 100%; grid-column: span 3; margin: 0; border-radius: 14px }
@@ -93,7 +93,7 @@
 }
 @media (max-height: 740px) {
   .path-game { padding: 32px 0 12px }
-  .station { height: 166px }
+  .station { min-height: 166px }
   .controls { padding: 12px; gap: 8px }
   .gesture { display: none }
   .prompt { margin: 12px auto 8px }

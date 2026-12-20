@@ -2,6 +2,7 @@ import type { Chain } from '../../chain/types';
 import type { Minigame, MinigameResult } from '../../game/types';
 import { island, position, project, ringAt, tilt } from './island';
 import { answer, choices, entrance, optimum, outcome, points, rounds, trace, type Stop } from './path';
+import { wait } from './frame';
 import './path.css';
 
 export interface GameContext {
@@ -10,6 +11,7 @@ export interface GameContext {
   signal: AbortSignal;
   sfx: (sound: 'turn' | 'pickup' | 'win' | 'loss') => void;
   onWinHook?: (win: () => void) => void;
+  title?: string;                   // lesson title for the game header
 }
 
 const arrow = (clockwise: boolean) => `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -23,7 +25,7 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
   return new Promise(resolve => {
     const controller = new AbortController();
     const { signal } = controller;
-    ctx.signal.addEventListener('abort', () => finish(false), { once: true });
+    ctx.signal.addEventListener('abort', () => finish(false), { once: true, signal });
     let started = performance.now(), roundStart = started;
     let score = 0, lives = 3, index = 0;
     let round = rounds[0], turns: number[], selected: number, moves: number, par: number;
@@ -33,7 +35,7 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
     let drag: { id: number; angle: number } | undefined;
 
     el.innerHTML = `<section class="path-game">
-      <header><h1>Two Keys</h1><p class="prompt"></p>
+      <header><h1>${ctx.title ?? 'Two Keys'}</h1><p class="prompt" aria-live="polite"></p>
         <div class="status"><span class="round"></span><span class="lives"></span><span class="points"></span></div>
       </header>
       <div class="stage"></div>
@@ -152,8 +154,9 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
       ctx.sfx('loss');
       hud();
       setPrompt(lives ? 'One life lost. The round is yours to try again.' : 'No lives left. Back to the first ring.');
-      controls.innerHTML = `<h2>${title}</h2><p>${reason}</p>
+      controls.innerHTML = `<div role="alert"><h2>${title}</h2><p>${reason}</p></div>
         <button class="primary retry">${lives ? 'Retry round' : 'Restart game'}</button>`;
+      get<HTMLButtonElement>('.retry').focus({ preventScroll: true });
       if (!lives) {
         index = 0;
         score = 0;
@@ -164,9 +167,10 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
     function choose(stop: Stop) {
       const choice = choices[stop];
       phase = 'choice';
-      controls.innerHTML = `<h2>${choice.title}</h2><p>${choice.line}</p>
+      controls.innerHTML = `<div role="status"><h2>${choice.title}</h2><p>${choice.line}</p></div>
         <div class="answers">${choice.options.map((label, i) =>
           `<button data-answer="${i}"><small>${i+1}</small>${label}</button>`).join('')}</div>`;
+      get<HTMLButtonElement>('[data-answer="0"]').focus({ preventScroll: true });
       return new Promise<number>(done => { resolveChoice = done; });
     }
 
@@ -205,6 +209,7 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
             ctx.sfx('pickup');
             obj.remove();
             setPrompt(item === 'public' ? 'G… is your public address.' : 'S… signs payments. Keep it secret.');
+            if (ctx.reduced) await wait(signal, 900);
           } else {
             const index = await choose(item);
             resolveChoice = undefined;
@@ -229,8 +234,8 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
       hud();
       ctx.sfx('win');
       setPrompt('Both keys are safe.');
-      controls.innerHTML = `<h2>+${gained} points</h2><p>${moves} moves · Par ${par}</p>`;
-      await animate(900, () => {});
+      controls.innerHTML = `<div role="status"><h2>+${gained} points</h2><p>${moves} moves · Par ${par}</p></div>`;
+      await wait(signal, ctx.reduced ? 1400 : 900);
       if (signal.aborted) return;
       if (index === rounds.length - 1) finish(true);
       else { index++; start(); }

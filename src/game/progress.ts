@@ -76,11 +76,18 @@ export function parse(raw: string | null): Progress {
   } catch { return fresh(); }
 }
 
-export function load(key = 'so.progress'): Progress {
-  try { return parse(localStorage.getItem(key)); } catch { return fresh(); }
+export const STORAGE_KEY = 'so.v2.progress';
+export const V1_KEY = 'so.progress';
+
+/** Reads the v2 key; a missing v2 record falls back to the v1 key for migration only. */
+export function load(key = STORAGE_KEY, legacy: string | null = V1_KEY): Progress {
+  try {
+    const raw = localStorage.getItem(key);
+    return parse(raw ?? (legacy ? localStorage.getItem(legacy) : null));
+  } catch { return fresh(); }
 }
 
-export function save(p: Progress, key = 'so.progress') {
+export function save(p: Progress, key = STORAGE_KEY) {
   try { localStorage.setItem(key, JSON.stringify(p)); } catch { /* Continue in memory. */ }
 }
 

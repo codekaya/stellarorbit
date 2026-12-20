@@ -4,8 +4,24 @@ import type { Lesson, Resume } from '../game/types';
 const ledgerUrl = 'https://stellar.expert/explorer/testnet/ledger/';
 const esc = (s: string) => s.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
 
-function sourceLabel(url: string) {
-  return url.includes('developers.stellar.org') ? 'Stellar docs' : 'Source';
+export function sourceLabel(url: string) {
+  const host = new URL(url).hostname.replace(/^www\./, '');
+  if (host === 'developers.stellar.org') return 'Docs: ' + (new URL(url).pathname.split('/').filter(Boolean).pop() ?? 'stellar').split('-')[0];
+  if (host === 'stellar.org') return 'Stellar blog';
+  if (host === 'github.com' && url.includes('stellar-docs')) return 'Stellar docs change';
+  return host;
+}
+
+/** Every source of the lesson, de-duplicated labels numbered. */
+export function sourceLinks(urls: string[]) {
+  const seen = new Map<string, number>();
+  return urls.map(url => {
+    const label = sourceLabel(url);
+    const n = (seen.get(label) ?? 0) + 1;
+    seen.set(label, n);
+    const text = urls.filter(u => sourceLabel(u) === label).length > 1 ? `${label} ${n}` : label;
+    return `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${text} ↗</a>`;
+  }).join('');
 }
 
 // One card for every lesson: a tx hash, caught ledgers, or the player's address.
@@ -34,5 +50,5 @@ export function proofCard(box: HTMLElement, lesson: Lesson, r: Resume, chain: Ch
     body = '';
   }
   box.innerHTML = `<div class="eyebrow">${kicker}</div><h1>${title}</h1>${body}<p>${lesson.proof}</p>
-    <a href="${esc(lesson.sources[0])}" target="_blank" rel="noopener noreferrer">${sourceLabel(lesson.sources[0])} ↗</a>`;
+    <div class="sources" role="group" aria-label="Sources">${sourceLinks(lesson.sources)}</div>`;
 }
