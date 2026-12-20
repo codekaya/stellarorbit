@@ -100,3 +100,16 @@ export function closing(quotes: (PathQuote | undefined)[]): Lane {
 
 export const points = (received: number, best: number) =>
   best > 0 ? Math.max(0, Math.round(1000 * received / best)) : 0;
+
+/** One fewest-turns set of spans to press so `lane` opens (order does not matter). */
+export function solution(level: Level, state: boolean[], lane: Lane): number[] | null {
+  const n = level.spans.length;
+  let best: number[] | null = null;
+  for (let mask = 0; mask < 1 << n; mask++) {
+    const picks: number[] = [];
+    let st = state;
+    for (let i = 0; i < n; i++) if (mask & 1 << i) { picks.push(i); st = press(level, st, i); }
+    if ((!best || picks.length < best.length) && laneOpen(level, st, lane)) best = picks;
+  }
+  return best;
+}

@@ -4,8 +4,9 @@ import type { GameContext } from './donen-yol';
 import { wanderer } from './island';
 import { animator, frame } from './frame';
 import { drum, drumDefs, ease, gameKey } from './scene';
+import { coach, howTo } from './coach';
 import {
-  closing, delivered, depths, laneOpen, laneQuotes, levels, linked, par, points, press,
+  closing, delivered, depths, laneOpen, laneQuotes, levels, linked, par, points, press, solution,
   type Lane, type Level,
 } from './bridges';
 import './kur-koprusu.css';
@@ -178,6 +179,20 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
     const lane = (l: Lane) => l === closed ? 'closed' : lanes[l] ? 'live' : 'dry';
 
     function hud() { f.hud(index + 1, 3, lives, score); }
+    const name = (l: Lane) => l === 1 ? 'direct' : `${stops[l === 0 ? 0 : 1]}`;
+    function hint(): string | null {
+      if (phase !== 'turn') return null;
+      const best = bestLane();
+      const ready = open().filter(l => out(l) >= minimum());
+      if (ready.length) return `The ${name(ready[0])} route is lined up and pays enough. Press Send.`;
+      if (open().length) return `That open route pays under the minimum. Line up the ${name(best)} route instead.`;
+      const plan = solution(level, state, best);
+      if (!plan?.length) return null;
+      svg.querySelectorAll('.span.hinted').forEach(g => g.classList.remove('hinted'));
+      svg.querySelector(`[data-span="${plan[0]}"]`)?.classList.add('hinted');
+      return `The ${name(best)} route pays most. Turn the pulsing bridge (${plan.length} turn${plan.length === 1 ? '' : 's'} to go).`;
+    }
+    const tips = coach(f.get('.station'), signal, hint);
 
     async function load() {
       f.prompt('Reading the live order books…');
@@ -196,6 +211,19 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
         controller.abort();
         return reject(new ChainError('no_path', 'No live route through these islands'));
       }
+      start();
+      tips.hide();
+      phase = 'load';
+      f.prompt('Get the most USDC for your XLM.');
+      await howTo(f.controls, 'How to play', [
+        { art: '<rect x="-20" y="2" width="10" height="16" rx="2" fill="#e6c9b5"/><rect x="-5" y="-14" width="10" height="32" rx="2" fill="#f2a65a"/><rect x="10" y="-4" width="10" height="22" rx="2" fill="#e6c9b5"/>',
+          text: 'Compare the three routes. Each shows the USDC it delivers.' },
+        { art: '<g transform="rotate(-30)"><rect x="-20" y="-6" width="40" height="12" rx="3" fill="#fff2cf" stroke="#397377" stroke-width="2"/></g><path d="M14-18a20 20 0 0 1 6 16M20-2l-6-2M20-2l2-6" fill="none" stroke="#f08a3c" stroke-width="3" stroke-linecap="round"/>',
+          text: 'Tap a crosswise bridge to turn it. A dashed arrow turns one more bridge.' },
+        { art: '<path d="M-22 10H6" stroke="#ffcd67" stroke-width="10" stroke-linecap="round"/><path d="M6 10H18M12 4l7 6-7 6" fill="none" stroke="#33475b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-14" cy="-10" r="7" fill="#f08a3c"/>',
+          text: 'When the best route glows gold end to end, press Send.' },
+      ], signal);
+      if (signal.aborted) return;
       started = performance.now();
       start();
     }
@@ -224,11 +252,12 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
         </div>
         <div class="gesture">Tap a bridge to turn it. Arrows show bridges that turn together.</div>`;
       f.prompt([
-        'Line up the bridges for the route that pays the most USDC.',
-        `Now ${level.amount.toLocaleString('en-US')} XLM. Shallow bridges lose more on the way.`,
-        'Live quotes again. Watch the stops: one may close.',
+        `Goal: open the route that pays the most USDC for 10 XLM, within ${limit} moves.`,
+        `Goal: send 2,000 XLM and receive at least ${fmt(minimum())} USDC. Shallow bridges lose more.`,
+        `Goal: send 10 real XLM for the most USDC within ${limit} moves. One stop will close.`,
       ][index]);
       update();
+      tips.start();
     }
 
     function chips() {
@@ -294,7 +323,9 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
       selected = i;
       const group = linked(level, i);
       const from = group.map(rest);
+      const before = par(level, state, bestLane());
       state = press(level, state, i);
+      svg.querySelectorAll('.span.hinted').forEach(g => g.classList.remove('hinted'));
       moves++;
       const token = ++anim;
       ctx.sfx('turn');
@@ -303,6 +334,9 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
       }).then(() => { if (token === anim && !signal.aborted) group.forEach(j => plank(j, rest(j))); });
       if (level.closes && closed === null) closeStop();
       update();
+      const after = par(level, state, bestLane());
+      if (after > before && closed === null || after > before + 1) tips.wrong(`That turn pushed the ${name(bestLane())} route further away. ${hint() ?? ''}`.trim());
+      else tips.poke();
       if (moves >= limit && !open().length)
         lose('Out of moves', 'Every bridge you turn also turns the ones its arrows point to. Plan the order first.');
     }
@@ -322,6 +356,7 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
     }
 
     function lose(title: string, reason: string) {
+      tips.hide();
       lives--;
       phase = 'lost';
       ctx.sfx('loss');
@@ -363,6 +398,7 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
         if (l === -1 || signal.aborted) return;
       }
       const chosen = l as Lane;
+      tips.hide();
       phase = 'send';
       update();
       f.controls.innerHTML = `<div role="status">Converting on the way ${laneName(chosen, stops)}…</div>`;
