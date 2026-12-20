@@ -8,12 +8,15 @@
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "setup:testnet": "node scripts/setup-testnet.ts",
+    "deploy:contract": "bash scripts/deploy-contract.sh"
   },
   "dependencies": {
     "@stellar/stellar-sdk": "^17.5.0"
   },
   "devDependencies": {
+    "@types/node": "24.19.5",
     "typescript": "^7.1.2",
     "vite": "^8.4.4",
     "vitest": "^5.1.2"
