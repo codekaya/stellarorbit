@@ -7,7 +7,7 @@
 - T1 (`t1-chain`) main'de, testnet'te çalışıyor. `t2-game` görseli reddedildi; yalnız progress/sfx/tx/e2e mantığı taşınabilir.
 - W0 CP1 agy düzeltmeleri hazır (`w0-contracts`). MockChain aynı oturumda sıfırlama ve anahtar değişimini izliyor. HUD tıklama önceliği düzeltildi. Tip kontrolü, derleme, 32 test ve Chromium fare/dokunma kontrolü geçti. 1 canlı test atlandı.
 
-- W2 CP1 (`w2-lessons`): ders koşucusu, ilerleme, yönlendirme, FakeWorld ve `donen-yol` c1-keys'te uçtan uca oynanıyor (mock); orkestratör onayı bekleniyor. Oyun adı: Stellar Atlas.
+- W2 CP1 onaylandı. CP2'de Claude payı (rezerv-butce, yeter-cogunluk, gumruk + ortak "How to play"/ipucu kalıbı) `w2-lessons`'ta hazır; diğer üç oyun `w2b-games`'te. Oyun adı: Stellar Atlas.
 
 ## Kararlar (Yusuf, 2026-12-20)
 - Müfredat onaylı: 4 bölüm, 25 ders + Final (Meridian Lisbon), 73 olaylık 2026 zaman çizelgesi.
