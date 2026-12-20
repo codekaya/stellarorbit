@@ -1,7 +1,8 @@
 # STATE
 
 ## Şu an
-- v2 tasarım: `docs/superpowers/specs/2026-12-20-stellar-orbit-v2-design.md`. Plan: `docs/superpowers/plans/2026-12-20-stellar-orbit-v2.md`. Görevler: `docs/tasks/w1-world3d.md`, `docs/tasks/w2-lessons.md`.
+- v2 tasarım: `docs/superpowers/specs/2026-12-20-stellar-orbit-v2-design.md`. Plan: `docs/superpowers/plans/2026-12-20-stellar-orbit-v2.md`. Görevler: `docs/tasks/w0-contracts.md`, `docs/tasks/w1-world3d.md`, `docs/tasks/w2-lessons.md`.
+- agy plan review (`docs/reviews/plan-v2-agy.md`, 17 bulgu) spec, plan, görevler ve AGENTS.md'ye uygulandı.
 - İçerik: `docs/content/stellar-2026.md` (14 kart) + `docs/content/stellar-2026-timeline.md` (73 olay).
 - T1 (`t1-chain`) main'de, testnet'te çalışıyor. `t2-game` görseli reddedildi; yalnız progress/sfx/tx/e2e mantığı taşınabilir.
 
@@ -12,17 +13,16 @@
 - Kodu Codex (GPT-6.3 Astra) yazar; her plan ve kod değişikliğini agy review eder (yedek Claude).
 - UI vekil çıtası: fits:true ve puan ≥ 8.
 - Çalışma geri bildirimle: her görevde DUR-BEKLE kontrol noktaları; ajan onay mesajı olmadan sonrakine geçmez.
+- Final süresi yerel kalır; `PlanetId` donmuş kalır. W0 sözleşmesini Codex yazar (`w0-contracts`), agy review → main.
+- W2 sırası dikey dilim: CP3'te Ch1 uçtan uca teslim edilebilir (gift, dojo, settings, e2e).
 - Eski kararlar geçerli: arka uç yok, testnet, anahtar tarayıcıda, İngilizce, repo public, telifli karakter yok, köprü XLM'den başlar.
 
 ## Sıradaki
-1. agy plan review (spec + plan + iki görev dosyası).
-2. W0 sözleşme (orkestratör, main): types/chapters/api, main.ts, index.html iskeleti, fontlar, bağımlılıklar, playwright config; AGENTS.md tasarım çıtasını v2'ye güncelle.
-3. W1 + W2 paralel (Codex, ayrı worktree), kontrol noktası kontrol noktası.
-4. W3 entegrasyon + GitHub Pages + README + teslim (Build Your Bridge 2026-12-21 02:59 UTC).
+1. W0 sözleşme (Codex, `w0-contracts`): types/chapters/api, stub'lar, main.ts, index.html iskeleti, fontlar, bağımlılıklar, playwright config, MockChain kalıcılığı → agy review → main.
+2. W1 + W2 paralel (Codex, ayrı worktree), kontrol noktası kontrol noktası.
+3. W3 entegrasyon + GitHub Pages + README + teslim (Build Your Bridge 2026-12-21 02:59 UTC).
 
 ## Açık sorunlar
-- Final süresi Soroban'a yazılacaksa `PlanetId` (donmuş) genişlemeli; karar orkestratörde.
-- AGENTS.md hâlâ piksel karakter kuralını yazıyor (W0'da düzeltilecek).
 - Yusuf'un Passport'ta GitHub bağlantısı ve takımı yok (teslim için şart).
 - Full Orbit çift teslim kuralı doğrulanmadı.
 - İlk commit geçmişinde araştırma notları duruyor; geçmiş yeniden yazımı Yusuf'a soruldu.

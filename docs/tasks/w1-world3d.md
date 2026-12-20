@@ -21,38 +21,58 @@ export interface World {
   showChapter(id: ChapterId, progress: Progress): Promise<void>;
   focusLesson(id: LessonId): Promise<void>;
   showTimeline(progress: Progress): Promise<void>;
+  showGift(): Promise<void>;
   celebrate(kind: 'star' | 'chapter'): void;
+  setMotion(mode: Progress['motion']): void;
+  setPaused(paused: boolean): void;
   onPick(cb: (target: PickTarget) => void): void;
 }
 ```
 Plus `src/world/index.ts`: `export function createWorld(): Promise<World>` (dynamic-imports three.js; returns the DOM fallback world when WebGL is unavailable). Semantics from the spec: promises resolve when the camera move ends (≤ 1.2 s, instant under reduced motion), never reject, a new call interrupts the old move. Lesson/chapter states come from `lessonState` / `chapterState` in `src/game/chapters.ts`; palettes, titles, NPC looks and seeds from `CHAPTERS`, `LESSON_META`, `HOME_PALETTE`, `FINAL_PALETTE`. Timeline pedestal glow: month = `Number(id.slice(0, 2))` for ids in `progress.events`.
 
+Required behaviour (from the agy plan review, `docs/reviews/plan-v2-agy.md`):
+- **`focusLesson(id)` standalone:** it must build the lesson's chapter scene and palette by itself when called without a prior `showChapter`/`showGalaxy` (direct `#/lesson/<id>` or a reload).
+- **Keyboard:** every map label (Galaxy chapters + festival, Chapter islands, Timeline months) is a focusable `<button>`; Enter/Space calls the `onPick` callback. Tab order follows the map order.
+- **`showGift()`:** the wanderer on the hero island (home palette) receives a parcel; resolves when the move ends.
+- **`setMotion(mode)`:** applies at once; `'system'` follows `prefers-reduced-motion`; `'reduce'` = cuts/cross-fades and no bobbing.
+- **`setPaused(paused)`:** `true` stops the render loop and keeps the last frame (the game calls it while a mini-game, Settings or Dojo overlay is open); `false` resumes.
+- **Frustum fit:** the orthographic frustum fits the visible islands' 3D bounding box in both directions (`zoom = Math.min(viewW / boxW, viewH / boxH)` with a margin), so 390×844 portrait and 1440×900 both show every island; chapter islands may use a vertical S-curve on portrait.
+- **Mobile labels:** at 390 px the Chapter map shows the full title label only on the current and the selected/focused island; the others get a small number + stars badge. No label overlaps anywhere.
+- **Labels:** positioned with `transform: translate3d(...)` only (never `left`/`top`), from each island's fixed centre without the bob offset.
+- **Look:** no blob shadow under floating islands (only under characters/NPCs/objects standing on an island). Use each palette's `roof` colour for roofs, door recesses and finials and its `stripes` as horizontal layer bands on the island body. Merged island geometry uses one material with `vertexColors: true` (or the 3-tone face-normal shader reading vertex colours).
+- **One WebGL context:** the world's renderer is the only one in the page.
+
 ## Kapsam
 ### Dokunulacak
-`src/world/**` (scene, island kit, character, camera director, layouts, DOM labels, `fallback.ts`, `demo.ts` harness, `index.ts`), `public/world/**` (if any static asset is needed), `tests/world/**` (Playwright screenshots, perf check), `src/world/**/*.test.ts`.
+`src/world/**` (scene, island kit, character, camera director, layouts, DOM labels, `fallback.ts`, `demo.ts` harness replacing the W0 stub, `index.ts`), `public/world/**` (if any static asset is needed), `tests/world/**` (Playwright screenshots, perf check), `src/world/**/*.test.ts`.
 
 ### Dokunulmayacak
 `src/chain/**`, `src/game/**`, `src/lessons/**`, `src/main.ts`, `index.html`, `package.json`, `playwright.config.ts`, `public/fonts/`, `src/theme.css`, `src/world/api.ts`. If you need a dependency or a contract change, ask the orchestrator (`hc send t8g`) and wait.
 
 ## Kabul
 - `npm run typecheck && npm test && npm run build` pass; `npx playwright test tests/world` passes.
-- `?world=demo` shows every screen without lessons (buttons to switch: title, galaxy, each chapter with a sample progress, focus on each lesson, timeline, celebrate), with a sample `Progress` where some lessons are done, one current, the rest locked.
-- Screenshots at 390 and 1440 saved to `/tmp/stellarorbit-shots/w1/` as `<mobile|desktop>-<title|galaxy|chapter-ch1|chapter-ch3|lesson-c1-keys|lesson-final|timeline>.png`.
+- `?world=demo` shows every screen without lessons (buttons to switch: title, galaxy, each chapter with a sample progress, focus on each lesson, timeline, gift, celebrate, motion, pause), with a sample `Progress` where some lessons are done, one current, the rest locked.
+- Clean mode: `?world=demo&screen=<title|galaxy|chapter-ch1..ch4|lesson-<LessonId>|timeline|gift>&chrome=0` opens that screen directly with the dev button bar hidden. All screenshots and the vekil review use this mode.
+- Screenshots at 390 and 1440 saved to `/tmp/stellarorbit-shots/w1/` as `<mobile|desktop>-<title|galaxy|chapter-ch1|chapter-ch3|lesson-c1-keys|lesson-final|timeline|gift>.png`.
+- Playwright checks: `focusLesson` on a fresh page (no prior `showChapter`) shows the right island and palette; Tab + Enter on a map label fires `onPick`; no two visible labels overlap at 390 px; `setPaused(true)` stops frames (render count stays constant).
 - Budget: `renderer.info.render.calls ≤ 120` and `triangles ≤ 80000` on every screen (asserted in the Playwright test via a dev-only `window.__soWorldInfo()`); fps logged to the console on a 4× CPU-throttled run (reported, not gated: the VPS has no GPU).
 - Reduced motion: moves become cut/cross-fade, bobbing stops. Context loss (`WEBGL_lose_context`) switches to the fallback and stays usable.
 - Self-check: open your screenshots next to `05-monument-valley-2.jpg` and fix anything that looks generic, flat, crowded, dark or unlike the reference before reporting.
 
 ## Kontrol noktaları (STOP-AND-WAIT)
-At each checkpoint: commit, push, `hc send t8g 'w1: checkpoint N hazır'` (add the screenshot paths), then STOP. Continue only after an explicit approval or feedback message from the orchestrator. Never start the next checkpoint on your own.
-1. **Title only:** one hero island in Monument Valley style with real 3D depth (orthographic isometric camera, flat 3-tone pastel shading, fog, parallax clouds, bobbing, the wanderer), slow camera orbit, skeleton → canvas without a jump. Screenshots `*-title.png`.
-2. **Galaxy + Chapter map:** four archipelagos, festival island, timeline ring position, lesson islands linked by stairs/bridges, done/current/locked looks, DOM labels, picking. Screenshots `*-galaxy.png`, `*-chapter-*.png`.
-3. **Lesson zoom + Timeline:** `focusLesson` with NPCs (colour, hat, accessory from `LESSON_META`), wanderer walk, Timeline ring with 12 pedestals, `celebrate`, fallback, perf test. Remaining screenshots.
+At each checkpoint: run that checkpoint's gate line, commit, push, `hc send t8g 'w1: checkpoint N hazır'` (add the screenshot paths), then STOP. Continue only after an explicit approval or feedback message from the orchestrator. Never start the next checkpoint on your own.
+1. **Title only:** one hero island in Monument Valley style with real 3D depth (orthographic isometric camera, flat 3-tone pastel shading, fog, parallax clouds, bobbing, the wanderer, `roof` contrast and layer stripes), slow camera orbit, skeleton → canvas without a jump. Screenshots `*-title.png`.
+   Gate: `npm run typecheck && npm run build` + `src/world` unit tests + title screenshots (clean mode). Not the full `Kabul`.
+2. **Galaxy + Chapter map:** four archipelagos, festival island, timeline ring position, lesson islands linked by stairs/bridges, done/current/locked looks, frustum fit, DOM labels as keyboard buttons (mobile: title only on current/selected), picking. Screenshots `*-galaxy.png`, `*-chapter-*.png`.
+   Gate: typecheck + build + unit tests + galaxy/chapter screenshots + the label-overlap and keyboard-pick Playwright checks. Not the full `Kabul`.
+3. **Lesson zoom + Timeline:** standalone `focusLesson` with NPCs (colour, hat, accessory from `LESSON_META`), wanderer walk, Timeline ring with 12 pedestals, `showGift`, `celebrate`, `setMotion`, `setPaused`, fallback, perf test. Remaining screenshots.
+   Gate: the full `Kabul` above.
 
 ## Çıktı
 Branch `w1-world3d` pushed. Update `## Durum` with screenshot paths, budget numbers per screen and known gaps. Report with `hc send t8g 'w1: …'`.
 
 ## Durum
-bekliyor (W0 contract on `main` first)
+bekliyor (W0 `w0-contracts` merged to `main` first)
 
 ## Sorular
 -

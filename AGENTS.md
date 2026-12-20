@@ -1,23 +1,30 @@
 # Stellar Orbit
 
-Stellar'ı oyunla tanıtan piksel sanat web oyunu. İki hackathon'a teslim:
+Stellar'ı ve Stellar'ın 2026'sını oyunla öğreten, Monument Valley 2 tarzı 3D web oyunu. İki hackathon'a teslim:
 - Build Your Bridge (Stellar Passport), son teslim 2026-12-21 02:59 UTC
 - Stellar Hacks: Full Orbit (DoraHacks), ~2026-12-29
 
-Tasarım: `docs/superpowers/specs/2026-12-20-stellar-orbit-design.md`. Görevler: `docs/tasks/`.
+Tasarım (v2): `docs/superpowers/specs/2026-12-20-stellar-orbit-v2-design.md`. Plan: `docs/superpowers/plans/2026-12-20-stellar-orbit-v2.md`. Görevler: `docs/tasks/` (W0 → W1 + W2 → W3). Review'lar: `docs/reviews/`.
 
 ## Kurallar
 - Repo PUBLIC: sır (secret key, API key) asla commit edilmez. Testnet issuer/seed anahtarları yalnız yerel `.env` ya da `~/.config/stellarorbit/` altında.
-- `dojoduelcharacters/` commit edilmez. Oyunda yalnız tasarım belgesindeki genel karakter listesi kullanılır (ünlü/telifli karakter yok).
-- Oyun dili İngilizce. Ağ: testnet.
+- `dojoduelcharacters/` commit edilmez ve oyunda kullanılmaz. Karakterler özgün geometrik gezgin figürler (ünlü/telifli karakter yok, Ida benzeri yok).
+- Oyun dili İngilizce, oyun metninde em dash yok. Ağ: testnet.
+- Çalışma: Kod Codex yazar; her plan ve kod agy review'undan geçer (yedek: review-claude); UI vekil fits:true ve ≥8; her kontrol noktasında dur ve Yusuf'un onayını bekle.
 
 ## Komutlar
 - `npm run dev` — geliştirme sunucusu (`?chain=mock|testnet`)
-- `npm run typecheck`, `npm test`, `npm run build`
-- `src/chain/types.ts` sözleşmesi donmuş; değişiklik orkestratör onayıyla.
+- `npm run typecheck`, `npm test`, `npm run build`, `npm run e2e` (Playwright, `http://localhost:5199/stellarorbit/`)
+- Dünya test sahnesi: `?world=demo&screen=<ad>&chrome=0` (vekil ve ekran görüntüleri bu temiz modda).
+- Donmuş sözleşme (değişiklik orkestratör onayıyla): `src/chain/**`, `src/game/types.ts`, `src/game/chapters.ts`, `src/world/api.ts`, `src/main.ts`, `index.html`, `package.json`, `playwright.config.ts`, `public/fonts/`, `src/theme.css`.
 
 ## Tasarım çıtası
-Brain `profile/design-taste.md` → `## Çıta` 10 kuralı geçerli; özellikle açık ve sıcak tema (koyu/neon uzay yok), AI/jenerik görünmeyen emekli piksel sanat, açılışta canlı, kalabalık değil, lag/zıplama yok. Piksel karakterler 11x16, tamsayı ölçek, pixelated. Mobil 390 px + masaüstü 1440 px. Seçilen referans (Yusuf, 2026-12-20): Unpacking, Monument Valley 2, Islanders — brain `references/design/2026-12-20-stellarorbit/`. Ağır piksel görünüm istenmedi: dünya, arayüz ve yazı yumuşak/modern; piksel karakterler yalnız küçük figür.
+Brain `profile/design-taste.md` → `## Çıta` 10 kuralı geçerli; özellikle açık ve sıcak tema (koyu/neon uzay yok), AI/jenerik görünmeyen, açılışta canlı, kalabalık değil, lag/zıplama yok, yüklenirken iskelet.
+- Yön: Monument Valley 2 tarzı gerçek 3D (three.js, ortografik izometrik kamera, düz gölgeli pastel, sis + bulut katmanlarıyla derinlik). Bölüm paletleri spec'te; koyu-yumuşak çatı/kapı kontrastı ve ada gövdesinde pastel katman şeritleri.
+- Karakterler: özgün geometrik gezgin figürler (koni gövde, küre baş, şapka, atkı; yüz yok). Piksel sanat yok.
+- Yazı: Fraunces (başlık) + Nunito (gövde), kendi sunucumuzda. Arayüz paneli krem, yuvarlak, yumuşak gölge.
+- Mobil 390 px + masaüstü 1440 px ikisi de birinci sınıf; dokunma + klavye; azaltılmış hareket.
+- Seçilen referans (Yusuf, 2026-12-20): ana Monument Valley 2 (`05-monument-valley-2.jpg`), ikincil Unpacking ve Islanders; brain `references/design/2026-12-20-stellarorbit/`.
 
 ## Tasarım vekili (akış B)
 UI işini bitirince Yusuf'a vermeden önce vekile göster. İzin: Bash için `/home/kaya/projects/brain/bin/brain review:*`, `/home/kaya/projects/brain/bin/brain measure:*` ve `/home/kaya/projects/brain/bin/brain verdict:*` (Claude: `--allowedTools` ya da settings permissions.allow). İzin atlama modları (bypass/yolo) kullanma.
