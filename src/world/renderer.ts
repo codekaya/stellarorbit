@@ -171,8 +171,9 @@ export function world(): GlWorld {
     const model = observatory();
     const bounds = orbitBounds(model.group);
     const drop = gift ? parcel() : undefined;
-    const landing = new Vector3(2.45,.05,2.3);
+    const landing = new Vector3(2.5,.05,1.45);
     if (drop) {
+      drop.box.scale.setScalar(1.7);
       drop.box.position.copy(landing);
       drop.canopy.position.copy(landing);
       model.group.add(drop.box,drop.canopy);
@@ -189,7 +190,7 @@ export function world(): GlWorld {
       const y = 4.2*(1-k);
       drop.box.position.set(landing.x + .25*Math.sin(k*turn*1.5)*(1-k), landing.y + y, landing.z);
       drop.canopy.position.copy(drop.box.position);
-      drop.canopy.scale.setScalar(Math.max(.001,1-Math.max(0,k-.85)/.15));
+      drop.canopy.scale.setScalar(1.7*Math.max(.001,1-Math.max(0,k-.85)/.15));
     }
     place(gift ? 0 : 1);
     return {

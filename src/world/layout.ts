@@ -2,15 +2,16 @@ import { Box2, Mesh, Vector2, Vector3, type Object3D, type OrthographicCamera } 
 import { Masonry } from './stone';
 import type { Palette } from '../game/chapters';
 
-export function locations(galaxy: boolean, count: number, portrait: boolean) {
+// `short` is a landscape phone: a flatter path and a wider galaxy.
+export function locations(galaxy: boolean, count: number, portrait: boolean, short = false) {
   if (galaxy) {
-    const x = portrait ? 4.52 : 9.5, y = portrait ? 11.6 : 4.68;
+    const x = portrait ? 4.52 : short ? 12.6 : 9.5, y = portrait ? 11.6 : short ? 4.3 : 4.68;
     return [[-x,y], [x,y], [-x,-y], [x,-y], [0,.82]];
   }
   return Array.from({length:count}, (_,i) => {
     const step = i - (count-1)/2;
     if (portrait) return [i%2 ? 3.65 : -3.65, -step * 4.8];
-    return [step*5.19, Math.sin(Math.PI*i/2)*4.22];
+    return [step*5.19, Math.sin(Math.PI*i/2)*(short ? 1.5 : 4.22)];
   });
 }
 

@@ -44,7 +44,15 @@ export interface Frame { x: number; y: number; zoom: number }
 
 // Where the wanderer stops, and where the lesson's keeper waits, on the
 // open middle of every island style.
-const ARRIVE = new Vector3(.62,0,.5), KEEPER = new Vector3(-.12,0,.08), GATE = new Vector3(1.38,0,1.18);
+// Both are spread across the screen so the two figures never stand in line.
+function spots(seed: number) {
+  const steps = [2,4,6].includes(seed % 7) && seed < 500;
+  return {
+    keeper: new Vector3(.05,0,.75),
+    arrive: steps ? new Vector3(.2,0,-.15) : new Vector3(.75,0,.05),
+    gate: new Vector3(1.32,0,1.3),
+  };
+}
 
 export function mapView(el: HTMLElement, camera: OrthographicCamera, chapter: ChapterId | null,
                         progress: Progress, pick: (target: PickTarget) => void) {
@@ -77,45 +85,68 @@ export function mapView(el: HTMLElement, camera: OrthographicCamera, chapter: Ch
   let bridges: ReturnType<typeof stairs> | undefined;
   let points: Vector3[] = [];
   let coords: number[][] = [];
-  let w = 0, h = 0, portrait = false;
+  let w = 0, h = 0, portrait = false, short = false;
   let home: Frame = { x:0, y:0, zoom:1 };
   const view: Frame = { ...home };
   let focused = -1;
   let keeper: ReturnType<typeof figure> | undefined;
-  let walk = { from: new Vector3(), at: 0 };
+  let walk = { at: 0, ...spots(101) };
   const base = camera.position.clone();
   const up = new Vector3(0,1,0).applyQuaternion(camera.quaternion);
   const right = new Vector3(1,0,0).applyQuaternion(camera.quaternion);
   const xy = new Vector3();
 
-  function positionLabels() {
-    if (focused >= 0) return;
+  let sizes: { w: number; h: number }[] = [];
+
+  // Class changes and size reads happen together, only when a label can
+  // change size (resize, focus, fonts arriving), never on every move frame.
+  function measure() {
+    labels.forEach((button,i) => {
+      const expanded = current === i || button === document.activeElement;
+      button.classList.toggle('compact',!!chapter && (portrait || short) && !expanded);
+    });
+    sizes = [...labels,...(timeline ? [timeline] : [])]
+      .map(button => ({ w: button.offsetWidth, h: button.offsetHeight }));
+  }
+
+  function positionLabels(remeasure = false) {
+    if (focused >= 0 || !points.length) return;
+    if (remeasure || !sizes.length) measure();
     points.forEach((point,i) => {
       xy.copy(point).project(camera);
       let x = w*(1+xy.x)/2;
       let y = h*(1-xy.y)/2;
       const button = labels[i];
-      if (!portrait) button.classList.remove('compact');
+      const size = sizes[i];
       if (chapter && portrait) {
-        const expanded = current === i || button === document.activeElement;
-        button.classList.toggle('compact',!expanded);
+        const expanded = !button.classList.contains('compact');
         const dir = x < w/2 ? 1 : -1;
-        x += dir * (expanded ? 3.02 * camera.zoom + button.offsetWidth/2 : 3.96 * camera.zoom);
+        x += dir * (expanded ? 3.02 * camera.zoom + size.w/2 : 3.96 * camera.zoom);
       } else {
         const festival = !chapter && i===4;
         // Upper islands on the desktop zigzag carry their label above the
         // towers, so it never sits on the stairs leaving the island below.
-        if (chapter && coords[i][1] > 1) y -= 4.35*camera.zoom + button.offsetHeight/2;
-        else y += (festival ? 3.1 : 2.67)*camera.zoom + button.offsetHeight/2;
-        if (festival && timeline) place(timeline,x,y+button.offsetHeight+6);
+        // On a landscape phone the path is flat and labels alternate sides.
+        const above = chapter && (short ? i%2 === 1 : coords[i][1] > 1);
+        if (above) y -= 4.35*camera.zoom + size.h/2;
+        else y += (festival ? 3.1 : 2.67)*camera.zoom + size.h/2;
+        if (festival && timeline) {
+          // Short screens put the Timeline tag beside the festival tag.
+          if (short) {
+            x -= sizes[5].w/2 + 4;
+            place(timeline,x+size.w/2+sizes[5].w/2+8,y);
+          } else place(timeline,x,y+size.h/2+sizes[5].h/2+6);
+        }
       }
-      const edge = button.offsetWidth/2+6;
+      const edge = size.w/2+6;
       place(button,Math.min(w-edge,Math.max(edge,x)),y);
     });
   }
 
-  layer.addEventListener('focusin',positionLabels);
-  layer.addEventListener('focusout',positionLabels);
+  const refresh = () => positionLabels(true);
+  void document.fonts?.ready.then(() => { if (layer.isConnected) refresh(); });
+  layer.addEventListener('focusin',refresh);
+  layer.addEventListener('focusout',refresh);
 
   function apply(frame: Frame) {
     Object.assign(view,frame);
@@ -131,7 +162,7 @@ export function mapView(el: HTMLElement, camera: OrthographicCamera, chapter: Ch
   function closeUp(i: number): Frame {
     if (!coords.length) return home;
     const size = items[i].model.scale.x;
-    const zoom = Math.min(w*.62/(4.9*size), h*.44/(6.6*size));
+    const zoom = Math.min(w*.7/(4.9*size), h*(portrait ? .44 : .54)/(6.6*size));
     const [u,v] = coords[i];
     return { x:u, y:v + .7*size - (h/2 - h*(portrait ? .4 : .43))/zoom, zoom };
   }
@@ -142,8 +173,9 @@ export function mapView(el: HTMLElement, camera: OrthographicCamera, chapter: Ch
     w=width;
     h=height;
     portrait = h > w || w < 720;
+    short = !portrait && h < 520;
     layer.classList.toggle('portrait',portrait);
-    coords = locations(!chapter,items.length,portrait);
+    coords = locations(!chapter,items.length,portrait,short);
     points = coords.map(([x,y]) => centre(camera,x,y));
     items.forEach(({model},i) => model.position.copy(points[i]));
     if (ring) ring.position.copy(points[4]);
@@ -169,7 +201,7 @@ export function mapView(el: HTMLElement, camera: OrthographicCamera, chapter: Ch
     if (chapter && !portrait) {
       // Desktop zigzag: labels sit above the upper row and below the lower
       // row, so fit the content band between the header and the bottom edge.
-      const header = 128, above = 66, below = 70, foot = 16;
+      const header = short ? 84 : 128, above = short ? 50 : 66, below = short ? 54 : 70, foot = short ? 8 : 16;
       const band = height - header - above - below - foot;
       zoom = Math.min((width-pad)/(2*halfW), band/(box.max.y-box.min.y+.3));
       const middle = header + above + band/2;
@@ -180,6 +212,7 @@ export function mapView(el: HTMLElement, camera: OrthographicCamera, chapter: Ch
     camera.right=width/2;
     camera.top=height/2;
     camera.bottom=-height/2;
+    measure();
     apply(target());
   }
 
@@ -210,12 +243,14 @@ export function mapView(el: HTMLElement, camera: OrthographicCamera, chapter: Ch
     const npc = LESSON_META[id].npc;
     keeper?.group.removeFromParent();
     keeper = figure({ ...npc, roof: palette.roof });
-    keeper.group.position.copy(KEEPER);
-    keeper.group.rotation.y = .5;
+    walk = { at: performance.now(), ...spots(LESSON_META[id].seed) };
+    keeper.group.position.copy(walk.keeper);
+    keeper.group.rotation.y = Math.atan2(walk.arrive.x-walk.keeper.x,walk.arrive.z-walk.keeper.z);
+    keeper.group.scale.setScalar(1.35);
+    wanderer.group.scale.setScalar(1.35);
     model.add(keeper.group);
     model.add(wanderer.group);
-    walk = { from: GATE.clone(), at: performance.now() };
-    wanderer.group.position.copy(GATE);
+    wanderer.group.position.copy(walk.gate);
     return move(from);
   }
 
@@ -224,8 +259,8 @@ export function mapView(el: HTMLElement, camera: OrthographicCamera, chapter: Ch
     if (focused < 0) return;
     const k = still ? 1 : Math.min(1,Math.max(0,(now - walk.at - 250)/1100));
     const hop = still || k >= 1 ? 0 : Math.abs(Math.sin(k*turn*2.5))*.07;
-    wanderer.group.position.lerpVectors(walk.from,ARRIVE,k).setY(hop);
-    wanderer.group.rotation.y = Math.atan2(KEEPER.x-ARRIVE.x,KEEPER.z-ARRIVE.z);
+    wanderer.group.position.lerpVectors(walk.gate,walk.arrive,k).setY(hop);
+    wanderer.group.rotation.y = Math.atan2(walk.keeper.x-walk.arrive.x,walk.keeper.z-walk.arrive.z);
     wanderer.body.rotation.z = still || k >= 1 ? 0 : .08*Math.sin(k*turn*2.5);
   }
 

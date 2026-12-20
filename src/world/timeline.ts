@@ -101,8 +101,10 @@ export function timelineView(el: HTMLElement, camera: OrthographicCamera, progre
       const halo = new Mesh(disc, new MeshBasicMaterial({
         color: glow, transparent: true, opacity: .5, depthWrite: false, fog: false,
       }));
-      halo.position.y = 2.42*.42;
+      // Behind the gem as seen from the camera, so the glow frames it.
+      halo.position.set(0,2.42*.42,0).addScaledVector(new Vector3(0,0,-1).applyQuaternion(camera.quaternion),.9);
       halo.quaternion.copy(camera.quaternion);
+      halo.scale.setScalar(1.5);
       model.add(halo);
       halos.push(halo);
       const shadow = contact(.4);
@@ -117,9 +119,10 @@ export function timelineView(el: HTMLElement, camera: OrthographicCamera, progre
     return { model, button, month };
   });
   el.append(layer);
+  void document.fonts?.ready.then(() => { if (layer.isConnected) { measure(); positionLabels(); } });
   let stones: Mesh | undefined;
   let points: Vector3[] = [];
-  let w = 0, h = 0, portrait = false;
+  let w = 0, h = 0, portrait = false, short = false;
   let home: Frame = { x:0, y:0, zoom:1 };
   const view: Frame = { ...home };
   const base = camera.position.clone();
@@ -127,13 +130,23 @@ export function timelineView(el: HTMLElement, camera: OrthographicCamera, progre
   const right = new Vector3(1,0,0).applyQuaternion(camera.quaternion);
   const xy = new Vector3();
 
+  let sizes: { w: number; h: number }[] = [];
+  const measure = () => { sizes = items.map(({button}) => ({ w: button.offsetWidth, h: button.offsetHeight })); };
+
   function positionLabels() {
     if (!points.length) return;
+    if (!sizes.length) measure();
     items.forEach(({button},i) => {
       xy.copy(points[i]).project(camera);
-      const x = w*(1+xy.x)/2;
-      const y = h*(1-xy.y)/2 + 1.02*camera.zoom + button.offsetHeight/2;
-      const edge = button.offsetWidth/2+6;
+      let x = w*(1+xy.x)/2;
+      let y = h*(1-xy.y)/2 + 1.02*camera.zoom + sizes[i].h/2;
+      const side = Math.sin(items[i].month*turn/12);
+      if (short && Math.abs(side) > .7) {
+        // Landscape phone: the side months carry their tag outward.
+        x += Math.sign(side)*(.85*camera.zoom + sizes[i].w/2);
+        y = h*(1-xy.y)/2;
+      }
+      const edge = sizes[i].w/2+6;
       place(button,Math.min(w-edge,Math.max(edge,x)),y);
     });
   }
@@ -151,9 +164,10 @@ export function timelineView(el: HTMLElement, camera: OrthographicCamera, progre
     w = width;
     h = height;
     portrait = h > w || w < 720;
+    short = !portrait && h < 520;
     layer.classList.toggle('portrait',portrait);
     // Months sit where the hours sit on a clock face: December at the top.
-    const rx = portrait ? 4.5 : 7.4, ry = portrait ? 7.9 : 5.3;
+    const rx = portrait ? 4.5 : short ? 9.6 : 7.4, ry = portrait ? 7.9 : short ? 4.4 : 5.3;
     points = items.map(({month}) => centre(camera, rx*Math.sin(month*turn/12), ry*Math.cos(month*turn/12)));
     items.forEach(({model},i) => model.position.copy(points[i]));
     centrepiece.group.position.copy(centre(camera,0,portrait ? -.4 : -.7));
@@ -176,7 +190,7 @@ export function timelineView(el: HTMLElement, camera: OrthographicCamera, progre
     camera.position.copy(base);
     camera.updateMatrixWorld();
     const box = projectedBox(group,camera);
-    const header = portrait ? 112 : 128, below = 52, foot = 16;
+    const header = portrait ? 112 : short ? 84 : 128, below = short ? 40 : 52, foot = short ? 8 : 16;
     const band = height - header - below - foot;
     const zoom = Math.min((width-(portrait ? 20 : 80))/(box.max.x-box.min.x), band/(box.max.y-box.min.y));
     const middle = header + band/2;
@@ -189,6 +203,7 @@ export function timelineView(el: HTMLElement, camera: OrthographicCamera, progre
     camera.right = width/2;
     camera.top = height/2;
     camera.bottom = -height/2;
+    measure();
     apply(home);
   }
 
