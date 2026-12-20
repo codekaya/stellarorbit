@@ -85,5 +85,16 @@ Checkpoint 2 (Claude'un payı) hazır.
 - Oynanış: `http://127.0.0.1:5181/stellarorbit/?lesson=<id>&chain=mock` doğrudan oyunu açar.
 - Bilinen boşluklar: rezerv-butce r2'de plan "4 yeni parça + 1 eski teklif" olarak yorumlandı (spec "5 parça, 4 sığar"); sfx hâlâ boş; testnet akışı tarayıcıda denenmedi; kur-koprusu, sise-mesaj, kontrat-tamiri paralel ajanda (w2b-games).
 
+Checkpoint 3 hazır.
+- Settings (`src/game/settings.ts`, `#/settings`, başlık ekranında ve galaksi altında bağlantı): ses aç/kapa, hareket System/Reduce/Full (kaydedilir, `body.still` + world.setMotion), tarayıcı anahtarını göster/kopyala, ilerlemeyi sıfırla (anahtar kalır), anahtarı unut; onaylar satır içinde.
+- Dojo (`src/game/dojo.ts`, `#/dojo`): BOARD'daki beş Soroban tablosu sekmeli, iskelet yükleme, "You" satırı, en iyi süre tahtadakinden iyiyse "Submit best", tx bağlantısı, hata metinleri.
+- Gift (`src/game/gift.ts`): `#gift=` her şeyden önce okunur ve adres çubuğundan hemen silinir; world.showGift; açıldı / zaten açılmış / bozuk bağlantı / ağ hatası (tekrar dene).
+- Ses: `src/game/sfx.ts` yumuşak sentez sesler (tap, turn, pickup, win, loss), Settings'ten kapatılır; artık runner'a bağlı.
+- Ch1 e2e: `tests/e2e/ch1.spec.ts` (mock): mevcut tüm Ch1 dersleri sırayla (diyalog, How to play, kanıt, doğru quiz, yıldız), ders ortasında yenileme (adım ve tx hash korunur), gift açıldı/zaten açılmış/bozuk, Dojo gönderimi, Settings hareket kalıcılığı + sıfırlama. 390 ve 1440'ta 8/8, iki tekrarda 16/16. Henüz olmayan dersler (c1-dex, c1-gifts, c1-contracts) w2b birleşince kendiliğinden dahil olur.
+- e2e'nin yakaladığı hata düzeltildi: doğrudan bağlantıyla açılan kilitli ders yenilenince haritaya atıyordu; devam eden ders artık açık kalır.
+- Not: 5199 portunu w1 worktree'nin dev sunucusu tutuyor; `npm run e2e` mevcut sunucuyu yeniden kullandığından yanlış kodu test eder. Bu çalışmada geçici bir config ile 5181'e karşı koşuldu.
+- Doğrulama: typecheck 0, 72 test (1 canlı atlandı), build geçti.
+- Ekran görüntüleri: `/tmp/stellarorbit-shots/w2/<mobile|desktop>-<settings|dojo|galaxy-links|gift|gift-claimed|gift-already>.png`.
+
 ## Sorular
 -
