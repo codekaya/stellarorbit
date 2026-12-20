@@ -6,3 +6,4 @@ dojoduelcharacters/
 .DS_Store
 target/
 contracts/**/target/
+docs/private/
