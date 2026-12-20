@@ -17,7 +17,10 @@
 - How to play: Ch1'in 7 oyunu ortak `src/lessons/minigames/how-steps.ts` kullanıyor (dünya parçalarından izometrik dioramalar, adım başına tek kısa satır); vekil tur 2 düzeltmeleri uygulandı (tek satır etiketler, etiketli 'min' çizgisi, vurgulu düşen öğe, daha hafif perde).
 - Share on X: yıldız ekranında ve hediye kanıt kartında (yalnız oyun URL'si; anahtar/hediye linki asla). OG/Twitter meta `index.html`'de (onaylı) + `public/og.png` 1200x630.
 - quorum çözücü birim testine 30 sn zaman aşımı (yük altında yavaş).
-- Vekil tur 3 (c1-lumens): `20261220-2303-stellarorbit-r3`, fits:false, puan 7. İki ölçü ihlali (hiza 8px, kart boşluğu 0.359) panelde değil, dersin arkasındaki World harita etiketlerinde (`span.map-name`) ölçüldü. Öznel notlar: etiketler fazla kısa ('min' açıklanmamış), mobilde panel başlığın üstüne biniyor, üç sahne birbirine benziyor. t8g'ye bildirildi, kararı bekleniyor.
+- Vekil tur 3 (c1-lumens): `20261220-2303-stellarorbit-r3`, fits:false, puan 7; ölçü ihlalleri dersin arkasındaki World harita etiketlerindeydi. Vekil kapandı, yeni tur yok (t8g kararı).
+- Son düzeltmeler hazır ve push'landı: ders, Dojo, Settings ve hediye açıkken World etiketleri gizli, `#world` inert + aria-hidden; mobilde How to play başlığın altından başlıyor.
+- agy W3 birleştirme review'u (ana repoda `docs/reviews/w3-agy.md`; 1 kritik, 3 önemli, 3 küçük) tamamen düzeltildi, e2e testleriyle: Play sıçraması, giftLanding pause/still, dersler arası focusLesson sisi, world inert, hediye eylemleri sarma, mock hediye X metni, puansız contracts kanıtı, Play again gözlemcisi.
+- Kapılar: typecheck 0, 124 vitest, build, e2e 64/64.
 
 ## Kararlar (Yusuf, 2026-12-20)
 - Müfredat onaylı: 4 bölüm, 25 ders + Final (Meridian Lisbon), 73 olaylık 2026 zaman çizelgesi.
@@ -31,7 +34,7 @@
 - Eski kararlar geçerli: arka uç yok, testnet, anahtar tarayıcıda, İngilizce, repo public, telifli karakter yok, köprü XLM'den başlar.
 
 ## Sıradaki
-1. Vekil tur 3 notları için t8g'nin kararı (ölçüm seçicisi / etiket metni / mobil panel / sahne farkı).
+1. Canlıya çıkış: orkestratör t8g'yi bekliyor.
 2. W3 entegrasyon + GitHub Pages + README + teslim (Build Your Bridge 2026-12-21 02:59 UTC).
 
 ## Açık sorunlar
