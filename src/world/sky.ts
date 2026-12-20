@@ -47,7 +47,7 @@ function ruin(arches: number) {
   return mesh;
 }
 
-export function sky(camera: OrthographicCamera) {
+export function sky(camera: OrthographicCamera, title: boolean) {
   const group = new Group();
   camera.add(group);
   const bank = cloud();
@@ -63,13 +63,13 @@ export function sky(camera: OrthographicCamera) {
     return { mesh, x, y, size, depth, i };
   });
 
-  const ruins = [
+  const ruins = title ? [
     [.169, .608, 3, 45], [.842, .46, 2, 44],
   ].map(([x, y, arches, depth]) => {
     const mesh = ruin(arches);
     group.add(mesh);
     return { mesh, x, y, depth };
-  });
+  }) : [];
   const star = sparkle();
   const white = new MeshBasicMaterial({ color: '#fffdee', fog: false });
   const lights = [

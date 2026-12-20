@@ -1,21 +1,10 @@
-#world {
+#world[data-view="title"] {
   background:
     radial-gradient(circle at 27% 31%, #fffef2 0 min(6vw, 8vh),  #fff7dbdd min(6.1vw,8.1vh), transparent 37%),
     linear-gradient(#fde9dc, #ffdbca 48%, #f3b7b5);
 }
 #ui { pointer-events:none; text-align:center; }
-#ui h1 {
-  font: 350 min(5.1vw, 3.8dvh)/1.2 Fraunces,serif;
-  position:absolute;
-  margin:0;
-  padding:0;
-  width:100%;
-  top:7%;
-  text-transform:uppercase;
-  letter-spacing:.34em;
-  text-indent:.34em;
-}
-#ui p {
+.subtitle {
   position:absolute;
   width:100%;
   margin:0;
@@ -62,11 +51,59 @@
 }
 .settings svg { width:23px; }
 @media (max-height: 550px) {
-  #ui h1 { top:3%; }
-  #ui p { top:9%; font-size:11px; }
+  .subtitle { top:9%; font-size:11px; }
   .play { bottom:1%; }
 }
 @media (orientation: portrait) {
-  #world { background: radial-gradient(circle at 16% 23%, #fffef2 0 8vw, #fff7dbcc 8.3vw, transparent 37%),
+  #world[data-view="title"] { background: radial-gradient(circle at 16% 23%, #fffef2 0 8vw, #fff7dbcc 8.3vw, transparent 37%),
     linear-gradient(#fde9dc, #ffdbca 48%, #f3b7b5); }
+}
+.map-nav {
+  position:absolute;
+  top:max(16px,3vh);
+  width:48px;
+  height:48px;
+  background:none;
+  color:inherit;
+  font:300 28px var(--font-body);
+  border:none;
+  cursor:pointer;
+  padding:0;
+}
+.map-nav svg { width:21px; }
+.map-nav.back { left:3%; }
+.map-nav.home { right:3%; }
+.map-heading {
+  position:absolute;
+  top:4%;
+  width:70%;
+  margin-inline:15%;
+}
+.map-heading p {
+  margin:0 0 8px;
+  font:700 12px var(--font-body);
+  letter-spacing:.28em;
+  text-indent:.28em;
+  text-transform:uppercase;
+}
+.map-heading h1 {
+  margin:0;
+  font:400 clamp(22px,3.8vh,38px)/1.1 var(--font-display);
+  letter-spacing:.04em;
+}
+.demo-bar, #ui output {
+  position:fixed;
+  bottom:8px;
+  left:50%;
+  transform:translateX(-50%);
+  display:flex;
+  flex-wrap:wrap;
+  padding:8px;
+  background:var(--panel-bg);
+  border-radius:12px;
+}
+@media (max-width:560px) {
+  .map-heading h1 { font-size:clamp(20px,5.6vw,28px); }
+  .map-heading { top:3%; }
+  .map-nav { top:2%; }
 }

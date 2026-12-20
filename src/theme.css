@@ -123,9 +123,15 @@ body {
 }
 
 .boot-title {
-  margin: 0;
-  padding-top: max(12svh, env(safe-area-inset-top));
-  text-align: center;
-  font: 600 clamp(2rem, 13vw, 5.5rem) / 1.1 var(--font-display);
-  letter-spacing: -0.035em;
+  font: 350 min(5.1vw, 3.8dvh)/1.2 Fraunces,serif;
+  position:absolute;
+  margin:0;
+  padding:0;
+  text-align:center;
+  width:100%;
+  top:7%;
+  text-transform:uppercase;
+  letter-spacing:.34em;
+  text-indent:.34em;
 }
+@media (max-height:550px) { .boot-title { top:3%; } }
