@@ -1,32 +1,31 @@
 # STATE
 
-## Şu an
-- Oyunun adı **Stellar Atlas** (Yusuf, 2026-12-20); repo adı ve yollar `stellarorbit` olarak kalır.
-- v2 tasarım: `docs/superpowers/specs/2026-12-20-stellar-orbit-v2-design.md`. Plan: `docs/superpowers/plans/2026-12-20-stellar-orbit-v2.md`. Görevler: `docs/tasks/w0-contracts.md`, `docs/tasks/w1-world3d.md`, `docs/tasks/w2-lessons.md`.
-- İçerik: `docs/content/stellar-2026.md` (14 kart) + `docs/content/stellar-2026-timeline.md` (73 olay).
-- T1 (`t1-chain`) main'de, testnet'te çalışıyor.
-- W0 agy review sonrası main'e birleşti (`docs/reviews/w0-agy.md`: 0 kritik; 2 önemli düzeltildi: sıfırlamada MockChain senkronu, theme.css pointer-events özgüllüğü).
-- W1: CP1 (başlık ekranı + kahraman ada, Monument Valley tarzı) Yusuf onayladı; şimdi CP2 (Galaxy + Chapter haritaları).
-- W2: CP1 başladı (ders koşucusu + donen-yol).
-- Demo video senaryosu (2 dk, İngilizce) sohbette taslak olarak hazır.
+## Şu an (2026-12-20 ~21:35 TR)
+- Oyunun adı **Stellar Atlas**; repo adı ve yollar `stellarorbit` kalır.
+- Spec: `docs/superpowers/specs/2026-12-20-stellar-orbit-v2-design.md`. Plan: `docs/superpowers/plans/2026-12-20-stellar-orbit-v2.md`. Görevler: `docs/tasks/`. İçerik: `docs/content/`.
+- Codex 5 saatlik sınıra ~20:30'da takıldı (23:33'te açılır); Yusuf onayıyla W1/W2'yi Claude (impl-claude) devraldı.
+- W0 main'de. T1 (`t1-chain`) main'de, testnet'te çalışıyor.
+- W1 (`w1-world3d`): CP1 başlık + CP2 haritalar Yusuf onaylı; agy review düzeltildi. CP3: ders yakınlaşması vekil 8 geçti; 2026 Timeline vekil 3 turda geçemedi (puan 7: etiket iç boşluğu, 390px'te Dec/Nov ve Jun/Jul sıkışması, küçük ay adacıkları) → **Yusuf'un kararı bekleniyor**.
+- W2 (`w2-lessons`, `w2b-games` birleşti): Bölüm 1'in 7 oyunu bitti (donen-yol ve rezerv-butce onaylı; ipucu isteği üzerine tüm oyunlara ortak How-to-play + takılınca ipucu eklendi). Settings, dojo, gift karşılama, Ch1 e2e 8/8 hazır.
+- agy review Ch1 oyunları: 2 kritik, 6 önemli, 3 küçük (`docs/reviews/ch1-games-agy.md`); `w3-integrate`'te düzeltiliyor.
+- W3 (`w3-integrate`, worktree `../stellarorbit-w2`) sürüyor: gerçek World bağlı, varsayılan testnet, `?unlock=all`, yalnız ch1 oynanabilir (`PLAYABLE=['ch1']`, orkestratör onaylı), diğerleri 'Coming soon'.
+- Önizlemeler: 8445 (w1, :5180), 8447 (w2/w3, :5181), 8448 (w2b, :5182).
 
 ## Kararlar (Yusuf, 2026-12-20)
-- Hackathon izi: Build your Bridge, alan Payments & Remittances. Sonra olası bonus: Reflector + Passkey Kit.
-- Müfredat onaylı: 4 bölüm, 25 ders + Final (Meridian Lisbon), 73 olaylık 2026 zaman çizelgesi.
-- Görsel: Monument Valley 2, gerçek 3D derinlik (three.js, ortografik izometrik kamera, düz pastel). Piksel yok; arkadaşın karakterleri kullanılmıyor.
-- Mini oyunlar: 17 yetişkin seviyesi şablon (30-90 sn, 2-3 tur, kaybetme + skor, tıkla-geç yok). Ders eşlemesi spec'te.
-- Kodu Codex yazar; her plan ve kod değişikliğini agy review eder (yedek Claude).
-- UI vekil çıtası: fits:true ve puan ≥ 8.
-- Çalışma geri bildirimle: her görevde DUR-BEKLE kontrol noktaları.
-- Final süresi yerel kalır; `PlanetId` donmuş kalır.
-- W2 sırası dikey dilim: CP3'te Ch1 uçtan uca teslim edilebilir (gift, dojo, settings, e2e).
-- Eski kararlar geçerli: arka uç yok, testnet, anahtar tarayıcıda, İngilizce, repo public, telifli karakter yok, köprü XLM'den başlar.
+- Hackathon izi: Build your Bridge, alan Payments & Remittances. Olası bonus: Reflector + Passkey Kit.
+- Müfredat: 4 bölüm, 25 ders + Final (Meridian Lisbon), 73 olaylık 2026 zaman çizelgesi.
+- Görsel: Monument Valley 2, gerçek 3D (three.js, ortografik izometrik, düz pastel). Piksel yok; arkadaşın karakterleri yok.
+- Mini oyunlar: 17 yetişkin seviyesi şablon (30-90 sn, 2-3 tur, kaybetme + skor).
+- Kod: Codex (şimdilik Claude); review agy (yedek Claude). UI vekil çıtası fits:true ve ≥8. Her CP'de Yusuf onayı.
+- Teslimde yalnız Bölüm 1 oynanabilir; Bölüm 2-4 + Final 'Coming soon'.
+- Final süresi yerel; `PlanetId` donmuş. Arka uç yok, testnet, anahtar tarayıcıda, İngilizce, repo public.
 
 ## Sıradaki
-1. W1 CP2 (haritalar) ve W2 CP1 (ders koşucusu + donen-yol) paralel; her CP'de Yusuf onayı.
-2. W3 entegrasyon + GitHub Pages + README + demo video + teslim (Build Your Bridge 2026-12-21 02:59 UTC).
+1. W3 bitir → orkestratör kontrolleri → birleşik yapıda vekil → main'e birleştir.
+2. GitHub Pages → README + teslim (son teslim 2026-12-21 05:59 TR).
 
 ## Açık sorunlar
+- W1 CP3 Timeline vekil 7: Yusuf kararı.
 - Yusuf'un Passport'ta GitHub bağlantısı ve takımı yok (teslim için şart).
 - Full Orbit çift teslim kuralı doğrulanmadı.
-- İlk commit geçmişinde araştırma notları duruyor; geçmiş yeniden yazımı Yusuf'a soruldu.
+- İlk commit geçmişinde araştırma notları; geçmiş yeniden yazımı Yusuf'a soruldu.
