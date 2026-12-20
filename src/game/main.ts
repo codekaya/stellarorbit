@@ -93,7 +93,9 @@ async function display(direct = false) {
   if (testing) delete window.__so;
   const parsed = parseRoute(location.hash) ?? {screen:'title'};
   // A direct `?lesson=` link opens its game even before the map unlocks it.
-  let view = direct ? parsed : accessible(parsed, p);
+  // The lesson in progress stays open on reload, even one a direct link opened early.
+  const resuming = parsed.screen === 'lesson' && p.resume?.lesson === parsed.id;
+  let view = direct || resuming ? parsed : accessible(parsed, p);
   if ((view.screen === 'lesson' && !lessons[view.id]) ||
       view.screen === 'timeline') view = {screen:'galaxy'};
   if (location.hash && route(view) !== location.hash) history.replaceState(null, '', route(view));
