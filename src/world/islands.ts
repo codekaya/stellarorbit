@@ -134,7 +134,7 @@ export function island(p: Palette, seed: number, state: LessonState, cluster = f
       const colours = child.geometry.getAttribute('color');
       const tint = new Color();
       for (let i=0; i<colours.count; i++) {
-        tint.fromBufferAttribute(colours,i).lerp(haze,festive ? .33 : .47);
+        tint.fromBufferAttribute(colours,i).lerp(haze,festive ? .4 : .6);
         colours.setXYZ(i,tint.r,tint.g,tint.b);
       }
     }

@@ -65,7 +65,7 @@
 .map-label[data-kind="lesson"] {
   flex-wrap:wrap;
   width:max-content;
-  max-width:min(184px,17vw);
+  max-width:min(236px,17vw);
   gap:4px 8px;
   padding:8px 12px;
   font-size:clamp(14px,1.2vw,18px);
@@ -74,7 +74,7 @@
 .map-label[data-kind="lesson"] .map-number { color:var(--roof); opacity:.74; font-size:12px; }
 .map-label[data-kind="lesson"]:not(.compact) .map-lock { transform:scale(.85); }
 .map-label[data-kind="lesson"] .map-score { letter-spacing:.12em; }
-.map-label[data-kind="lesson"][data-state="locked"] .map-score { display:none; }
+.map-label[data-state="locked"] .map-score { display:none; }
 .map-label[data-kind="timeline"] { font:700 14px var(--font-body); background:#fffaf466; box-shadow:inset 0 0 0 1px #ffffff90; }
 .map-label[data-kind="timeline"]::before { content:'◷'; font-size:20px; }
 .portrait .map-label {

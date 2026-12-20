@@ -5,11 +5,12 @@ export interface Label {
   title: string;
   state: string;
   stars?: number;
+  max?: number;
   number?: number;
 }
 
 export function label(data: Label, pick: (target: PickTarget) => void) {
-  const { number, title, state, stars, target } = data;
+  const { number, title, state, stars, max, target } = data;
   const button = document.createElement('button');
   button.className = 'map-label';
   button.dataset.state = state;
@@ -28,7 +29,7 @@ export function label(data: Label, pick: (target: PickTarget) => void) {
   if (stars !== undefined) {
     const count = document.createElement('span');
     count.className = 'map-score';
-    count.textContent = number ? '★'.repeat(stars) + '☆'.repeat(3-stars) : '★ ' + stars;
+    count.textContent = number ? '★'.repeat(stars) + '☆'.repeat(3-stars) : '★ ' + stars + '/' + max;
     button.append(count);
   }
   if (state === 'locked') {
@@ -36,7 +37,8 @@ export function label(data: Label, pick: (target: PickTarget) => void) {
     lock.className = 'map-lock';
     button.append(lock);
   }
-  button.setAttribute('aria-label', [title,state, stars !== undefined ? stars+' stars' : ''].filter(Boolean).join(', '));
+  const score = stars === undefined || state === 'locked' ? '' : stars + ' of ' + (max ?? 3) + ' stars';
+  button.setAttribute('aria-label', [title,state,score].filter(Boolean).join(', '));
   button.onclick = () => {
     button.focus({preventScroll:true});
     pick(target);

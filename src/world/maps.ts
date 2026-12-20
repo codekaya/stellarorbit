@@ -28,7 +28,7 @@ function entries(chapter: ChapterId | null, progress: Progress) {
   const chapters = ordered.map(({id, title, palette, lessons}) => {
     const state = active?.id === id ? 'current' : chapterState(progress,id);
     const stars = lessons.reduce((n,id) => n+(progress.stars[id] ?? 0), 0);
-    const data: Label = { target:{kind:'chapter',id}, title, state, stars };
+    const data: Label = { target:{kind:'chapter',id}, title, state, stars, max:lessons.length*3 };
     const model = island(palette, LESSON_META[lessons[0]].seed, state, true);
     return { data, model };
   });
