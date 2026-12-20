@@ -13,6 +13,11 @@
 - `chapters.ts`'te `PLAYABLE=['ch1']` (orkestratör onayı): Bölüm 2-4 ve Final "Coming soon" kilitli; `?unlock=all` oynanabilir bölümlerin tüm derslerini açar. Bölüm 2 eklenince PLAYABLE'a tek satır.
 - agy Bölüm 1 oyun review'u (2 kritik, 6 önemli, 3 küçük) düzeltildi, her biri test ile (`src/lessons/actions.test.ts`, `tests/e2e/review-fixes.spec.ts`, bottle testi).
 - Testnet'te Bölüm 1 390 ve 1440'ta uçtan uca koşuldu (dev sunucuda `?test=1` kazanma kancasıyla; oyunlar mock'ta elle/otomasyonla oynandı): 5 gerçek tx + hediye açma Horizon'da doğrulandı, konsol hatası yok.
+- Liderlik tablosu yeni testnet kontratında: `CCZ36GXBG5HVVZ7ZWAP55MAQJDVQQW5PVCDXLSUPI5NDBWCLG7H4ANKT` (config.ts + `docs/chain.md`). Test kazanma kancası yalnız `chain=mock`'ta; kancalı kazanımlar ve < 3000 ms süreler tabloya ve submitScore'a gitmez.
+- How to play: Ch1'in 7 oyunu ortak `src/lessons/minigames/how-steps.ts` kullanıyor (dünya parçalarından izometrik dioramalar, adım başına tek kısa satır); vekil tur 2 düzeltmeleri uygulandı (tek satır etiketler, etiketli 'min' çizgisi, vurgulu düşen öğe, daha hafif perde).
+- Share on X: yıldız ekranında ve hediye kanıt kartında (yalnız oyun URL'si; anahtar/hediye linki asla). OG/Twitter meta `index.html`'de (onaylı) + `public/og.png` 1200x630.
+- quorum çözücü birim testine 30 sn zaman aşımı (yük altında yavaş).
+- Vekil tur 3 (c1-lumens): `20261220-2303-stellarorbit-r3`, fits:false, puan 7. İki ölçü ihlali (hiza 8px, kart boşluğu 0.359) panelde değil, dersin arkasındaki World harita etiketlerinde (`span.map-name`) ölçüldü. Öznel notlar: etiketler fazla kısa ('min' açıklanmamış), mobilde panel başlığın üstüne biniyor, üç sahne birbirine benziyor. t8g'ye bildirildi, kararı bekleniyor.
 
 ## Kararlar (Yusuf, 2026-12-20)
 - Müfredat onaylı: 4 bölüm, 25 ders + Final (Meridian Lisbon), 73 olaylık 2026 zaman çizelgesi.
@@ -26,14 +31,12 @@
 - Eski kararlar geçerli: arka uç yok, testnet, anahtar tarayıcıda, İngilizce, repo public, telifli karakter yok, köprü XLM'den başlar.
 
 ## Sıradaki
-1. W0 inceleme düzeltmelerini orkestratör kontrol edip onaydan sonra main'e birleştirecek.
-2. W1 + W2 paralel (Codex, ayrı worktree), kontrol noktası kontrol noktası.
-3. W3 entegrasyon + GitHub Pages + README + teslim (Build Your Bridge 2026-12-21 02:59 UTC).
+1. Vekil tur 3 notları için t8g'nin kararı (ölçüm seçicisi / etiket metni / mobil panel / sahne farkı).
+2. W3 entegrasyon + GitHub Pages + README + teslim (Build Your Bridge 2026-12-21 02:59 UTC).
 
 ## Açık sorunlar
 - Yusuf'un Passport'ta GitHub bağlantısı ve takımı yok (teslim için şart).
 - Full Orbit çift teslim kuralı doğrulanmadı.
 - İlk commit geçmişinde araştırma notları duruyor; geçmiş yeniden yazımı Yusuf'a soruldu.
 - 5199 portunu w1 worktree'nin dev sunucusu tutuyor; `npm run e2e` (reuseExistingServer) yanlış kodu test edebilir. W2 e2e geçici config ile 5181'de koşuldu.
-- Testnet "trust" Soroban tablosunda test hesabından 0.0 sn kaydı var (ilk testnet koşusunda kazanma kancası). Kontrat adres başına en iyiyi tuttuğu için silinemez; demo öncesi yeni kontrat ya da bilinçli kabul.
 - e2e gerçek 3D World ile yavaş (SwiftShader); adım beklemeleri 30 sn. `npm run e2e` 5199'daki başka worktree sunucusunu yeniden kullanabilir.
