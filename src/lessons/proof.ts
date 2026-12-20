@@ -4,9 +4,29 @@ import type { Lesson, Resume } from '../game/types';
 const ledgerUrl = 'https://stellar.expert/explorer/testnet/ledger/';
 const esc = (s: string) => s.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
 
+// Full, readable titles for the docs pages the lessons cite.
+const DOC_TITLES: Record<string, string> = {
+  'lumens': 'Lumens and reserves',
+  'fees-resource-limits-metering': 'Fees and surge pricing',
+  'networks': 'Networks and Friendbot',
+  'assets': 'Assets and trustlines',
+  'liquidity-on-stellar-sdex-liquidity-pools': 'SDEX and liquidity pools',
+  'list-of-operations': 'List of operations',
+  'stellar-consensus-protocol': 'Stellar Consensus Protocol',
+  'anchors': 'Anchors',
+  'software-versions': 'Software versions',
+};
+
 export function sourceLabel(url: string) {
-  const host = new URL(url).hostname.replace(/^www\./, '');
-  if (host === 'developers.stellar.org') return 'Docs: ' + (new URL(url).pathname.split('/').filter(Boolean).pop() ?? 'stellar').split('-').slice(0, 2).join(' ');
+  const { hostname, pathname } = new URL(url);
+  const host = hostname.replace(/^www\./, '');
+  const parts = pathname.split('/').filter(Boolean);
+  if (host === 'developers.stellar.org') {
+    let slug = parts.pop() ?? '';
+    if (slug === 'overview') slug = parts.pop() ?? slug;
+    const words = slug.split('-').join(' ');
+    return 'Stellar docs: ' + (DOC_TITLES[slug] ?? words.charAt(0).toUpperCase() + words.slice(1));
+  }
   if (host === 'stellar.org') return 'Stellar blog';
   if (host === 'github.com' && url.includes('stellar-docs')) return 'Stellar docs change';
   return host;
