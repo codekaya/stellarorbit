@@ -1,7 +1,7 @@
 # STATE
 
 ## Şu an
-İskelet kuruldu (Vite+TS, `Chain` sözleşmesi, MockChain). Plan ve görev dosyaları hazır.
+İskelet kuruldu (Vite+TS, `Chain` sözleşmesi, MockChain). T1 testnet ihraççıları, SDEX ve Soroban sıralama kontratı kuruldu. Kontratın 3 testi geçti. T1 istemci ve canlı doğrulama sürüyor.
 
 ## Kararlar
 - Yörünge (Orbit) konsepti.
