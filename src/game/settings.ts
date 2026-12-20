@@ -95,6 +95,7 @@ export function renderSettings(el: HTMLElement, ctx: SettingsContext) {
       if (row.dataset.action === 'reset') {
         const { muted, motion } = p;
         Object.assign(p, fresh(), { muted, motion });
+        delete p.giftLink;   // fresh() has no gift link, so assign would keep the old secret
         remove(MOCK_STATE_KEY);
       } else {
         // The old account's transactions and board times no longer belong to this browser.

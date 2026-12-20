@@ -320,6 +320,7 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
     void howTo(get('.path-game'), pathSteps, signal).then(() => {
       if (signal.aborted) return;
       intro = false;
+      started = performance.now();   // board times count play, not reading How to play
       begin();
     });
   });

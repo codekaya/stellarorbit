@@ -31,9 +31,10 @@ import type { Progress } from '../game/types';
 
 export function boardNote(box: HTMLElement, p: Progress) {
   const best = fastestBoard(p);
-  if (!best) return;
   const note = document.createElement('p');
   note.className = 'gift-note';
-  note.textContent = `Your best ${(best.ms / 1000).toFixed(1)} s from ${best.title} is now on its Soroban leaderboard.`;
+  note.textContent = best
+    ? `Your best ${(best.ms / 1000).toFixed(1)} s from ${best.title} is now on its Soroban leaderboard.`
+    : 'No board time yet. Finish Two Keys or Fuel & Reserve, then send your best from the Dojo.';
   box.querySelector('h1')?.after(note);
 }

@@ -84,7 +84,7 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
   return new Promise(resolve => {
     const controller = new AbortController();
     const { signal } = controller;
-    ctx.signal.addEventListener('abort', () => finish(false), { once: true });
+    ctx.signal.addEventListener('abort', () => finish(false), { once: true, signal });
     const f = frame(el, 'Message in a Bottle', 'mg bottle-game');
     const animate = animator(signal, ctx.reduced);
     f.get('h1').style.setProperty('--chars', String(f.get('h1').textContent!.length));

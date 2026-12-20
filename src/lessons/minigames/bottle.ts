@@ -46,7 +46,8 @@ export const rounds: Round[] = [
       { attempts: [at('Stranger', 1), at('Ana', 3)], expect: 1 },
       { attempts: [at('Cleo', 1), at('Cleo', 2)], expect: 1 },
       { attempts: [at('You', 3), at('Ben', 4)], expect: 1 },
-      { attempts: [at('Stranger', 5), at('You', 6)], expect: 1 },
+      // From day 5 the friends' windows have closed: only the refund to you opens it.
+      { attempts: [at('Stranger', 5), at('Ana', 5), at('Ben', 5), at('Cleo', 5), at('You', 6)], expect: 4 },
     ],
   },
 ];

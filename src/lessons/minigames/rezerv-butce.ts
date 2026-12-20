@@ -273,12 +273,13 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
       cursor = tile;
       const timer = s.items[tile] ? window.setTimeout(() => {
         press = undefined;
-        apply({ remove: tile });
+        if (!signal.aborted && phase === 'build') apply({ remove: tile });
       }, LONG_PRESS) : 0;
       press = { id: e.pointerId, tile, timer };
       draw();
     }, { signal });
     const cancel = () => { if (press) clearTimeout(press.timer); press = undefined; };
+    signal.addEventListener('abort', cancel, { once: true });   // leaving mid-press removes nothing
     f.stage.addEventListener('pointerup', e => {
       if (!press || press.id !== e.pointerId) return;
       const { tile } = press;
@@ -336,6 +337,7 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
     void howTo(f.root, reserveSteps, signal).then(() => {
       if (signal.aborted) return;
       intro = false;
+      started = performance.now();   // board times count play, not reading How to play
       begin();
     });
   });

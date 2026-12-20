@@ -27,6 +27,11 @@ describe('sise-mesaj rounds', () => {
     rounds.forEach((round, i) => expect(check(solutions[i], round)).toBeNull());
   });
 
+  it('r3 rejects a label that skips the day-5 deadline (agy review)', () => {
+    const lazy = [r('Ana', c('any')), r('Ben', c('any')), r('Cleo', c('notbefore', 2)), r('You', c('notbefore', 5))];
+    expect(check(lazy, rounds[2])).toMatchObject({ kind: 'wrong', scenario: 3 });
+  });
+
   it('r3 starts with an "Anyone" row that lets the stranger in', () => {
     const f = check(fresh(rounds[2]), rounds[2])!;
     expect(f).toMatchObject({ kind: 'wrong', attempt: { who: 'Stranger' } });

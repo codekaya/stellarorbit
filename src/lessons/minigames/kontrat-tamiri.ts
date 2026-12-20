@@ -60,7 +60,7 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
   return new Promise(resolve => {
     const controller = new AbortController();
     const { signal } = controller;
-    ctx.signal.addEventListener('abort', () => finish(false), { once: true });
+    ctx.signal.addEventListener('abort', () => finish(false), { once: true, signal });
     const f = frame(el, 'Code That Keeps Score', 'mg contract-game');
     f.get('h1').style.setProperty('--chars', String(f.get('h1').textContent!.length));
     const animate = animator(signal, ctx.reduced);
@@ -313,15 +313,17 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
     }, { signal });
     window.addEventListener('keydown', e => {
       if (!gameKey(e) || e.repeat) return;
+      // A focused button keeps its own Enter and Space.
+      const onButton = !!(e.target as Element)?.closest?.('button');
       if (phase === 'build') {
         if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
           const d = e.key === 'ArrowUp' ? -1 : 1;
           if (e.shiftKey) shift(d); else select(selected + d);
-        } else if (e.key === ' ' || e.key === 'Backspace') toggle(selected);
-        else if (e.key === 'Enter' && !(e.target as Element)?.closest?.('button.switch')) void run();
+        } else if ((e.key === ' ' && !onButton) || e.key === 'Backspace') toggle(selected);
+        else if (e.key === 'Enter' && !onButton) void run();
         else return;
         e.preventDefault();
-      } else if (phase === 'lost' && e.key === 'Enter') {
+      } else if (phase === 'lost' && e.key === 'Enter' && !onButton) {
         e.preventDefault();
         f.get('.retry').click();
       }

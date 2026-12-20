@@ -30,7 +30,6 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
       clearInterval(timer);
       resolve({ won, score, ms: Math.round(performance.now() - started), choice: won ? real : undefined });
     }
-    ctx.onWinHook?.(() => { if (!real) return; score = 2800; finish(true); });
 
     const hud = () => f.hud(index + 1, 3, lives, score);
     const ship = (): Ship => round.ships[at];
@@ -113,6 +112,7 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
       slot.classList.remove('arrive');
       phase = intro ? 'intro' : 'check';
       shipAt = performance.now();
+      card.querySelector<HTMLElement>('.clock-bar i')!.style.scale = '';   // full again, also after a restart
       setButtons(!intro);
       if (!intro) coach.start();
     }
@@ -221,7 +221,13 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
       else card.style.translate = '';
     };
     card.addEventListener('pointerup', end, { signal });
-    card.addEventListener('pointercancel', end, { signal });
+    // A cancelled gesture (the page scrolled) never decides: it only puts the card back.
+    card.addEventListener('pointercancel', e => {
+      if (!swipe || swipe.id !== e.pointerId) return;
+      swipe = null;
+      card.dataset.lean = '';
+      card.style.translate = '';
+    }, { signal });
     card.addEventListener('click', e => { if ((e.target as Element).closest('[data-zoom]')) toggleZoom(); }, { signal });
 
     f.controls.addEventListener('click', e => {
@@ -250,11 +256,14 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
       if (!real) throw new Error('No real asset option');
       decoys = options.filter(o => !o.isReal);
       all = build(options);
+      // The test hook opens only once the real issuer is known.
+      ctx.onWinHook?.(() => { score = 2800; finish(true); });
       board();
       await startRound();
       await howTo(f.root, customsSteps, signal);
       if (signal.aborted) return;
       intro = false;
+      started = performance.now();   // board times count play, not reading How to play
       phase = 'check';
       shipAt = performance.now();
       setButtons(true);

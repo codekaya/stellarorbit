@@ -164,6 +164,7 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
         if (!built.has(key)) { say(`${round.names[a]} already trusted ${round.names[b]} before you came. Build new bridges instead.`); return; }
         slices = unlink(slices, a, b);
         built.delete(key);
+        left++;   // a removed bridge gives its plank back
         ctx.sfx('turn');
       } else {
         if (!left) return;
@@ -316,6 +317,7 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
     void howTo(f.root, quorumSteps, signal).then(() => {
       if (signal.aborted) return;
       intro = false;
+      started = performance.now();   // board times count play, not reading How to play
       begin();
     });
   });

@@ -139,7 +139,7 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
   return new Promise((resolve, reject) => {
     const controller = new AbortController();
     const { signal } = controller;
-    ctx.signal.addEventListener('abort', () => finish(false), { once: true });
+    ctx.signal.addEventListener('abort', () => finish(false), { once: true, signal });
     const f = frame(el, 'Exchange Bridges', 'mg kur-game');
     const animate = animator(signal, ctx.reduced);
     f.get('h1').style.setProperty('--chars', String(f.get('h1').textContent!.length));
@@ -164,13 +164,6 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
       resolveChoice?.(-1);
       resolve({ won, score, ms: Math.round(performance.now() - started), choice: won ? finalQuote : undefined });
     }
-    ctx.onWinHook?.(() => {
-      const best = ([0, 1, 2] as Lane[]).filter(l => lanes[l]).sort((a, b) => out(b) - out(a))[0];
-      finalQuote = lanes[best ?? 1] ?? quotes[0];
-      score = 3000;
-      finish(true);
-    });
-
     const available = (lane: Lane) => !!lanes[lane] && lane !== closed;
     const out = (lane: Lane) => delivered(level, lanes[lane], depth[lane]);
     const bestLane = () => ([0, 1, 2] as Lane[]).filter(available).sort((a, b) => out(b) - out(a))[0];
@@ -212,6 +205,13 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
         controller.abort();
         return reject(new ChainError('no_path', 'No live route through these islands'));
       }
+      // The test hook opens only once live lanes exist.
+      ctx.onWinHook?.(() => {
+        const best = ([0, 1, 2] as Lane[]).filter(l => lanes[l]).sort((a, b) => out(b) - out(a))[0];
+        finalQuote = lanes[best ?? 1] ?? quotes[0];
+        score = 3000;
+        finish(true);
+      });
       start();
       tips.stop();
       phase = 'load';
@@ -229,7 +229,9 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
       start();
     }
 
+    let anim = 0;
     function start() {
+      anim++;
       level = levels[index];
       roundStart = performance.now();
       state = level.spans.map(s => s.open);
@@ -314,9 +316,9 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
     }
 
     // State changes at once; the quarter turn is only drawn, so quick taps never get lost.
-    let anim = 0;
+    // A new round or a loss ends any turn still being drawn (its plank may not exist any more).
     const plank = (j: number, deg: number) =>
-      svg.querySelector(`[data-span="${j}"] .plank`)!.setAttribute('transform', `rotate(${deg})`);
+      svg.querySelector(`[data-span="${j}"] .plank`)?.setAttribute('transform', `rotate(${deg})`);
     const rest = (j: number) => geo[j].angle + (state[j] ? 0 : 90);
     function turn(i = selected) {
       if (phase !== 'turn' || moves >= limit) return;
@@ -357,6 +359,7 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
     }
 
     function lose(title: string, reason: string) {
+      anim++;
       tips.stop();
       lives--;
       phase = 'lost';
@@ -453,6 +456,8 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
     }, { signal });
     window.addEventListener('keydown', e => {
       if (!gameKey(e) || e.repeat) return;
+      // A focused button keeps its own Enter and Space.
+      const onButton = !!(e.target as Element)?.closest?.('button');
       if (phase === 'choice' && /^[123]$/.test(e.key)) {
         f.root.querySelectorAll<HTMLButtonElement>('[data-lane]')[Number(e.key) - 1]?.click();
       } else if (phase === 'turn') {
@@ -465,11 +470,11 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
         else if (e.key === 'ArrowLeft') select(selected - 1);
         else if (e.key === 'ArrowUp') select(lanesOrder(-1));
         else if (e.key === 'ArrowDown') select(lanesOrder(1));
-        else if (e.key === 'r' || e.key === 'R' || e.key === ' ') void turn();
-        else if (e.key === 'Enter') void send();
+        else if (e.key === 'r' || e.key === 'R' || (e.key === ' ' && !onButton)) void turn();
+        else if (e.key === 'Enter' && !onButton) void send();
         else return;
         e.preventDefault();
-      } else if (phase === 'lost' && e.key === 'Enter') {
+      } else if (phase === 'lost' && e.key === 'Enter' && !onButton) {
         e.preventDefault();
         f.get('.retry').click();
       }

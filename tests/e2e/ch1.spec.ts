@@ -7,6 +7,10 @@ import { lessons } from '../../src/lessons/content/lessons';
 const APP = './?chain=mock&test=1';
 const PROGRESS = 'so.v2.progress.mock';
 
+// The real 3D world flies to each island; software WebGL in CI is slow.
+const SLOW = { timeout: 30_000 };
+test.describe.configure({ timeout: 120_000 });
+
 declare global { interface Window { __so?: { win: () => void } } }
 
 function watchErrors(page: Page) {
@@ -27,13 +31,13 @@ const card = (page: Page) => page.locator('main.lesson > .lesson-card');
 async function playLesson(page: Page, id: string) {
   const lesson = lessons[id as keyof typeof lessons]!;
   await page.goto(`${APP}#/lesson/${id}`);
-  await expect(page.locator('main.lesson')).toHaveAttribute('data-step', 'dialogue');
+  await expect(page.locator('main.lesson')).toHaveAttribute('data-step', 'dialogue', SLOW);
   for (let i = 1; i < lesson.dialogue.length; i++) await card(page).getByRole('button', { name: 'Next' }).click();
   await card(page).getByRole('button', { name: 'Start puzzle' }).click();
   await page.waitForFunction(() => !!window.__so);
   await expect(page.locator('.how-to')).toBeVisible();
   await page.evaluate(() => window.__so!.win());
-  await expect(page.locator('main.lesson')).toHaveAttribute('data-step', 'proof', { timeout: 15_000 });
+  await expect(page.locator('main.lesson')).toHaveAttribute('data-step', 'proof', SLOW);
   if (lesson.chainAction && lesson.chainAction !== 'ensureAccount') {
     await expect(card(page).locator('a.explorer')).toHaveAttribute('href', /stellar\.expert/);
   }
@@ -48,7 +52,7 @@ async function playLesson(page: Page, id: string) {
 }
 
 test('plays every Chapter 1 lesson in order', async ({ page }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(300_000);   // the real 3D world flies to every island
   const errors = watchErrors(page);
   await fresh(page);
   const ready = CHAPTERS.ch1.lessons.filter(id => id in lessons);
@@ -64,9 +68,9 @@ test('reload in the middle of a lesson keeps the step and the transaction', asyn
   await page.goto(`${APP}&lesson=c1-keys`);
   await page.waitForFunction(() => !!window.__so);
   await page.evaluate(() => window.__so!.win());
-  await expect(page.locator('main.lesson')).toHaveAttribute('data-step', 'proof');
+  await expect(page.locator('main.lesson')).toHaveAttribute('data-step', 'proof', SLOW);
   await page.reload();
-  await expect(page.locator('main.lesson')).toHaveAttribute('data-step', 'proof');
+  await expect(page.locator('main.lesson')).toHaveAttribute('data-step', 'proof', SLOW);
   await expect(page.locator('main.lesson > .lesson-card, main.lesson > .pending')).toHaveCount(1);
 
   await page.goto(`${APP}&lesson=c1-lumens`);
@@ -79,7 +83,7 @@ test('reload in the middle of a lesson keeps the step and the transaction', asyn
   await expect(card(page).locator('code')).toHaveText(first!);
   await card(page).getByRole('button', { name: 'Take quiz' }).click();
   await page.reload();
-  await expect(page.locator('main.lesson')).toHaveAttribute('data-step', 'quiz');
+  await expect(page.locator('main.lesson')).toHaveAttribute('data-step', 'quiz', SLOW);
   expect(errors).toEqual([]);
 });
 

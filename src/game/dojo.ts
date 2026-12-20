@@ -2,6 +2,7 @@ import type { Chain, PlanetId, Score, TxResult } from '../chain/types';
 import { ChainError } from '../chain/types';
 import { BOARD, LESSON_META } from './chapters';
 import type { LessonId, Progress } from './types';
+import { ensureFunded } from '../lessons/actions';
 import './screens.css';
 
 export interface DojoContext {
@@ -29,6 +30,8 @@ export function renderDojo(el: HTMLElement, ctx: DojoContext) {
   const { p, signal } = ctx;
   let tab = boards.find(([id]) => p.bestMs[id] !== undefined)?.[1] ?? boards[0][1];
   let status = '';
+  // One Soroban submit at a time: two from one account collide on the sequence number.
+  let sending: PlanetId | null = null;
   const box = document.createElement('section');
   box.className = 'sheet panel dojo';
   box.setAttribute('aria-labelledby', 'dojo-title');
@@ -53,7 +56,7 @@ export function renderDojo(el: HTMLElement, ctx: DojoContext) {
     const better = best !== undefined && (sent === undefined || best < sent);
     box.querySelector('.mine')!.innerHTML = `<div>Your best <b>${best === undefined ? 'none yet' : time(best)}</b>
         · On the board <b>${sent === undefined ? 'nothing' : time(sent)}</b></div>
-      ${better ? '<button class="primary submit">Submit best</button>' : ''}
+      ${better ? `<button class="primary submit" ${sending ? 'disabled' : ''}>${sending === tab ? 'Sending…' : 'Submit best'}</button>` : ''}
       ${status ? `<p class="status" role="status">${status}</p>` : best === undefined ? `<p class="status">Finish ${LESSON_META[lessonOf(tab)].title} to post a time.</p>` : ''}`;
   }
 
@@ -77,26 +80,30 @@ export function renderDojo(el: HTMLElement, ctx: DojoContext) {
       : '<li class="empty">No times yet. Be the first.</li>';
   }
 
-  async function submit(btn: HTMLButtonElement) {
+  async function submit() {
+    if (sending) return;
     const planet = tab, best = p.bestMs[lessonOf(planet)]!;
-    btn.disabled = true;
-    btn.textContent = 'Sending…';
+    sending = planet;
+    mine();
+    let text: string;
     try {
       const chain = await ctx.getChain();
-      await chain.ensureAccount();
+      await ensureFunded(chain);
       const tx: TxResult = await chain.submitScore(planet, best);
       if (signal.aborted) return;
       p.submitted[planet] = Math.min(p.submitted[planet] ?? Infinity, best);
       ctx.persist();
       ctx.win();
-      status = `Sent. <a href="${tx.explorerUrl}" target="_blank" rel="noopener noreferrer">View the transaction ↗</a>`;
-      mine();
-      void load();
+      text = `Sent. <a href="${tx.explorerUrl}" target="_blank" rel="noopener noreferrer">View the transaction ↗</a>`;
     } catch (e) {
       if (signal.aborted) return;
-      status = failText[e instanceof ChainError ? e.kind : 'network'] ?? failText.network!;
-      mine();
+      text = failText[e instanceof ChainError ? e.kind : 'network'] ?? failText.network!;
+    } finally {
+      sending = null;
     }
+    // The player may have moved to another board while this one was sending.
+    if (planet === tab) { status = text; void load(); }
+    mine();
   }
 
   box.addEventListener('click', e => {
@@ -104,7 +111,7 @@ export function renderDojo(el: HTMLElement, ctx: DojoContext) {
     if (!btn) return;
     ctx.tap();
     if (btn.dataset.board) { tab = btn.dataset.board as PlanetId; status = ''; tabs(); mine(); void load(); }
-    if (btn.classList.contains('submit')) void submit(btn as HTMLButtonElement);
+    if (btn.classList.contains('submit')) void submit();
     if (btn.classList.contains('retry')) void load();
   });
   box.querySelector('.tabs')!.addEventListener('keydown', e => {
