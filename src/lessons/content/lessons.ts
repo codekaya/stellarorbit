@@ -60,3 +60,37 @@ export const lessons: Partial<Record<LessonId, Lesson>> = {
   [keys.id]: keys,
   [lumens.id]: lumens,
 };
+
+export const dex: Lesson = {
+  id: 'c1-dex',
+  ...LESSON_META['c1-dex'],
+  dialogue: [
+    'Mira here. I map the bridges between the currency islands, and they never sit still.',
+    'You hold XLM. A path payment can hand someone USDC, converted on the way, in one transaction.',
+    'Some crossings go straight, some hop through another currency. The live exchange decides which pays more.',
+    'Big amounts are different. A shallow bridge sags under the weight and you lose a little on the way.',
+    'Line up the best route and send. The last crossing is real: 10 XLM on testnet.',
+  ],
+  minigame: {
+    id: 'kur-koprusu', variant: 'base', rounds: 3, goodScore: 2950, params: {},
+    prompt: 'Line up the bridges for the route that pays the most USDC.',
+  },
+  chainAction: 'pathPay',
+  proof: 'Your XLM left as XLM and arrived as USDC. Stellar’s built-in exchange converted it on the way, in one transaction.',
+  quiz: {
+    q: 'What does a path payment do?',
+    options: [
+      'Sends one asset while the receiver gets another, converted on the way',
+      'Splits a bill between friends',
+      'Waits until tomorrow to pay',
+    ],
+    answer: 0,
+    why: 'A path payment converts through the built-in exchange (SDEX) and its pools inside the same transaction.',
+  },
+  sources: [
+    'https://developers.stellar.org/docs/learn/fundamentals/transactions/list-of-operations',
+    'https://developers.stellar.org/docs/learn/fundamentals/liquidity-on-stellar-sdex-liquidity-pools',
+  ],
+  timelineEventIds: [],
+};
+lessons[dex.id] = dex;
