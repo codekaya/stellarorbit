@@ -9,7 +9,10 @@
 - W0 CP1 agy düzeltmeleri hazır (`w0-contracts`). MockChain aynı oturumda sıfırlama ve anahtar değişimini izliyor. HUD tıklama önceliği düzeltildi. Tip kontrolü, derleme, 32 test ve Chromium fare/dokunma kontrolü geçti. 1 canlı test atlandı.
 
 - W2 tamam: Ch1'in yedi oyunu (w2-lessons + w2b-games), Gift, Dojo, Settings, ses, Ch1 e2e.
-- W3 (`w3-integrate`): W2 + W1 birleştirmesi, gerçek World bağlantısı, testnet varsayılan; sürüyor.
+- W3 entegrasyonu `w3-integrate`'te hazır, orkestratör kontrolü bekliyor: W2 (w2-lessons + w2b-games) ve W1 (w1-world3d, zaman tüneli düzeltmesi 4409de2 dahil) birleşti; oyun gerçek World (createWorld) ile çalışıyor, FakeWorld yalnız testte (`?chain=mock&test=1&world=fake`); testnet varsayılan; başlık Stellar Atlas.
+- `chapters.ts`'te `PLAYABLE=['ch1']` (orkestratör onayı): Bölüm 2-4 ve Final "Coming soon" kilitli; `?unlock=all` oynanabilir bölümlerin tüm derslerini açar. Bölüm 2 eklenince PLAYABLE'a tek satır.
+- agy Bölüm 1 oyun review'u (2 kritik, 6 önemli, 3 küçük) düzeltildi, her biri test ile (`src/lessons/actions.test.ts`, `tests/e2e/review-fixes.spec.ts`, bottle testi).
+- Testnet'te Bölüm 1 390 ve 1440'ta uçtan uca koşuldu (dev sunucuda `?test=1` kazanma kancasıyla; oyunlar mock'ta elle/otomasyonla oynandı): 5 gerçek tx + hediye açma Horizon'da doğrulandı, konsol hatası yok.
 
 ## Kararlar (Yusuf, 2026-12-20)
 - Müfredat onaylı: 4 bölüm, 25 ders + Final (Meridian Lisbon), 73 olaylık 2026 zaman çizelgesi.
@@ -32,3 +35,5 @@
 - Full Orbit çift teslim kuralı doğrulanmadı.
 - İlk commit geçmişinde araştırma notları duruyor; geçmiş yeniden yazımı Yusuf'a soruldu.
 - 5199 portunu w1 worktree'nin dev sunucusu tutuyor; `npm run e2e` (reuseExistingServer) yanlış kodu test edebilir. W2 e2e geçici config ile 5181'de koşuldu.
+- Testnet "trust" Soroban tablosunda test hesabından 0.0 sn kaydı var (ilk testnet koşusunda kazanma kancası). Kontrat adres başına en iyiyi tuttuğu için silinemez; demo öncesi yeni kontrat ya da bilinçli kabul.
+- e2e gerçek 3D World ile yavaş (SwiftShader); adım beklemeleri 30 sn. `npm run e2e` 5199'daki başka worktree sunucusunu yeniden kullanabilir.
