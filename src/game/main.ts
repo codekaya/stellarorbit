@@ -9,6 +9,7 @@ import { runLesson } from '../lessons/runner';
 import { Sfx } from './sfx';
 import { renderSettings } from './settings';
 import { renderDojo } from './dojo';
+import { renderGift } from './gift';
 import './shell.css';
 
 document.title = 'Stellar Atlas';
@@ -164,8 +165,28 @@ async function display(direct = false) {
   }
 }
 
+/** `#gift=S…` is handled first; the secret leaves the address bar at once. */
+async function giftLanding(fragment: string) {
+  controller?.abort();
+  controller = new AbortController();
+  const { signal } = controller;
+  history.replaceState(null, '', location.pathname + location.search);
+  el.replaceChildren();
+  document.body.dataset.scene = 'home';
+  await world.showGift();
+  if (signal.aborted) return;
+  const host = document.createElement('main');
+  host.className = 'sheet-host gift-host';
+  el.append(host);
+  renderGift(host, { fragment, getChain, mock, signal, sfx: sfx.play, start: () => navigate({screen:'galaxy'}) });
+}
+
 const directId = params.get('lesson') as LessonId | null;
 const direct = !location.hash && !!directId && Object.hasOwn(lessons, directId);
 if (direct) history.replaceState(null, '', route({screen:'lesson',id:directId!}));
-window.addEventListener('hashchange', () => void display());
-void display(direct);
+window.addEventListener('hashchange', () => {
+  if (location.hash.startsWith('#gift=')) void giftLanding(location.hash);
+  else void display();
+});
+if (location.hash.startsWith('#gift=')) void giftLanding(location.hash);
+else void display(direct);
