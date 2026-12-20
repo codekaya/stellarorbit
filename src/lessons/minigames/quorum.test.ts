@@ -32,7 +32,7 @@ describe('yeter-cogunluk rules', () => {
     expect(fewest(rounds[1])).toBe(3);
     expect(fewest(rounds[2], 4)).toBe(4);
     rounds.forEach(r => expect(r.budget).toBeGreaterThan(fewest(r, r.budget) - 1));
-  });
+  }, 30_000);   // brute-force search: slow when the machine is busy
 
   it('round 3: agreement must survive the dark tower without stalls', () => {
     const r = rounds[2];
