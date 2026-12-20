@@ -6,6 +6,9 @@ import { load, save, STORAGE_KEY, V1_KEY } from './progress';
 import { accessible, parseRoute, route } from './router';
 import { lessons } from '../lessons/content/lessons';
 import { runLesson } from '../lessons/runner';
+import { Sfx } from './sfx';
+import { renderSettings } from './settings';
+import { renderDojo } from './dojo';
 import './shell.css';
 
 document.title = 'Stellar Atlas';
@@ -21,6 +24,7 @@ const world = new FakeWorld();
 const el = document.getElementById('ui')!;
 world.mount(document.getElementById('world')!);
 world.setMotion(p.motion);
+const sfx = new Sfx(p.muted);
 let controller: AbortController | undefined;
 let chain: Chain | undefined;
 
@@ -37,6 +41,32 @@ async function getChain() {
 }
 
 function navigate(view: View) { location.hash = route(view); }
+
+const isReduced = () => p.motion === 'reduce' || (p.motion === 'system' && matchMedia('(prefers-reduced-motion: reduce)').matches);
+function applyMotion() {
+  document.body.classList.toggle('still', isReduced());
+  world.setMotion(p.motion);
+}
+
+/** Dojo and Settings links under the galaxy map. */
+function shellLinks() {
+  const bar = document.createElement('div');
+  bar.className = 'shell-links';
+  bar.innerHTML = '<button data-go="dojo">Dojo</button><button data-go="settings">Settings</button>';
+  bar.onclick = e => {
+    const go = (e.target as Element).closest<HTMLElement>('[data-go]')?.dataset.go;
+    if (go) { sfx.play('tap'); navigate({screen: go as 'dojo' | 'settings'}); }
+  };
+  el.append(bar);
+}
+
+function sheetHost() {
+  const host = document.createElement('main');
+  host.className = 'sheet-host';
+  el.append(host);
+  world.setPaused(true);
+  return host;
+}
 
 function nav(back: () => void) {
   const bar = document.createElement('nav');
@@ -64,7 +94,7 @@ async function display(direct = false) {
   // A direct `?lesson=` link opens its game even before the map unlocks it.
   let view = direct ? parsed : accessible(parsed, p);
   if ((view.screen === 'lesson' && !lessons[view.id]) ||
-      ['settings','dojo','timeline'].includes(view.screen)) view = {screen:'galaxy'};
+      view.screen === 'timeline') view = {screen:'galaxy'};
   if (location.hash && route(view) !== location.hash) history.replaceState(null, '', route(view));
   // A finished attempt waits on its stars screen only while that lesson is open.
   if (p.resume?.step === 'stars' && !(view.screen === 'lesson' && view.id === p.resume.lesson)) p.resume = null;
@@ -73,7 +103,7 @@ async function display(direct = false) {
   persist();
   el.replaceChildren();
   world.setPaused(false);
-  const reduced = p.motion === 'reduce' || (p.motion === 'system' && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const reduced = isReduced();
   document.body.classList.toggle('still', reduced);
   document.body.dataset.scene = view.screen === 'lesson' ? LESSON_META[view.id].chapter :
     view.screen === 'chapter' ? view.id : 'home';
@@ -88,13 +118,29 @@ async function display(direct = false) {
         const chapter = LESSON_META[last.id].chapter;
         last = chapter === 'final' ? {screen:'galaxy'} : {screen:'chapter', id: chapter};
       }
-      el.innerHTML = `<div class="title-page"><h1>Stellar Atlas</h1><button class="primary">${saved ? 'Continue' : 'Play'}</button></div>`;
-      el.querySelector('button')!.onclick = () => navigate(resume ? {screen:'lesson',id:resume.lesson} : last);
+      el.innerHTML = `<div class="title-page"><h1>Stellar Atlas</h1><div class="title-actions"><button class="primary">${saved ? 'Continue' : 'Play'}</button>
+        <button class="settings-link">Settings</button></div></div>`;
+      el.querySelector<HTMLButtonElement>('.primary')!.onclick = () => { sfx.play('tap'); navigate(resume ? {screen:'lesson',id:resume.lesson} : last); };
+      el.querySelector<HTMLButtonElement>('.settings-link')!.onclick = () => navigate({screen:'settings'});
       return;
     }
     case 'galaxy':
       nav(() => navigate({screen:'title'}));
+      shellLinks();
       return world.showGalaxy(p);
+    case 'dojo':
+      nav(() => navigate({screen:'galaxy'}));
+      renderDojo(sheetHost(), { p, persist, getChain, mock, signal, tap: () => sfx.play('tap'), win: () => sfx.play('win') });
+      return;
+    case 'settings':
+      nav(() => history.length > 1 ? history.back() : navigate({screen:'title'}));
+      renderSettings(sheetHost(), {
+        p, persist, mock, tap: () => sfx.play('tap'),
+        setMotion: () => applyMotion(),
+        setMuted: muted => { sfx.muted = muted; },
+        restart: () => { location.hash = route({screen:'title'}); location.reload(); },
+      });
+      return;
     case 'chapter':
       nav(() => navigate({screen:'galaxy'}));
       return world.showChapter(view.id,p);
@@ -108,7 +154,7 @@ async function display(direct = false) {
       const root = document.createElement('main');
       el.append(root);
       runLesson(root, p, lesson, {
-        getChain, world, reduced, mock, back, save: persist, signal, direct, sfx: () => {},
+        getChain, world, reduced, mock, back, save: persist, signal, direct, sfx: sfx.play,
         onWinHook: testing ? win => {
           window.__so = {win};
           signal.addEventListener('abort', () => { delete window.__so; }, {once:true});

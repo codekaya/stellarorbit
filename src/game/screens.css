@@ -1,0 +1,73 @@
+/* Settings, Dojo and Gift: cream sheets over the world, same language as lesson cards. */
+.sheet-host { position: absolute; inset: 0; display: grid; overflow: auto; padding: 92px 16px 40px; background: rgb(253 236 222 / 45%); backdrop-filter: blur(8px) }
+.sheet {
+  width: min(560px, 100%);
+  margin: auto;
+  display: grid;
+  gap: 18px;
+  padding: 36px 36px 32px;
+  text-align: left;
+  font: 580 16px/1.45 var(--font-body);
+}
+.sheet > h1 { margin-top: -10px }
+.sheet h2 { font: 800 17px/1.3 var(--font-body) }
+.sheet p { color: #6f5653; font-size: 15px }
+.sheet .muted { color: #8a7470 }
+.setting { display: flex; gap: 20px; align-items: center; justify-content: space-between; padding-top: 18px; border-top: 1px solid #efdccd }
+.setting.stack { display: grid; gap: 12px }
+.setting > div:first-child { display: grid; gap: 4px }
+.switch { position: relative; width: 58px; min-height: 0; height: 34px; padding: 0; border-radius: 17px; background: #e7d6c8; flex: none }
+.switch i { position: absolute; top: 4px; left: 4px; width: 26px; height: 26px; border-radius: 50%; background: #fffaf4; box-shadow: 0 2px 6px rgb(87 53 65 / 22%); transition: translate .2s }
+.switch[aria-checked=true] { background: #5fa596 }
+.switch[aria-checked=true] i { translate: 24px 0 }
+@media (hover: hover) { .switch:enabled:hover { background: #dcc7b8 } .switch[aria-checked=true]:enabled:hover { background: #4f9486 } }
+.segmented { display: inline-flex; padding: 4px; gap: 4px; background: #f6e6d8; border-radius: 14px; flex: none }
+.segmented button { min-height: 38px; padding: 6px 14px; background: transparent; font-size: 15px }
+.segmented [aria-checked=true], .segmented [aria-checked=true]:hover { background: #3a5667; color: #fffaf4 }
+.key-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap }
+.key-row code { flex: 1 1 240px; min-width: 0; padding: 10px 12px; border-radius: 12px; background: #e2efe5; font: 14px/1.4 ui-monospace, Menlo, monospace; overflow-wrap: anywhere; user-select: all }
+.confirm { display: flex; gap: 10px; align-items: center; flex-wrap: wrap }
+.confirm span { font-weight: 800; color: #a3402f; margin-right: auto }
+.danger .ask { background: #f9d9cf; color: #8c3b30 }
+@media (hover: hover) { .danger .ask:enabled:hover { background: #f5c8bb } }
+
+/* Dojo */
+.dojo .tabs { display: flex; gap: 6px; flex-wrap: wrap }
+.dojo .tabs button { min-height: 38px; padding: 6px 12px; font-size: 14.5px; background: #f6e6d8 }
+.dojo .tabs [aria-selected=true], .dojo .tabs [aria-selected=true]:hover { background: #3a5667; color: #fffaf4 }
+.board-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; min-height: 290px; align-content: start }
+.board-list li { display: grid; grid-template-columns: 36px 1fr auto; gap: 10px; align-items: center; padding: 8px 12px; border-radius: 12px; background: #fff3e6; font-variant-numeric: tabular-nums }
+.board-list .rank { font: 400 20px/1 var(--font-display); color: #9c5646; text-align: center }
+.board-list li:nth-child(1) .rank { color: #d9862e }
+.board-list .who { font: 14px ui-monospace, Menlo, monospace; color: #4d5a66; overflow: hidden; text-overflow: ellipsis }
+.board-list .ms { font-weight: 850 }
+.board-list .me { background: #3a5667; color: #fffaf4 }
+.board-list .me .who, .board-list .me .rank { color: #ffd98a; font-family: var(--font-body); font-weight: 850 }
+.board-list .skeleton { height: 40px; background: linear-gradient(90deg, #f8eadc 0%, #fdf3e8 50%, #f8eadc 100%); background-size: 200% 100%; animation: sheet-shimmer 1.4s linear infinite }
+@keyframes sheet-shimmer { to { background-position: -200% 0 } }
+.board-list .empty { grid-template-columns: 1fr; text-align: center; color: #8a7470; background: transparent }
+.mine { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 14px 16px; border-radius: 16px; background: #eef6ef }
+.mine b { font-variant-numeric: tabular-nums }
+.mine .status { color: #4f7f78; font-size: 14.5px; width: 100% }
+.mine .status a { color: #2b686b }
+
+/* Gift */
+.gift { text-align: center; justify-items: center }
+.gift .parcel { width: 132px; height: 132px; animation: float 4s ease-in-out infinite }
+.gift code { width: 100%; padding: 12px; border-radius: 12px; background: #e2efe5; font: 14px/1.5 ui-monospace, Menlo, monospace; overflow-wrap: anywhere; text-align: left }
+.gift a { color: #2b686b; text-underline-offset: 3px }
+.gift button { min-width: 220px }
+
+.shell-links { position: absolute; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); translate: -50% 0; display: flex; gap: 10px; z-index: 3 }
+.shell-links button { background: #fff9ecd9; min-width: 112px; box-shadow: var(--panel-shadow) }
+.title-page .settings-link { background: transparent; font-size: 16px; color: #7b4f48; min-width: 0 }
+
+@media (max-width: 640px) {
+  .sheet-host { padding: 84px 12px 28px }
+  .sheet { padding: 26px 18px 22px; gap: 14px }
+  .setting:has(.segmented) { flex-wrap: wrap }
+  .setting > .segmented { width: 100% }
+  .segmented button { flex: 1 }
+  .board-list li { grid-template-columns: 28px 1fr auto; padding: 8px 10px }
+}
+.title-actions { display: grid; justify-items: center; gap: 8px }
