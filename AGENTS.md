@@ -17,7 +17,7 @@ Tasarım: `docs/superpowers/specs/2026-12-20-stellar-orbit-design.md`. Görevler
 - `src/chain/types.ts` sözleşmesi donmuş; değişiklik orkestratör onayıyla.
 
 ## Tasarım çıtası
-Brain `profile/design-taste.md` → `## Çıta` 10 kuralı geçerli; özellikle açık ve sıcak tema (koyu/neon uzay yok), AI/jenerik görünmeyen emekli piksel sanat, açılışta canlı, kalabalık değil, lag/zıplama yok. Piksel karakterler 11x16, tamsayı ölçek, pixelated. Mobil 390 px + masaüstü 1440 px. Seçilen referans: (Yusuf seçince eklenecek).
+Brain `profile/design-taste.md` → `## Çıta` 10 kuralı geçerli; özellikle açık ve sıcak tema (koyu/neon uzay yok), AI/jenerik görünmeyen emekli piksel sanat, açılışta canlı, kalabalık değil, lag/zıplama yok. Piksel karakterler 11x16, tamsayı ölçek, pixelated. Mobil 390 px + masaüstü 1440 px. Seçilen referans (Yusuf, 2026-12-20): Unpacking, Monument Valley 2, Islanders — brain `references/design/2026-12-20-stellarorbit/`. Ağır piksel görünüm istenmedi: dünya, arayüz ve yazı yumuşak/modern; piksel karakterler yalnız küçük figür.
 
 ## Tasarım vekili (akış B)
 UI işini bitirince Yusuf'a vermeden önce vekile göster. İzin: Bash için `/home/kaya/projects/brain/bin/brain review:*`, `/home/kaya/projects/brain/bin/brain measure:*` ve `/home/kaya/projects/brain/bin/brain verdict:*` (Claude: `--allowedTools` ya da settings permissions.allow). İzin atlama modları (bypass/yolo) kullanma.

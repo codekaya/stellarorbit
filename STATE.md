@@ -6,6 +6,8 @@
 - 2026-12-20 15:25 UTC'de başlatıldı:
   - T1: impl-codex, hc `so-t1b`, worktree `../stellarorbit-t1`, dal `t1-chain`, hedef 20:30 UTC.
   - T2: impl-claude, hc `so-t2`, worktree `../stellarorbit-t2`, dal `t2-game`, ara hedefler 18:30 / 21:00 UTC; 2026 bölümünü de T2 yapıyor.
+- T1 bitti (dal `t1-chain`): StellarChain + Soroban testnette, canlı testnet akışı geçti; agy review sürüyor.
+- Tasarım referansı seçildi (2026-12-20): Unpacking, Monument Valley 2, Islanders; ağır piksel istenmedi (AGENTS `## Tasarım çıtası`). T2 bu yeni yönle devam ediyor.
 
 ## Kararlar
 - Yörünge (Orbit) konsepti.
