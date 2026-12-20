@@ -26,4 +26,37 @@ export const keys: Lesson = {
   timelineEventIds: [],
 };
 
-export const lessons: Partial<Record<LessonId, Lesson>> = { [keys.id]: keys };
+export const lumens: Lesson = {
+  id: 'c1-lumens',
+  ...LESSON_META['c1-lumens'],
+  dialogue: [
+    'Lumens are fuel. Every action pays a fee, and the minimum is tiny: 100 stroops, or 0.00001 XLM.',
+    'SDF says a typical operation cost about $0.0007 in 2025. Cheap, but never quite nothing.',
+    'Your account must keep 1 XLM. Each trustline, offer or data entry locks another 0.5 XLM.',
+    'My lantern shows it: the line is your minimum. Build the plan, and never let your balance sink below it.',
+  ],
+  minigame: {
+    id: 'rezerv-butce', variant: 'base', rounds: 3, goodScore: 3600, params: {},
+    prompt: 'Build each plan without your balance sinking below the minimum.',
+  },
+  chainAction: 'fundWithFriendbot',
+  proof: 'Friendbot funded your testnet account with 10,000 play XLM, so you can practise without real money.',
+  quiz: {
+    q: 'How much is the minimum fee for one operation?',
+    options: ['1 XLM', '0.00001 XLM (100 stroops)', 'Nothing, ever'],
+    answer: 1,
+    why: 'The minimum fee is 100 stroops per operation. It rises only when the network is busy (surge pricing).',
+  },
+  sources: [
+    'https://developers.stellar.org/docs/learn/fundamentals/lumens',
+    'https://developers.stellar.org/docs/learn/fundamentals/fees-resource-limits-metering',
+    'https://developers.stellar.org/docs/learn/fundamentals/networks',
+    'https://stellar.org/blog/foundation-news/2025-year-in-review',
+  ],
+  timelineEventIds: ['02-13-sdf-2025-report'],
+};
+
+export const lessons: Partial<Record<LessonId, Lesson>> = {
+  [keys.id]: keys,
+  [lumens.id]: lumens,
+};

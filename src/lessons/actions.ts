@@ -6,6 +6,7 @@ type Action = (chain: Chain, result: MinigameResult) => Promise<TxResult | void>
 // One line per chain action. Runs in the runner's `chain` step after a win.
 export const actions: Partial<Record<ChainAction, Action>> = {
   ensureAccount: async chain => { await chain.ensureAccount(); },
+  fundWithFriendbot: async chain => { await chain.ensureAccount(); return chain.fundWithFriendbot(); },
 };
 
 export function chainAction(name: ChainAction): Action {

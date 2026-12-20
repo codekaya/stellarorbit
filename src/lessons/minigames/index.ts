@@ -6,4 +6,5 @@ export type Mount = (el: HTMLElement, game: Minigame, ctx: GameContext) => Promi
 // One line per template. Each module exports `mount`.
 export const games: Partial<Record<MinigameId, () => Promise<{ mount: Mount }>>> = {
   'donen-yol': () => import('./donen-yol'),
+  'rezerv-butce': () => import('./rezerv-butce'),
 };
