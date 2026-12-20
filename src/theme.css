@@ -1,0 +1,131 @@
+@font-face {
+  font-family: Fraunces;
+  src: url('/fonts/fraunces/fraunces-latin.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Nunito;
+  src: url('/fonts/nunito/nunito-latin.woff2') format('woff2');
+  font-weight: 200 1000;
+  font-display: swap;
+}
+
+:root {
+  --font-display: Fraunces, Georgia, serif;
+  --font-body: Nunito, system-ui, sans-serif;
+  --panel-bg: rgb(255 250 244 / 94%);
+  --panel-radius: 18px;
+  --panel-shadow: 0 12px 36px rgb(87 53 65 / 14%);
+}
+
+:root, [data-scene="home"], [data-scene="title"], [data-scene="galaxy"] {
+  --sky-top: #fde9dc;
+  --sky-bottom: #f3b7b5;
+  --island: #f7d9c4;
+  --island-shade: #d99a8f;
+  --accent: #e5b75e;
+  --fog: #f6d3c8;
+  --roof: #384a5e;
+  --stripe-1: #f9e4cf;
+  --stripe-2: #f2c1b0;
+  --stripe-3: #e3a7a0;
+}
+
+[data-scene="ch1"] {
+  --sky-top: #fbe3d3;
+  --sky-bottom: #e99aa6;
+  --island: #f6cdb8;
+  --island-shade: #d9837f;
+  --accent: #f2a65a;
+  --fog: #f4c9c0;
+  --roof: #2f4052;
+  --stripe-1: #f8d8c2;
+  --stripe-2: #f0b3a3;
+  --stripe-3: #e59a92;
+}
+
+[data-scene="ch2"] {
+  --sky-top: #e4f5ec;
+  --sky-bottom: #8cc9bb;
+  --island: #cdebdc;
+  --island-shade: #5fa596;
+  --accent: #f0b86e;
+  --fog: #cfe9df;
+  --roof: #35524d;
+  --stripe-1: #d9f0e4;
+  --stripe-2: #a9d8c8;
+  --stripe-3: #86c0b0;
+}
+
+[data-scene="ch3"] {
+  --sky-top: #efe6f7;
+  --sky-bottom: #b9a0d8;
+  --island: #e0d2ef;
+  --island-shade: #9479b8;
+  --accent: #e3bd6b;
+  --fog: #e2d6f0;
+  --roof: #44365c;
+  --stripe-1: #ebe0f5;
+  --stripe-2: #cdb8e6;
+  --stripe-3: #ad94cf;
+}
+
+[data-scene="ch4"] {
+  --sky-top: #e2e8f5;
+  --sky-bottom: #e7a9b5;
+  --island: #cdd7ec;
+  --island-shade: #7f92bd;
+  --accent: #f0c08a;
+  --fog: #dcdcef;
+  --roof: #3a4663;
+  --stripe-1: #dbe3f3;
+  --stripe-2: #b9c6e3;
+  --stripe-3: #e9b9c3;
+}
+
+[data-scene="final"] {
+  --sky-top: #fdf3dc;
+  --sky-bottom: #eec37a;
+  --island: #f8e3b8;
+  --island-shade: #c99a4e;
+  --accent: #e07a6a;
+  --fog: #f7e2bd;
+  --roof: #6b443c;
+  --stripe-1: #fbecc8;
+  --stripe-2: #f1d08f;
+  --stripe-3: #e8a98c;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  color: var(--roof);
+}
+
+#world,
+#ui {
+  position: fixed;
+  inset: 0;
+}
+
+#world {
+  background: linear-gradient(var(--sky-top), var(--sky-bottom));
+}
+
+#ui {
+  pointer-events: none;
+}
+
+:where(#ui > :not(.boot-title)) {
+  pointer-events: auto;
+}
+
+.boot-title {
+  margin: 0;
+  padding-top: max(12svh, env(safe-area-inset-top));
+  text-align: center;
+  font: 600 clamp(2rem, 13vw, 5.5rem) / 1.1 var(--font-display);
+  letter-spacing: -0.035em;
+}

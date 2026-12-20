@@ -12,6 +12,7 @@ import {
 
 const B32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
 const SECRET_KEY = 'so.secret';
+const STATE_KEY = 'so.mock.state';
 
 /** Value of one unit in USDC. Fixed table so quotes are stable and testable. */
 const RATE_USDC: Record<string, number> = { USDC: 1, XLM: 0.11, TRY: 0.024, BRL: 0.18 };
@@ -37,8 +38,16 @@ function baseUrl(): string {
   return location.origin + location.pathname;
 }
 
-/** Gift secrets claimed during this page session (mock has no ledger). */
-const claimedGifts = new Set<string>();
+/** Without browser storage, the page session still acts as the mock gift ledger. */
+const sessionClaims = new Set<string>();
+
+interface MockState {
+  owner: string;
+  bal: Record<string, number>;
+  trusted: string[];
+  fundTx: TxResult | null;
+  claimedGifts: string[];
+}
 
 export interface MockOptions {
   /** [min, max] artificial latency in ms. Default [600, 1800]. Use [0, 0] in tests. */
@@ -48,17 +57,22 @@ export interface MockOptions {
 export class MockChain implements Chain {
   private secret: string | null = null;
   private pub: string | null = null;
+  // Track successful storage reads/writes separately from in-memory fallback data.
+  private storedSecret: string | null = null;
+  private storedState: string | null = null;
+  private storageRevision = 0;
   private fundTx: TxResult | null = null;
   private bal = new Map<string, number>();
   private trusted = new Set<string>(['XLM']);
+  private claimedGifts = new Set<string>();
   private scores = new Map<PlanetId, Score[]>();
   private failQueue: ChainErrorKind[] = [];
   private delayRange: [number, number];
 
   constructor(opts: MockOptions = {}) {
     this.delayRange = opts.delay ?? [600, 1800];
-    this.secret = storage()?.getItem(SECRET_KEY) ?? null;
-    if (this.secret) this.pub = 'G' + this.secret.slice(1);
+    if (!storage()) this.claimedGifts = sessionClaims;
+    else this.sync();
     const seed: [string, number][] = [
       ['GBRAVEPIXELKNIGHT', 14200],
       ['GCOSMICBABYHATCH', 18800],
@@ -66,6 +80,59 @@ export class MockChain implements Chain {
     ];
     for (const p of ['birth', 'fuel', 'trust', 'bridge', 'gift'] as PlanetId[]) {
       this.scores.set(p, seed.map(([id, ms]) => ({ player: id + randomFrom(B32, 39), ms })));
+    }
+  }
+
+  private sync(): void {
+    const store = storage();
+    if (!store) return;
+    try {
+      const secret = store.getItem(SECRET_KEY);
+      const raw = secret ? store.getItem(STATE_KEY) : null;
+      if (secret === this.storedSecret && raw === this.storedState) return;
+
+      // Settings may reset progress or forget the account without reloading.
+      this.storageRevision++;
+      this.storedSecret = secret;
+      this.storedState = raw;
+      this.secret = secret;
+      this.pub = secret ? 'G' + secret.slice(1) : null;
+      this.bal.clear();
+      this.trusted = new Set(['XLM']);
+      this.fundTx = null;
+      this.claimedGifts = new Set();
+      if (!raw) return;
+      const state: MockState = JSON.parse(raw);
+      if (state?.owner !== this.pub) return;
+      const { bal, trusted, fundTx, claimedGifts } = state;
+      if (!bal || typeof bal !== 'object' || Array.isArray(bal) || !Object.values(bal).every(Number.isFinite)
+        || !Array.isArray(trusted) || !trusted.includes('XLM') || !trusted.every(code => typeof code === 'string')
+        || !Array.isArray(claimedGifts) || !claimedGifts.every(gift => typeof gift === 'string')
+        || (fundTx !== null && (typeof fundTx?.hash !== 'string' || typeof fundTx.explorerUrl !== 'string'))) return;
+      this.bal = new Map(Object.entries(bal));
+      this.trusted = new Set(trusted);
+      this.fundTx = fundTx;
+      this.claimedGifts = new Set(claimedGifts);
+    } catch {
+      // An unreadable snapshot leaves the account with an empty ledger.
+    }
+  }
+
+  private save(): void {
+    const store = storage();
+    if (!store || !this.pub || !this.secret) return;
+    try {
+      // A stale tab must not overwrite a new account's snapshot.
+      if (store.getItem(SECRET_KEY) !== this.secret) return;
+      const state: MockState = {
+        owner: this.pub, bal: Object.fromEntries(this.bal), trusted: [...this.trusted],
+        fundTx: this.fundTx, claimedGifts: [...this.claimedGifts],
+      };
+      const raw = JSON.stringify(state);
+      store.setItem(STATE_KEY, raw);
+      this.storedState = raw;
+    } catch {
+      // Keep playing in memory if storage is disabled or full.
     }
   }
 
@@ -87,8 +154,14 @@ export class MockChain implements Chain {
     return { hash, explorerUrl: `https://stellar.expert/explorer/testnet/tx/${hash}` };
   }
 
-  private requireAccount(): void {
+  private async waitForAccount(): Promise<void> {
+    this.sync();
     if (!this.pub) throw new ChainError('network', 'No account yet. Call ensureAccount first.');
+    const revision = this.storageRevision;
+    await this.wait();
+    this.sync();
+    // A pending operation belongs to the account and ledger it started on.
+    if (revision !== this.storageRevision) throw new ChainError('network', 'Account state changed. Please retry.');
   }
 
   private requireFunds(code: string, amount: number): void {
@@ -100,25 +173,36 @@ export class MockChain implements Chain {
   }
 
   publicKey(): string | null {
+    this.sync();
     return this.pub;
   }
 
   async ensureAccount(): Promise<{ publicKey: string; created: boolean }> {
     await this.wait();
+    this.sync();
     if (this.pub) return { publicKey: this.pub, created: false };
     this.secret = fakeSecret();
     this.pub = 'G' + this.secret.slice(1);
-    storage()?.setItem(SECRET_KEY, this.secret);
+    try {
+      const store = storage();
+      if (store) {
+        store.setItem(SECRET_KEY, this.secret);
+        this.storedSecret = this.secret;
+      }
+    } catch {
+      // As with an unavailable localStorage, the key lives in memory only.
+    }
+    this.save();
     return { publicKey: this.pub, created: true };
   }
 
   async fundWithFriendbot(): Promise<TxResult> {
-    this.requireAccount();
-    await this.wait();
+    await this.waitForAccount();
     // Idempotent: an already-funded account gets its original funding tx back.
     if (this.fundTx) return this.fundTx;
     this.fundTx = this.tx();
     this.add('XLM', 10000);
+    this.save();
     return this.fundTx;
   }
 
@@ -134,11 +218,11 @@ export class MockChain implements Chain {
   }
 
   async addTrustline(option: AssetOption): Promise<TxResult> {
-    this.requireAccount();
-    await this.wait();
+    await this.waitForAccount();
     this.requireFunds('XLM', 0.5);
     this.trusted.add(option.code);
     if (!this.bal.has(option.code)) this.bal.set(option.code, 0);
+    this.save();
     return this.tx();
   }
 
@@ -167,40 +251,39 @@ export class MockChain implements Chain {
   }
 
   async pathPay(quote: PathQuote): Promise<TxResult> {
-    this.requireAccount();
-    await this.wait();
+    await this.waitForAccount();
     if (!this.trusted.has(quote.to)) throw new ChainError('no_path', `Add a ${quote.to} trustline first.`);
     const send = Number(quote.sendAmount);
     this.requireFunds(quote.from, send);
     this.add(quote.from, -send);
     this.add(quote.to, Number(quote.destAmount));
+    this.save();
     return this.tx();
   }
 
   async createGift(amount: string): Promise<{ link: string; tx: TxResult }> {
-    this.requireAccount();
-    await this.wait();
+    await this.waitForAccount();
     const n = Number(amount);
     if (!(n > 0)) throw new ChainError('insufficient', 'Gift amount must be positive.');
     this.requireFunds('XLM', n + 1);
     this.add('XLM', -n);
+    this.save();
     return { link: `${baseUrl()}#gift=${fakeSecret()}`, tx: this.tx() };
   }
 
   async claimGift(fragment: string): Promise<TxResult> {
-    this.requireAccount();
-    await this.wait();
+    await this.waitForAccount();
     const m = /(?:^|[#&])?gift=(S[A-Z2-7]{55})$/.exec(fragment.trim()) ?? /^(S[A-Z2-7]{55})$/.exec(fragment.trim());
     if (!m) throw new ChainError('gift_invalid', 'This gift link looks broken.');
-    if (claimedGifts.has(m[1])) throw new ChainError('gift_claimed', 'This gift was already opened.');
-    claimedGifts.add(m[1]);
+    if (this.claimedGifts.has(m[1])) throw new ChainError('gift_claimed', 'This gift was already opened.');
+    this.claimedGifts.add(m[1]);
     this.add('XLM', 25);
+    this.save();
     return this.tx();
   }
 
   async submitScore(planet: PlanetId, ms: number): Promise<TxResult> {
-    this.requireAccount();
-    await this.wait();
+    await this.waitForAccount();
     const pub = this.pub as string;
     const list = this.scores.get(planet) ?? [];
     const mine = list.find((s) => s.player === pub);
@@ -217,8 +300,7 @@ export class MockChain implements Chain {
   }
 
   async balances(): Promise<Balance[]> {
-    this.requireAccount();
-    await this.wait();
+    await this.waitForAccount();
     return [...this.bal.entries()].map(([code, amount]) => ({ code, amount: fmt(amount) }));
   }
 }

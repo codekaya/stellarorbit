@@ -1,4 +1,5 @@
-const app = document.querySelector<HTMLDivElement>('#app');
-if (app) {
-  app.innerHTML = '<h1>Stellar Orbit</h1>';
+if (new URLSearchParams(location.search).get('world') === 'demo') {
+  void import('./world/demo');
+} else {
+  void import('./game/main');
 }

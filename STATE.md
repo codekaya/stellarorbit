@@ -5,6 +5,7 @@
 - agy plan review (`docs/reviews/plan-v2-agy.md`, 17 bulgu) spec, plan, görevler ve AGENTS.md'ye uygulandı.
 - İçerik: `docs/content/stellar-2026.md` (14 kart) + `docs/content/stellar-2026-timeline.md` (73 olay).
 - T1 (`t1-chain`) main'de, testnet'te çalışıyor. `t2-game` görseli reddedildi; yalnız progress/sfx/tx/e2e mantığı taşınabilir.
+- W0 CP1 agy düzeltmeleri hazır (`w0-contracts`). MockChain aynı oturumda sıfırlama ve anahtar değişimini izliyor. HUD tıklama önceliği düzeltildi. Tip kontrolü, derleme, 32 test ve Chromium fare/dokunma kontrolü geçti. 1 canlı test atlandı.
 
 ## Kararlar (Yusuf, 2026-12-20)
 - Müfredat onaylı: 4 bölüm, 25 ders + Final (Meridian Lisbon), 73 olaylık 2026 zaman çizelgesi.
@@ -18,7 +19,7 @@
 - Eski kararlar geçerli: arka uç yok, testnet, anahtar tarayıcıda, İngilizce, repo public, telifli karakter yok, köprü XLM'den başlar.
 
 ## Sıradaki
-1. W0 sözleşme (Codex, `w0-contracts`): types/chapters/api, stub'lar, main.ts, index.html iskeleti, fontlar, bağımlılıklar, playwright config, MockChain kalıcılığı → agy review → main.
+1. W0 inceleme düzeltmelerini orkestratör kontrol edip onaydan sonra main'e birleştirecek.
 2. W1 + W2 paralel (Codex, ayrı worktree), kontrol noktası kontrol noktası.
 3. W3 entegrasyon + GitHub Pages + README + teslim (Build Your Bridge 2026-12-21 02:59 UTC).
 
