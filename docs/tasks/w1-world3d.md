@@ -72,7 +72,10 @@ At each checkpoint: run that checkpoint's gate line, commit, push, `hc send t8g 
 Branch `w1-world3d` pushed. Update `## Durum` with screenshot paths, budget numbers per screen and known gaps. Report with `hc send t8g 'w1: …'`.
 
 ## Durum
-bekliyor (W0 `w0-contracts` merged to `main` first)
+CP1 approved by Yusuf. Typecheck, build, 4 unit tests and clean screenshots passed.
+- /tmp/stellarorbit-shots/w1/{desktop,mobile}-title.png (27 calls, 7,138 triangles each).
+- W0 branch used locally. Match .boot-title after W0 lands on main (t8g approved).
+- CP2 next. Demo Play and Settings are visual only at CP1.
 
 ## Sorular
 -
