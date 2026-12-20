@@ -6,6 +6,7 @@ import type { GameContext } from './minigames/donen-yol';
 import { games } from './minigames';
 import { chainAction } from './actions';
 import { proofCard } from './proof';
+import { boardNote, giftShare } from './gift-share';
 import './lesson.css';
 
 export function begin(p: Progress, lesson: Lesson, direct = false): Resume {
@@ -144,7 +145,7 @@ export function runLesson(el: HTMLElement, p: Progress, lesson: Lesson, ctx: Run
             card(lesson.title, text).setAttribute('role', 'status');
           }
           const action = chainAction(lesson.chainAction!);
-          await runAction(p, r, () => action(chain, r.result!), save);
+          await runAction(p, r, () => action(chain, r.result!, p), save);
           if (signal.aborted) return;
         }
         if (r.step === 'proof') {
@@ -157,6 +158,8 @@ export function runLesson(el: HTMLElement, p: Progress, lesson: Lesson, ctx: Run
           }
           const box = card('', '');
           proofCard(box, lesson, r, chain, ctx.mock);
+          if (lesson.chainAction === 'createGift') giftShare(box, p.giftLink);
+          if (lesson.chainAction === 'submitScore') boardNote(box, p);
           box.append(button('Take quiz', () => next('quiz')));
         }
       } catch (error) {

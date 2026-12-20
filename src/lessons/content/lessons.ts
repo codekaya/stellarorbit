@@ -120,3 +120,98 @@ export const lessons: Partial<Record<LessonId, Lesson>> = {
   [ledgers.id]: ledgers,
   [assets.id]: assets,
 };
+
+export const dex: Lesson = {
+  id: 'c1-dex',
+  ...LESSON_META['c1-dex'],
+  dialogue: [
+    'Mira here. I map the bridges between the currency islands, and they never sit still.',
+    'You hold XLM. A path payment can hand someone USDC, converted on the way, in one transaction.',
+    'Some crossings go straight, some hop through another currency. The live exchange decides which pays more.',
+    'Big amounts are different. A shallow bridge sags under the weight and you lose a little on the way.',
+    'Line up the best route and send. The last crossing is real: 10 XLM on testnet.',
+  ],
+  minigame: {
+    id: 'kur-koprusu', variant: 'base', rounds: 3, goodScore: 2950, params: {},
+    prompt: 'Line up the bridges for the route that pays the most USDC.',
+  },
+  chainAction: 'pathPay',
+  proof: 'Your XLM left as XLM and arrived as USDC. Stellar’s built-in exchange converted it on the way, in one transaction.',
+  quiz: {
+    q: 'What does a path payment do?',
+    options: [
+      'Sends one asset while the receiver gets another, converted on the way',
+      'Splits a bill between friends',
+      'Waits until tomorrow to pay',
+    ],
+    answer: 0,
+    why: 'A path payment converts through the built-in exchange (SDEX) and its pools inside the same transaction.',
+  },
+  sources: [
+    'https://developers.stellar.org/docs/learn/fundamentals/transactions/list-of-operations',
+    'https://developers.stellar.org/docs/learn/fundamentals/liquidity-on-stellar-sdex-liquidity-pools',
+  ],
+  timelineEventIds: [],
+};
+lessons[dex.id] = dex;
+
+export const gifts: Lesson = {
+  id: 'c1-gifts',
+  ...LESSON_META['c1-gifts'],
+  dialogue: [
+    'Bow here. I send parcels by bottle, and every bottle wears a label: who may open it, and when.',
+    'Stellar has a cousin of this: a claimable balance waits until the right person comes to claim it.',
+    'You can write: only Ana, only before day 4, and if nobody comes, back to me.',
+    'Keep labels tight. Every extra block is one more thing that can go wrong.',
+    'Then I will wrap a real 5 XLM gift on testnet for you to send to a friend.',
+  ],
+  minigame: {
+    id: 'sise-mesaj', variant: 'base', rounds: 3, goodScore: 2200, params: {},
+    prompt: 'Write a label so only the right people can open the bottle, at the right time.',
+  },
+  chainAction: 'createGift',
+  proof: 'Honest note: this gift is a link carrying a funded account’s key, not a claimable balance. Whoever opens it first claims it.',
+  quiz: {
+    q: 'Why share a gift link only with the person it is for?',
+    options: [
+      'The link holds the key, so whoever opens it first can claim it',
+      'It expires after one minute',
+      'It only works on phones',
+    ],
+    answer: 0,
+    why: 'The key travels in the link itself. A claimable balance instead names who may claim, with conditions.',
+  },
+  sources: ['https://developers.stellar.org/docs/learn/fundamentals/transactions/list-of-operations'],
+  timelineEventIds: [],
+};
+lessons[gifts.id] = gifts;
+
+export const contracts: Lesson = {
+  id: 'c1-contracts',
+  ...LESSON_META['c1-contracts'],
+  dialogue: [
+    'Quill. I keep the scores. Well, a contract keeps them, I just sweep up after it.',
+    'Soroban is Stellar’s smart-contract platform. Contracts are usually Rust, compiled to WebAssembly.',
+    'This game’s leaderboard is one of them, and someone scrambled its blocks overnight.',
+    'Put them back in order. Mallory will try to post fake times, so test it like she would.',
+    'Fix it, and your fastest Chapter 1 time goes on the real testnet board.',
+  ],
+  minigame: {
+    id: 'kontrat-tamiri', variant: 'base', rounds: 3, goodScore: 2300, params: {},
+    prompt: 'Order the contract blocks so honest scores are saved and attacks bounce off.',
+  },
+  chainAction: 'submitScore',
+  proof: 'Your score went through the same checks you just repaired: your signature first, then only a better time is saved.',
+  quiz: {
+    q: 'What is Soroban?',
+    options: ['A wallet app', 'Stellar’s smart-contract platform', 'A validator in Lisbon'],
+    answer: 1,
+    why: 'Soroban runs smart contracts on Stellar. They are usually written in Rust and compiled to WebAssembly.',
+  },
+  sources: [
+    'https://developers.stellar.org/docs/build/smart-contracts/overview',
+    'https://dorahacks.io/hackathon/stellar-hacks-full-orbit',
+  ],
+  timelineEventIds: ['12-10-full-orbit'],
+};
+lessons[contracts.id] = contracts;

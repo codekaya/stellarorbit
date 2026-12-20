@@ -5,3 +5,30 @@
 .readout .fee.surge b { color: #c4422f }
 .readout .time { font-weight: 850; color: #33475b }
 @media (max-width: 640px) { .readout { gap: 10px; font-size: 13.5px } }
+
+/* Exchange Bridges, Message in a Bottle, Contract Repair (.mg). */
+.mg .stage svg { display: block; width: 100%; height: 100%; max-width: 860px; overflow: visible; user-select: none; -webkit-user-select: none }
+.mg .controls p { color: #6e4c48; max-width: 46ch }
+.mg .controls h2 + p { margin-top: -4px }
+.mg .ledger-line {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px;
+  font-weight: 700; font-size: 16px; font-variant-numeric: tabular-nums; color: #6e4c48;
+}
+.mg .ledger-line b { color: #33475b; font-weight: 850 }
+.mg .turns button:not([data-select]) { font-size: 22px }
+.mg .turns .rotate, .mg .turns .send {
+  width: auto; min-width: 112px; padding: 0 18px; border-radius: 16px;
+  display: flex; gap: 8px; align-items: center; justify-content: center; font-size: 16px;
+}
+.mg .turns .send { margin-left: 12px }
+.mg .turns .send:disabled, .mg .turns .rotate:disabled { background: #ece1d4; color: #79645c; opacity: 1; box-shadow: none }
+@media (max-width: 640px) {
+  .mg .ledger-line { font-size: 14.5px; gap: 2px 12px }
+  .mg .turns { display: grid; grid-template-columns: 48px 1fr 48px; gap: 8px; width: 100% }
+  .mg .turns .rotate { width: 100% }
+  .mg .turns .send { grid-column: span 3; margin: 0; width: 100% }
+}
+@media (max-width: 640px) {
+  .mg h1 { font-size: clamp(15px, calc((100vw - 132px) / (var(--chars, 12) * .8)), 20px); letter-spacing: .14em; padding: 0 62px 0 calc(62px + .14em); line-height: 46px; white-space: nowrap }
+  .mg .prompt { margin: 8px auto 8px; min-height: 0 }
+}

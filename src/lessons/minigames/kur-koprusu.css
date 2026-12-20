@@ -1,0 +1,48 @@
+.kur-game .code-tag rect { fill: #fffaf4; filter: drop-shadow(0 3px 4px #7a3f4a2a) }
+.kur-game .code-tag text { font: 600 17px var(--font-display); fill: #33475b; letter-spacing: .08em }
+.kur-game .pivot { fill: #3f7679 }
+.kur-game .deck { fill: #fff2cf; stroke: #397377; stroke-opacity: .55; stroke-width: 3; transition: fill .2s }
+.kur-game .deck-shadow { fill: #e6ad89 }
+.kur-game .rail { stroke: #d6a073; stroke-width: 3; stroke-dasharray: 1 11; stroke-linecap: round; fill: none }
+.kur-game .hub { fill: #d6a073 }
+.kur-game .span { cursor: pointer }
+.kur-game .span .hit { fill: transparent }
+.kur-game .span.aligned .deck { fill: #fde2b0 }
+.kur-game .span.lane-open .deck { fill: #ffcd67 }
+.kur-game .span.lane-closed .deck { fill: #ddd2cf }
+.kur-game .span.selected .deck { stroke: #f08a3c; stroke-width: 6; stroke-opacity: 1 }
+.kur-game .shaft { stroke: #435369; stroke-width: 3; stroke-dasharray: 5 6; fill: none; opacity: .55 }
+.kur-game .shaft-arrow { fill: #435369; opacity: .7 }
+.kur-game .gear.hot .shaft { stroke: #f08a3c; opacity: 1 }
+.kur-game .gear.hot .shaft-arrow { fill: #f08a3c; opacity: 1 }
+.kur-game .chip rect:first-child { fill: #fffaf4; stroke: #ecd3c2; stroke-width: 1.5; filter: drop-shadow(0 4px 6px #7a3f4a22) }
+.kur-game .chip .value { font: 800 17px var(--font-body); fill: #33475b; font-variant-numeric: tabular-nums }
+.kur-game .chip .sub { font: 700 12.5px var(--font-body); fill: #8a5e55; letter-spacing: .02em }
+.kur-game .chip .meter { fill: #3f7679 }
+.kur-game .chip.open rect:first-child { stroke: #f2a65a; stroke-width: 3 }
+.kur-game .chip.closed, .kur-game .chip.dry { opacity: .6 }
+.kur-game .stop.shut { filter: saturate(.25) brightness(1.05) }
+.kur-game .closed-sign text { font: 800 13px var(--font-body); fill: #fffaf4; letter-spacing: .06em }
+.kur-game .toast rect { fill: #33475b }
+.kur-game .toast text { font: 800 17px var(--font-body); fill: #fffaf4 }
+.kur-game .walker .traveler { animation: float 2.8s ease-in-out infinite }
+.kur-game .track { stroke: #fff6e4; stroke-width: 10; stroke-linecap: round; opacity: .55; fill: none }
+.kur-game .pillar { fill: #c7766f }
+.kur-game .routes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: 100% }
+.kur-game .routes .chip {
+  display: grid; gap: 1px; padding: 6px 4px; border-radius: 12px; background: #fff3e6;
+  border: 2px solid transparent; font-variant-numeric: tabular-nums;
+}
+.kur-game .routes .chip b { font-size: 14px; font-weight: 850 }
+.kur-game .routes .chip small { font-size: 11.5px; font-weight: 750; color: #8a5e55 }
+.kur-game .routes .chip i { display: block; height: 3px; margin: 2px 8px 0; border-radius: 2px; background: linear-gradient(90deg, #3f7679 calc(var(--m) * 100%), #e8d8cc 0) }
+.kur-game .routes .chip.open { border-color: #f2a65a }
+.kur-game .routes .chip.closed, .kur-game .routes .chip.dry { opacity: .55 }
+@media (max-width: 640px) {
+  .kur-game .gesture { display: none }
+  .kur-game .station { height: auto; padding-top: 8px }
+}
+.kur-game .toast, .kur-game .chips, .kur-game .code-tag, .kur-game .closed-sign, .kur-game .walker,
+.kur-game .gear, .kur-game .track, .kur-game .pillar, .kur-game .clouds { pointer-events: none }
+.kur-game .span.hinted .deck { animation: hinted 1.1s ease-in-out infinite }
+@keyframes hinted { 50% { fill: #ffd9a8; stroke: #f08a3c; stroke-width: 6; stroke-opacity: 1 } }
