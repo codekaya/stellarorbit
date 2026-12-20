@@ -169,3 +169,6 @@
 }
 .portrait .map-label[data-kind="month"] { font-size:15px; padding:3px 8px; }
 .portrait .map-label[data-kind="month"] .map-score { font-size:10px; }
+.map-label[data-soon] { flex-wrap:wrap; max-width:min(220px,40vw); row-gap:2px; }
+.map-label[data-soon] .map-score { display:none; }
+.map-soon { width:100%; font:800 11px/1.2 var(--font-body); letter-spacing:.14em; text-transform:uppercase; color:#a0675c; }

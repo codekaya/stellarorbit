@@ -60,7 +60,6 @@
 
 .shell-links { position: absolute; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); translate: -50% 0; display: flex; gap: 10px; z-index: 3 }
 .shell-links button { background: #fff9ecd9; min-width: 112px; box-shadow: var(--panel-shadow) }
-.title-page .settings-link { background: transparent; font-size: 16px; color: #7b4f48; min-width: 0 }
 
 @media (max-width: 640px) {
   .sheet-host { padding: 84px 12px 28px }
@@ -70,5 +69,6 @@
   .segmented button { flex: 1 }
   .board-list li { grid-template-columns: 28px 1fr auto; padding: 8px 10px }
 }
-.title-actions { display: grid; justify-items: center; gap: 8px }
 .gift-host { background: transparent; backdrop-filter: none }
+#ui output.map-note { position: fixed; top: calc(4% + 92px); bottom: auto; padding: 10px 18px; font: 700 15px var(--font-body); color: var(--roof); box-shadow: var(--panel-shadow); z-index: 5 }
+@media (max-width: 560px) { #ui output.map-note { top: calc(3% + 76px); max-width: calc(100vw - 40px) } }
