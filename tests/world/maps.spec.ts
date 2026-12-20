@@ -35,10 +35,12 @@ for (const screen of ['title','galaxy','chapter-ch1','chapter-ch3','chapter-ch2'
     expect(info.triangles).toBeLessThanOrEqual(80000);
     expect(errors).toEqual([]);
     if (screen==='title') return;
+    // Coming soon chapters (not in PLAYABLE) have no current lesson, so no name opens on a phone.
+    const named = mobile && (screen==='chapter-ch1');
     const buttons = page.locator('.map-label');
     await expect(buttons).toHaveCount(screen==='chapter-ch1'?7:6);
     await checkLabels(page);
-    if (screen!=='galaxy' && mobile)
+    if (named)
       await expect(page.locator('.map-name:visible')).toHaveCount(1);
     await page.evaluate(() => {
       const root = document.querySelector('#world')!;
@@ -50,7 +52,7 @@ for (const screen of ['title','galaxy','chapter-ch1','chapter-ch3','chapter-ch2'
       await page.keyboard.press('Tab');
       await expect(buttons.nth(i)).toBeFocused();
       await checkLabels(page);
-      if (screen!=='galaxy' && mobile)
+      if (named)
         await expect(page.locator('.map-name:visible')).toHaveCount(i===2 ? 1 : 2);
     }
     await buttons.first().focus();
