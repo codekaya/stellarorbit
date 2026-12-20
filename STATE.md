@@ -1,7 +1,7 @@
 # STATE
 
 ## Şu an
-Tasarım onaylandı (Yusuf, 2026-12-20). İskelet kuruluyor.
+İskelet kuruldu (Vite+TS, `Chain` sözleşmesi, MockChain). Plan ve görev dosyaları hazır.
 
 ## Kararlar
 - Yörünge (Orbit) konsepti.
@@ -10,10 +10,11 @@ Tasarım onaylandı (Yusuf, 2026-12-20). İskelet kuruluyor.
 - Oyun dili İngilizce.
 - Repo public.
 - Ünlü/telifli karakterler kullanılmaz.
+- Köprü XLM'den başlar (oyuncuya TRY verilemez; issuer sırrı tarayıcıya girmez).
 
 ## Sıradaki
-1. Görev dosyaları: chain katmanı + Soroban skor kontratı / oyun kabuğu + UX / içerik 2026.
-2. Paralel uygulama, sonra entegrasyon.
+1. T1 (impl-codex, `t1-chain`) ve T2 (impl-claude, `t2-game`) paralel. Plan: `docs/superpowers/plans/2026-12-20-stellar-orbit.md`.
+2. T3 orchestrator: birleştir, testnet varsayılan, 2026 içeriği, Pages, README.
 3. Teslim: 05:59 TR (02:59 UTC, 2026-12-21).
 
 ## Açık sorunlar

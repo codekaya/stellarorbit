@@ -12,7 +12,9 @@ Tasarım: `docs/superpowers/specs/2026-12-20-stellar-orbit-design.md`. Görevler
 - Oyun dili İngilizce. Ağ: testnet.
 
 ## Komutlar
-Henüz yok; iskelet kurulunca `npm run dev`, `npm test`, `npm run build` eklenecek.
+- `npm run dev` — geliştirme sunucusu (`?chain=mock|testnet`)
+- `npm run typecheck`, `npm test`, `npm run build`
+- `src/chain/types.ts` sözleşmesi donmuş; değişiklik orkestratör onayıyla.
 
 ## Tasarım çıtası
 - Piksel sanat: 11x16 karakterler, `crispEdges` / `image-rendering: pixelated`.
