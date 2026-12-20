@@ -85,5 +85,13 @@ Checkpoint 2 (Claude'un payı) hazır.
 - Oynanış: `http://127.0.0.1:5181/stellarorbit/?lesson=<id>&chain=mock` doğrudan oyunu açar.
 - Bilinen boşluklar: rezerv-butce r2'de plan "4 yeni parça + 1 eski teklif" olarak yorumlandı (spec "5 parça, 4 sığar"); sfx hâlâ boş; testnet akışı tarayıcıda denenmedi; kur-koprusu, sise-mesaj, kontrat-tamiri paralel ajanda (w2b-games).
 
+CP2 (w2b-games, Claude): kur-koprusu (c1-dex), sise-mesaj (c1-gifts), kontrat-tamiri (c1-contracts) hazır, Yusuf onayı bekliyor.
+- Oynanış: `?chain=mock&lesson=c1-dex`, `c1-gifts`, `c1-contracts` (önizleme https://vps.tail151d86.ts.net:8448/stellarorbit/).
+- Her oyunda ortak howTo (3 adım) + Coach ipucu (10 sn ya da yanlış hamle), somut tur hedefi.
+- Zincir: pathPay (r3 rotasının canlı teklifi, değiştirilmeden), createGift("5") + link kartı (kopyala/paylaş), submitScore (BOARD derslerinden en hızlı bestMs). Action imzasına `p: Progress` eklendi (gift linki ve pano seçimi için).
+- Testler: bridges.test.ts, bottle.test.ts, contract.test.ts, source-label.test.ts; toplam 99 geçti, 1 atlandı. Typecheck + build geçti.
+- Ekran görüntüleri: /tmp/stellarorbit-shots/w2/<mobile|desktop>-<c1-dex|c1-gifts|c1-contracts>-*.png (howto, r1, hint, fail, r2, r3, proof).
+- Bilinen boşluklar: testnet akışı tarayıcıda denenmedi (yalnız mock); mock'ta c1-dex pathPay için c1-assets USDC trustline gerekir.
+
 ## Sorular
 -
