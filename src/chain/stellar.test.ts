@@ -1,0 +1,126 @@
+import { Asset, Horizon, Keypair, Operation, TransactionBuilder } from '@stellar/stellar-sdk';
+import { afterEach, expect, it, vi } from 'vitest';
+import { env } from 'node:process';
+import { horizonUrl, issuers, networkPassphrase } from './config';
+import { StellarChain, chainError, destinationMinimum, formatAmount, mapQuotes, parseGift } from './stellar';
+import type { TxResult } from './types';
+
+function browser() {
+  const values = new Map<string, string>();
+  vi.stubGlobal('localStorage', {
+    getItem: (key: string) => values.get(key) ?? null,
+    setItem: (key: string, value: string) => values.set(key, value),
+  });
+  vi.stubGlobal('location', { origin: 'https://example.org', pathname: '/stellarorbit/' });
+}
+
+afterEach(() => vi.unstubAllGlobals());
+
+it('resumes the browser key without allocating a new account', async () => {
+  browser();
+  const chain = new StellarChain();
+  expect(chain.publicKey()).toBeNull();
+  const { publicKey, created } = await chain.ensureAccount();
+  expect(created).toBe(true);
+  expect(await chain.ensureAccount()).toEqual({ publicKey, created: false });
+  const resumed = new StellarChain();
+  expect(resumed.publicKey()).toBe(publicKey);
+  expect(await resumed.ensureAccount()).toEqual({ publicKey, created: false });
+});
+
+it('offers one real issuer and three distinct look-alikes', async () => {
+  const chain = new StellarChain();
+  const choices = await chain.trustOptions();
+  expect(choices.filter(o => o.isReal).map(o => o.issuer)).toEqual([issuers[0].issuer]);
+  expect(choices.every(o => o.code === 'USDC')).toBe(true);
+  expect(new Set(choices.map(o => o.issuer)).size).toBe(4);
+  expect(chain.islands()).toEqual(['XLM', 'TRY', 'BRL', 'USDC']);
+});
+
+it('keeps seven significant decimal places and rounds the slippage floor up', () => {
+  expect(formatAmount(0n)).toBe('0');
+  expect(formatAmount(100000000n)).toBe('10');
+  expect(formatAmount(12340000n)).toBe('1.234');
+  expect(formatAmount(9223372036854775807n)).toBe('922337203685.4775807');
+  expect(destinationMinimum('1.0000001')).toBe('0.9800001');
+  expect(destinationMinimum('0.0000001')).toBe('0.0000001');
+  for (const bad of ['0', '-1', 'NaN', '1e6', '1.00000001', '922337203685.4775808']) {
+    expect(() => destinationMinimum(bad)).toThrow();
+  }
+});
+
+it('filters foreign issuers and sorts real quotes by destination amount', () => {
+  const record = { source_amount: '10.0000000', destination_amount: '1.0000000', path: [] };
+  const hop = { asset_type: 'credit_alphanum4', asset_code: 'TRY', asset_issuer: issuers[0].issuer };
+  expect(mapQuotes('XLM', 'USDC', [
+    record, { ...record, path: [hop], destination_amount: '1.01' },
+    { ...record, path: [{ ...hop, asset_issuer: issuers[1].issuer }] },
+  ])).toEqual([
+    { from: 'XLM', to: 'USDC', sendAmount: '10', destAmount: '1.01', path: ['TRY'] },
+    { from: 'XLM', to: 'USDC', sendAmount: '10', destAmount: '1', path: [] },
+  ]);
+});
+
+it('validates gift checksums and accepts a fragment, link or raw key', () => {
+  const gift = Keypair.random();
+  for (const prefix of ['', 'gift=', '#gift=', 'https://example.org/stellarorbit/#gift=']) {
+    expect(parseGift(prefix + gift.secret()).publicKey()).toBe(gift.publicKey());
+  }
+  for (const invalid of ['#gift=', 'notgift=', '#gift=S' + 'A'.repeat(55)]) {
+    expect(() => parseGift(invalid)).toThrow(expect.objectContaining({ kind: 'gift_invalid' }));
+  }
+});
+
+it('maps transaction codes, transport failures and contract errors without leaking raw details', () => {
+  const tx = (transaction: string, ...operations: string[]) =>
+    chainError({ response: { data: { extras: { result_codes: { transaction, operations } } } } });
+  expect(tx('tx_insufficient_balance').kind).toBe('insufficient');
+  expect(tx('tx_failed', 'op_underfunded').kind).toBe('insufficient');
+  expect(tx('tx_failed', 'op_too_few_offers').kind).toBe('no_path');
+  expect(tx('tx_failed', 'op_under_dest_min').kind).toBe('no_path');
+  expect(chainError(new Error('fetch failed'), 'contract').kind).toBe('network');
+  expect(chainError(new Error('timeout'), 'contract').kind).toBe('network');
+  const error = chainError(new Error('diagnostics'), 'contract');
+  expect(error.kind).toBe('contract');
+  expect(error.message).not.toContain('diagnostics');
+  expect(chainError(error)).toBe(error);
+});
+
+it.skipIf(env.LIVE !== '1')('plays every planet on Stellar testnet', async () => {
+  browser();
+  const log = (label: string, tx: TxResult) => console.log(label, tx.explorerUrl);
+  const chain = new StellarChain();
+  const { publicKey } = await chain.ensureAccount();
+  const funding = await chain.fundWithFriendbot();
+  log('fund', funding);
+  expect(await chain.fundWithFriendbot()).toEqual(funding);
+  const real = (await chain.trustOptions()).find(o => o.isReal)!;
+  log('trust', await chain.addTrustline(real));
+  const quotes = await chain.quotePaths('XLM', 'USDC', '10');
+  expect(quotes.map(q => q.path.join()).sort()).toEqual(['', 'BRL', 'TRY']);
+  expect(Number(quotes[0].destAmount)).toBeGreaterThan(Number(quotes.find(q => !q.path.length)!.destAmount));
+  log('bridge', await chain.pathPay(quotes[0]));
+  const balance = (await chain.balances()).find(b => b.code === 'USDC')!;
+  expect(Number(balance.amount)).toBeCloseTo(Number(quotes[0].destAmount), 6);
+  const gift = await chain.createGift('25');
+  log('gift', gift.tx);
+  const fragment = new URL(gift.link).hash;
+  log('claim', await chain.claimGift(fragment));
+  await expect(chain.claimGift(fragment)).rejects.toMatchObject({ kind: 'gift_claimed' });
+  await expect(chain.claimGift(Keypair.random().secret())).rejects.toMatchObject({ kind: 'gift_invalid' });
+  log('submit', await chain.submitScore('bridge', 21375));
+  const scores = await chain.topScores('bridge');
+  expect(scores.length).toBeGreaterThan(0);
+  expect(scores.length).toBeLessThanOrEqual(10);
+  if (scores.length < 10 || scores.at(-1)!.ms > 21375) expect(scores).toContainEqual({ player: publicKey, ms: 21375 });
+
+  // Exercise the alternate path even though regular players only need a USDC trustline.
+  const horizon = new Horizon.Server(horizonUrl);
+  const tx = new TransactionBuilder(await horizon.loadAccount(publicKey), { fee: '1000', networkPassphrase })
+    .addOperation(Operation.changeTrust({ asset: new Asset('TRY', issuers[0].issuer) })).setTimeout(90).build();
+  tx.sign(Keypair.fromSecret(localStorage.getItem('so.secret')!));
+  await horizon.submitTransaction(tx);
+  await chain.pathPay((await chain.quotePaths('XLM', 'TRY', '10'))[0]);
+  const via = (await chain.quotePaths('TRY', 'USDC', '10')).find(q => q.path.join() === 'XLM')!;
+  log('TRY/XLM/USDC', await chain.pathPay(via));
+}, 240000);
