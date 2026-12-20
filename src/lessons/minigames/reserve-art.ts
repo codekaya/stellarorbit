@@ -171,3 +171,34 @@ export function scene(round: Round) {
       `<path class="tx" style="animation-delay:-${k * .55}s" d="M-12-8L14 0L-12 8L-6 0Z"/>`).join('')}</g>
   </svg>`;
 }
+
+// "How to play" drawings: a small lantern tube, animated in coach.css / reserve.css.
+const tube = (inner: string) => `<svg viewBox="0 0 160 120">
+  <rect x="96" y="14" width="34" height="86" rx="7" fill="#fff8ea" stroke="#384a5e" stroke-width="3"/>
+  <rect x="99" y="82" width="28" height="15" fill="#43566c"/>${inner}</svg>`;
+export const reserveSteps = [
+  {
+    art: tube(`<g class="how-drop">${itemArt('offer', 0, 0)}</g>
+      <rect class="how-grow" x="99" y="67" width="28" height="15" fill="#f6a865"/>
+      <path class="how-line" d="M94 67H136" stroke="#2f6f73" stroke-width="3" stroke-dasharray="5 4"/>
+      <rect x="99" y="30" width="28" height="37" fill="#ffc96d" opacity=".9"/>
+      <text x="92" y="64" text-anchor="end" class="how-tag">+0.5</text>`).replace('<g class="how-drop">', '<g class="how-drop" transform="translate(34 94) scale(.6)">'),
+    text: 'Every item you build locks 0.5 XLM. The dashed minimum line rises.',
+  },
+  {
+    art: tube(`<rect x="99" y="52" width="28" height="30" fill="#b3a0d6"/>
+      <rect x="99" y="42" width="28" height="10" fill="#ffc96d"/>
+      <path class="how-line how-hit" d="M94 52H136" stroke="#2f6f73" stroke-width="3" stroke-dasharray="5 4"/>
+      <g class="how-fall" transform="translate(40 96) scale(.6)">${itemArt('data', 0, 0)}</g>
+      <text x="46" y="24" text-anchor="middle" class="how-tag warn">It falls!</text>`),
+    text: 'Your balance (gold) must stay above the line. Each action also pays a tiny fee.',
+  },
+  {
+    art: tube(`<g class="how-fade" transform="translate(34 96) scale(.6)">${itemArt('offer', 0, 0, true)}</g>
+      <rect class="how-shrink" x="99" y="67" width="28" height="15" fill="#e2cfc4"/>
+      <path class="how-line how-down" d="M94 67H136" stroke="#2f6f73" stroke-width="3" stroke-dasharray="5 4"/>
+      <rect x="99" y="30" width="28" height="37" fill="#ffc96d" opacity=".9"/>
+      <text x="92" y="64" text-anchor="end" class="how-tag">−0.5</text>`),
+    text: 'Remove an old item to get its 0.5 XLM back before you build more.',
+  },
+];

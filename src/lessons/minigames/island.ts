@@ -147,3 +147,30 @@ export function position(round: Round, index: number, track: Track, turns: numbe
   const angle = track.entry + 2 * turns + Math.max(0, Math.min(1, fraction)) * track.sweep;
   return project(r - (fraction < 0 ? fraction : Math.max(0, fraction-1)) * width, angle);
 }
+
+// "How to play" drawings for the Rotating Path.
+const ringArt = (inner: string) => `<svg viewBox="0 0 160 120"><g transform="translate(80 64) scale(1 .62)">
+  <circle r="54" fill="#73bcad"/><circle r="36" fill="#579e9d"/><circle r="18" fill="#ffedcd"/>${inner}</g></svg>`;
+export const pathSteps = [
+  {
+    art: ringArt(`<g class="how-turn"><path d="M45 0A45 45 0 0 1 0 45" fill="none" stroke="#fff2cf" stroke-width="10" stroke-linecap="round"/></g>
+      <circle r="58" fill="none" stroke="#ffca65" stroke-width="4"/>
+      <path d="M-30-60A66 66 0 0 1 30-60" fill="none" stroke="#33475b" stroke-width="5" stroke-linecap="round"/>
+      <path d="M24-68L32-60L22-55" fill="none" stroke="#33475b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`),
+    text: 'Drag a ring, or pick its number and use the arrows. Each turn costs a move.',
+  },
+  {
+    art: ringArt(`<path class="how-draw" pathLength="1" d="M-70 40L-45 20A45 45 0 0 1 0-45L0-27A27 27 0 0 1 18 0" fill="none" stroke="#ffcd67" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="-70" cy="40" r="9" fill="#ec4b45"/><path d="M8-14L18-30L28-14Z" fill="#435369"/>`),
+    text: 'Line up one gold walkway from the traveler to the gate, past both keys and every stop. Then Walk.',
+  },
+  {
+    art: `<svg viewBox="0 0 160 120">
+      <g transform="translate(46 76)">${sign}</g><g transform="translate(118 80)">${chest}</g>
+      <g class="how-drop" transform="translate(40 44) scale(.55)">${key('#ec9226')}</g>
+      <g class="how-drop" transform="translate(112 46) scale(.55)">${key('#374968')}</g>
+      <text x="46" y="108" text-anchor="middle" class="how-tag">Share G…</text>
+      <text x="118" y="108" text-anchor="middle" class="how-tag">Lock S…</text></svg>`,
+    text: 'At each stop choose: hang the public G… key, lock the secret S… key. Never hand S… to anyone.',
+  },
+];

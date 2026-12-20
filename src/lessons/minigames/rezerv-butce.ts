@@ -1,11 +1,12 @@
 import type { Minigame, MinigameResult } from '../../game/types';
 import type { GameContext } from './donen-yol';
 import { animator, frame, keys, wait } from './frame';
+import { Coach, howTo } from './coach';
 import {
-  act, busy, complete, count, FEE, initial, KINDS, minimum, points, preview, rounds, SURGE_FEE,
+  act, BASE, busy, complete, count, FEE, RESERVE, initial, KINDS, minimum, points, preview, rounds, SURGE_FEE,
   untilFlip, xlm, type Kind, type Op, type State,
 } from './reserve';
-import { gaugeFill, gaugeMarks, gaugeRange, icon, itemArt, palette, scene, tileCenter, type Gauge } from './reserve-art';
+import { gaugeFill, gaugeMarks, gaugeRange, icon, itemArt, palette, reserveSteps, scene, tileCenter, type Gauge } from './reserve-art';
 import './reserve.css';
 
 const LONG_PRESS = 480;
@@ -25,10 +26,12 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
     let score = 0, lives = 3, index = 0;
     let round = rounds[0], s: State = initial(round), g: Gauge = gaugeRange(round);
     let kind: Kind | null = null, cursor = 0, hover: number | null = null;
-    let phase: 'build' | 'lost' | 'win' = 'build';
+    let phase: 'intro' | 'build' | 'lost' | 'win' = 'intro';
     let tick = 0, lastFlip = false;
     let svg: SVGSVGElement;
     let olds = new Set<number>();
+    let intro = true;
+    const coach = new Coach(f.get('.station'), signal, stuck);
 
     function finish(won: boolean) {
       if (signal.aborted) return;
@@ -50,7 +53,7 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
       kind = null;
       cursor = round.tiles.findIndex(t => t.need);
       hover = null;
-      phase = 'build';
+      phase = intro ? 'intro' : 'build';
       roundStart = performance.now();
       lastFlip = false;
       hud();
@@ -66,7 +69,32 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
         </div>
         <div class="hint"></div>`;
       draw();
+      if (!intro) begin();
+    }
+
+    // The round clock and hints start once the player has seen How to play.
+    function begin() {
+      phase = 'build';
+      roundStart = performance.now();
+      coach.start();
+      draw();
       if (round.surge) loop();
+    }
+
+    function stuck(): string | null {
+      if (phase !== 'build') return null;
+      const missing = round.tiles.filter((t, i) => t.need && s.items[i] !== t.need).length;
+      const fits = Math.floor((s.balance - BASE) / RESERVE) - count(s);
+      if (busy(round.surge, elapsed())) return 'Busy network now. Wait until the fee shows 0.00001, then build.';
+      if (olds.size && missing > fits) {
+        const i = [...olds][0];
+        return `The old ${palette[s.items[i]!].name.toLowerCase()} still locks 0.5 XLM. Tap it, then press Remove.`;
+      }
+      const wrong = round.tiles.findIndex((t, i) => s.items[i] && !olds.has(i) && s.items[i] !== t.need);
+      if (wrong >= 0) return 'One item is off the plan and locks 0.5 XLM. Tap it and press Remove.';
+      if (!kind) return 'Pick an item below, then tap the faded tile that shows the same item.';
+      if (!round.tiles.some((t, i) => t.need === kind && !s.items[i])) return `No faded tile needs a ${palette[kind].name.toLowerCase()} now. Pick another item.`;
+      return `Tap the faded ${palette[kind].name.toLowerCase()} on the island to build it.`;
     }
 
     function opAt(tile: number): Op | null {
@@ -157,6 +185,7 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
     function pick(k: Kind) {
       if (phase !== 'build') return;
       kind = kind === k ? null : k;
+      coach.poke();
       draw();
     }
 
@@ -169,7 +198,13 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
         return;
       }
       s = r.state;
+      coach.poke();
       if ('remove' in op) olds.delete(op.remove);
+      if ('place' in op && round.tiles[op.tile].need !== op.place && r.outcome === 'ok') {
+        const need = round.tiles[op.tile].need;
+        coach.say(need ? `This tile's plan is a ${palette[need].name.toLowerCase()}. Your ${palette[op.place].name.toLowerCase()} still locks 0.5 XLM.`
+          : `That tile is not on the plan, and the ${palette[op.place].name.toLowerCase()} still locks 0.5 XLM.`);
+      }
       ctx.sfx('place' in op ? 'pickup' : 'turn');
       if ('place' in op) cursor = op.tile;
       draw();
@@ -182,6 +217,7 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
 
     async function collapse(reason: string) {
       phase = 'lost';
+      coach.stop();
       cancelAnimationFrame(tick);
       svg.classList.add('collapse');
       f.prompt('The balance sank below the waterline.');
@@ -192,6 +228,7 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
 
     function lose(title: string, reason: string) {
       phase = 'lost';
+      coach.stop();
       cancelAnimationFrame(tick);
       f.root.classList.remove('surging');
       lives--;
@@ -206,6 +243,7 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
 
     async function win() {
       phase = 'win';
+      coach.stop();
       cancelAnimationFrame(tick);
       f.root.classList.remove('surging');
       const gained = points(s, elapsed());
@@ -272,7 +310,7 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
     }, { signal });
 
     keys(signal, e => {
-      if (phase === 'lost' && e.key === 'Enter') { f.get('.retry').click(); return true; }
+      if (phase === 'lost' && e.key === 'Enter' && !(e.target as Element)?.closest?.('button')) { f.get('.retry').click(); return true; }
       if (phase !== 'build' || e.repeat) return;
       if (/^[123]$/.test(e.key)) { pick(KINDS[Number(e.key) - 1]); return true; }
       const i = cursor % 3, j = Math.floor(cursor / 3);
@@ -295,5 +333,10 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
       }
     });
     start();
+    void howTo(f.root, reserveSteps, signal).then(() => {
+      if (signal.aborted) return;
+      intro = false;
+      begin();
+    });
   });
 }

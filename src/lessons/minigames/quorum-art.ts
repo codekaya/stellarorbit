@@ -99,3 +99,33 @@ export function badge(slices: Slices, v: number) {
   for (let m = slices[v]; m; m &= m - 1) size++;
   return `${need(size)}/${size}`;
 }
+
+// "How to play" drawings.
+const mini = (x: number, y: number, c: string, label = '') => `<g transform="translate(${x} ${y}) scale(.42)">${tower(c)}</g>
+  ${label ? `<g transform="translate(${x} ${y + 16})"><rect x="-15" y="-9" width="30" height="18" rx="9" fill="#33475b"/>
+  <text y="4" text-anchor="middle" class="how-badge">${label}</text></g>` : ''}`;
+const arrow = (d: string, cls = '') => `<path class="${cls}" d="${d}" fill="none" stroke="#9b6f78" stroke-width="3" stroke-linecap="round" marker-end="url(#how-arrow)"/>`;
+const defs = `<defs><marker id="how-arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#9b6f78"/></marker></defs>`;
+export const quorumSteps = [
+  {
+    art: `<svg viewBox="0 0 160 120">${defs}<ellipse cx="80" cy="82" rx="74" ry="30" fill="#f7dcbc"/>
+      ${mini(80, 86, '#ef8f7c', '2/3')}${mini(34, 70, '#7fbfb0')}${mini(126, 70, '#a99ad3')}
+      ${arrow('M68 70Q52 60 42 64')}${arrow('M92 70Q108 60 118 64')}</svg>`,
+    text: 'A tower trusts a few towers, itself included. It accepts a ledger when 2/3 of them do.',
+  },
+  {
+    art: `<svg viewBox="0 0 160 120"><ellipse cx="80" cy="82" rx="74" ry="30" fill="#f7dcbc"/>
+      <g class="how-split-a"><ellipse cx="44" cy="84" rx="30" ry="12" fill="#f0806e" opacity=".5"/>${mini(32, 84, '#ef8f7c')}${mini(58, 78, '#f2b36b')}</g>
+      <g class="how-split-b"><ellipse cx="116" cy="84" rx="30" ry="12" fill="#5fa596" opacity=".5"/>${mini(104, 78, '#7fbfb0')}${mini(130, 84, '#d98aa0')}</g>
+      <text x="80" y="24" text-anchor="middle" class="how-tag warn">Two ledgers: a split</text></svg>`,
+    text: 'If two groups can each reach their 2/3 alone, the network splits in two.',
+  },
+  {
+    art: `<svg viewBox="0 0 160 120">${defs}<ellipse cx="80" cy="82" rx="74" ry="30" fill="#f7dcbc"/>
+      ${mini(40, 84, '#ef8f7c')}${mini(120, 84, '#7fbfb0')}
+      <path class="how-draw" d="M54 66Q80 46 106 66" fill="none" stroke="#e5893a" stroke-width="4" stroke-linecap="round" pathLength="1"/>
+      <g transform="translate(40 100)"><rect x="-17" y="-9" width="34" height="18" rx="9" fill="#33475b"/>
+        <text y="4" text-anchor="middle" class="how-badge"><tspan class="how-before">2/2</tspan><tspan class="how-after" x="0">3/4</tspan></text></g></svg>`,
+    text: 'Tap a tower, then a tower it should trust. More trust raises its bar, so it needs the other group.',
+  },
+];

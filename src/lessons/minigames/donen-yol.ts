@@ -3,6 +3,8 @@ import type { Minigame, MinigameResult } from '../../game/types';
 import { island, position, project, ringAt, tilt } from './island';
 import { answer, choices, entrance, optimum, outcome, points, rounds, trace, type Stop } from './path';
 import { wait } from './frame';
+import { Coach, howTo } from './coach';
+import { pathSteps } from './island';
 import './path.css';
 
 export interface GameContext {
@@ -30,7 +32,8 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
     let started = performance.now(), roundStart = started;
     let score = 0, lives = 3, index = 0;
     let round = rounds[0], turns: number[], selected: number, moves: number, par: number;
-    let phase: 'turn' | 'walk' | 'choice' | 'lost' | 'win';
+    let phase: 'intro' | 'turn' | 'walk' | 'choice' | 'lost' | 'win';
+    let intro = true;
     let svg: SVGSVGElement;
     let resolveChoice: ((index: number) => void) | undefined;
     let drag: { id: number; angle: number } | undefined;
@@ -70,7 +73,7 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
       selected = 0;
       moves = 0;
       drag = undefined;
-      phase = 'turn';
+      phase = intro ? 'intro' : 'turn';
       hud();
       stage.innerHTML = island(round);
       svg = get<SVGSVGElement>('svg.island');
@@ -88,6 +91,23 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
         <div class="gesture">Drag a ring or select its number and turn it.</div>`;
       select(0);
       update();
+      if (!intro) begin();
+    }
+
+    function begin() {
+      phase = 'turn';
+      roundStart = performance.now();
+      coach.start();
+    }
+
+    const goal = () => `Turn the ${turns.length} rings so one walkway runs from the traveler to the gate, past both keys and all 3 stops. Par ${par}.`;
+
+    function stuck(): string | null {
+      if (phase !== 'turn') return null;
+      const { path, connected, complete } = trace(round, turns);
+      if (complete) return 'The path is ready. Press Walk (or Enter).';
+      if (connected) return 'This path reaches the gate but skips a stop. Turn a ring so its walkway passes the stop.';
+      return `Ring ${path.length + 1} breaks the gold path. Select ${path.length + 1} and turn it until the walkways meet.`;
     }
 
     function select(i: number) {
@@ -106,7 +126,7 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
       get('.move-count').textContent = `${remaining} move${remaining === 1 ? '' : 's'} left   ·   Par ${par}`;
       get<HTMLButtonElement>('.walk').disabled = !complete;
       setPrompt(complete ? 'Path complete. Walk to the gate.' : connected
-        ? 'This path skips a stop. Connect both keys and all three stops.' : game.prompt);
+        ? 'This path skips a stop. Connect both keys and all three stops.' : goal());
     }
 
     function place(node: Element, [x, y]: number[]) {
@@ -144,12 +164,14 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
       if (signal.aborted) return;
       turns[i] += delta;
       moves++;
+      coach.poke();
       update();
       if (outcome(round, turns, moves, par + round.spare) === 'lost')
         lose('Out of moves', 'Follow the gold path from the traveler. Line up the gaps before you walk.');
     }
 
     function lose(title: string, reason: string) {
+      coach.stop();
       lives--;
       phase = 'lost';
       ctx.sfx('loss');
@@ -180,6 +202,7 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
       const { complete, path } = trace(round, turns);
       if (!complete) return;
       phase = 'walk';
+      coach.stop();
       drag = undefined;
       svg.classList.add('walking');
       const walker = get('.walker');
@@ -289,9 +312,15 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
         if (e.key === 'ArrowLeft') void turn(-1);
       } else if (e.key === 'Enter' && !(e.target as Element)?.closest?.('nav')) {
         if (phase === 'turn' && trace(round, turns).complete) { e.preventDefault(); void walk(); }
-        if (phase === 'lost') { e.preventDefault(); get('.retry').click(); }
+        if (phase === 'lost' && !(e.target as Element)?.closest?.('button')) { e.preventDefault(); get('.retry').click(); }
       }
     }, { signal });
+    const coach = new Coach(get('.station'), signal, stuck);
     start();
+    void howTo(get('.path-game'), pathSteps, signal).then(() => {
+      if (signal.aborted) return;
+      intro = false;
+      begin();
+    });
   });
 }

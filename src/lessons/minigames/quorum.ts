@@ -53,6 +53,7 @@ export interface Round {
   budget: number;     // bridges you may build
   limit: number;      // ms
   dark?: number;      // r3: this tower goes dark and agreement must survive
+  goal: string;       // concrete goal line shown above the game
 }
 
 export type Check = { ok: true } | { ok: false; why: 'split'; groups: [number, number] }
@@ -101,16 +102,19 @@ export const rounds: Round[] = [
     names: ['MoneyGram', 'Harbor', 'Mill', 'Orchard'],
     slices: [S(0, 1), S(0, 1), S(2, 3), S(2, 3)],
     budget: 4, limit: 45_000,
+    goal: 'Two pairs agree alone. Give MoneyGram 2 bridges, to Mill and Orchard, so it needs them.',
   },
   {
     names: ['MoneyGram', 'Harbor', 'Mill', 'Orchard', 'Quarry', 'Kiln'],
     slices: [S(0, 1, 2), S(0, 1, 2), S(0, 1, 2), S(3, 4, 5), S(3, 4, 5), S(3, 4, 5)],
     budget: 5, limit: 55_000,
+    goal: 'Two triangles agree alone. Raise the bar of one triangle: it should need the other one.',
   },
   {
     names: ['MoneyGram', 'Harbor', 'Mill', 'Orchard', 'Quarry', 'Kiln', 'Ferry', 'Lark'],
     slices: [S(0, 1), S(0, 1), S(2, 3), S(2, 3), S(4, 5, 6), S(4, 5, 6), S(4, 5, 6), S(7, 0)],
     budget: 6, limit: 70_000, dark: 1,
+    goal: 'Join the three groups. Harbor will go dark, so nobody may depend on Harbor alone.',
   },
 ];
 

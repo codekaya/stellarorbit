@@ -1,9 +1,10 @@
 import type { Minigame, MinigameResult } from '../../game/types';
 import type { GameContext } from './donen-yol';
 import { frame, keys, wait } from './frame';
+import { Coach, howTo } from './coach';
 import { LedgerFeed, type Close } from './ledgers';
 import { BELL_BONUS, CATCH_MS, caught, check, link, members, need, points, rounds, unlink, type Check, type Slices } from './quorum';
-import { badge, edgePath, edges, scene } from './quorum-art';
+import { badge, edgePath, edges, quorumSteps, scene } from './quorum-art';
 import './quorum.css';
 
 const list = (names: string[], m: number) => {
@@ -24,7 +25,8 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
     let score = 0, lives = 3, index = 0;
     let round = rounds[0], slices: Slices = [], built = new Set<string>(), left = 0;
     let source: number | null = null, focus = 0, hover: number | null = null;
-    let phase: 'build' | 'bell' | 'lost' | 'won' = 'build';
+    let phase: 'intro' | 'build' | 'bell' | 'lost' | 'won' = 'intro';
+    let intro = true;
     let svg: SVGSVGElement, timer = 0;
     const ledgers: number[] = [];
     let bellClose: Close | null = null, bellTapped = false;
@@ -51,12 +53,10 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
       left = round.budget;
       source = null;
       focus = 0;
-      phase = 'build';
+      phase = intro ? 'intro' : 'build';
       roundStart = performance.now();
       hud();
-      f.prompt(round.dark === undefined
-        ? 'Build trust bridges until no two groups can agree without each other.'
-        : `${round.names[round.dark]} will go dark. The rest must still agree, and nobody may stall.`);
+      f.prompt(round.goal);
       f.stage.innerHTML = scene(round);
       svg = f.get<SVGSVGElement>('svg.quorum');
       f.controls.innerHTML = `<div class="readout"><span>Bridges left <b class="left"></b></span>
@@ -67,7 +67,27 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
       timer = window.setInterval(tickClock, 250);
       draw();
       say(verdict(check(round, slices)));
+      if (!intro) begin();
     }
+
+    function begin() {
+      phase = 'build';
+      roundStart = performance.now();
+      coach.start();
+      draw();
+    }
+
+    function stuck(): string | null {
+      if (phase !== 'build') return null;
+      const c = check(round, slices);
+      if (c.ok) return null;
+      if (source !== null) return `Now tap a tower ${round.names[source]} should trust. Each new bridge raises its bar.`;
+      if (c.why === 'stall') return `Give ${list(round.names, c.towers)} more trust beyond ${round.names[round.dark!]}.`;
+      const [a] = c.groups;
+      const first = members(a)[0];
+      return `${list(round.names, a)} still agree alone. Tap ${round.names[first]}, then a tower in the other group.`;
+    }
+    const coach = new Coach(f.get('.station'), signal, stuck);
 
     function verdict(c: Check) {
       if (c.ok) return 'Every quorum overlaps. The network agrees on one ledger.';
@@ -130,6 +150,7 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
       focus = v;
       if (source === null || source === v) {
         source = source === v ? null : v;
+        coach.poke();
         draw();
         say(source === null ? verdict(check(round, slices)) : describe(v) + ' Tap the tower it should trust.');
         return;
@@ -151,15 +172,21 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
         left--;
         ctx.sfx('pickup');
       }
+      const before = check(round, slices.map((m, v) => v === a ? m ^ 1 << b : m));
       source = null;
       const c = draw();
       say(`${describe(a)} ${verdict(c)}`);
+      coach.poke();
+      if (!c.ok && !before.ok && before.why === c.why && 'groups' in before && 'groups' in c
+        && before.groups[0] === c.groups[0] && before.groups[1] === c.groups[1])
+        coach.say(`That bridge did not break the split: ${round.names[a]} still reaches its bar inside its own group.`);
       if (c.ok) void solved();
       else if (!left) void fork(c);
     }
 
     async function fork(c: Check) {
       phase = 'lost';
+      coach.stop();
       svg.classList.add('forking');
       f.prompt('Two ledgers at once: the network forked.');
       await wait(signal, ctx.reduced ? 1400 : 1100);
@@ -169,6 +196,7 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
 
     function lose(title: string, reason: string) {
       phase = 'lost';
+      coach.stop();
       clearInterval(timer);
       timer = window.setInterval(tickClock, 250);
       lives--;
@@ -183,6 +211,7 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
 
     async function solved() {
       phase = 'bell';
+      coach.stop();
       const used = round.budget - left;
       const gained = points(used);
       score += gained;
@@ -272,7 +301,7 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
 
     keys(signal, e => {
       if (e.key === ' ' && phase === 'bell') { ring(); return true; }
-      if (phase === 'lost' && e.key === 'Enter') { f.get('.retry').click(); return true; }
+      if (phase === 'lost' && e.key === 'Enter' && !(e.target as Element)?.closest?.('button')) { f.get('.retry').click(); return true; }
       if (phase !== 'build' || e.repeat) return;
       if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { focus = (focus + 1) % n(); hover = null; draw(); return true; }
       if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { focus = (focus + n() - 1) % n(); hover = null; draw(); return true; }
@@ -284,5 +313,10 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
       }
     });
     start();
+    void howTo(f.root, quorumSteps, signal).then(() => {
+      if (signal.aborted) return;
+      intro = false;
+      begin();
+    });
   });
 }
