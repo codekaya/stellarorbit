@@ -47,7 +47,7 @@ The whole game client and UX, built against `MockChain` (`src/chain/mock.ts`). C
 Branch `t2-game` pushed. Update `## Durum` with screenshots path and known gaps. Report with the `hc send` line given in your prompt.
 
 ## Durum
-bekliyor
+devam ediyor — oynanabilir tam akış + yeni pastel stil push'lu; ekran görüntüleri /tmp/stellarorbit-shots/; açık: masaüstü oran düzeltmeleri, cila, vekil review.
 
 ## Sorular
 -

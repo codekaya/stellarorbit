@@ -1,7 +1,7 @@
 # STATE
 
 ## Şu an
-İskelet kuruldu (Vite+TS, `Chain` sözleşmesi, MockChain). Plan ve görev dosyaları hazır.
+T2 (`t2-game`) oynanabilir tam akış hazır ve push'lu: başlık, avatar, yörünge haritası, 5 gezegen (BIRTH/FUEL/TRUST/BRIDGE/GIFT mini oyunları), Dojo (Soroban liderlik + paylaşım kartı), "2026 on Stellar" (14 gerçek kart, `src/content/year2026.ts`), hediye linki talebi. MockChain üzerinde. Vitest + Playwright e2e (390/1440) geçiyor.
 
 ## Kararlar
 - Yörünge (Orbit) konsepti.
@@ -11,10 +11,11 @@
 - Repo public.
 - Ünlü/telifli karakterler kullanılmaz.
 - Köprü XLM'den başlar (oyuncuya TRY verilemez; issuer sırrı tarayıcıya girmez).
+- Görsel yön (Yusuf, 2026-12-20): referanslar Unpacking / Monument Valley 2 / Islanders; dünya ve arayüz piksel değil (yumuşak pastel, süzülen ada-gezegenler, Nunito/Fredoka, yuvarlak butonlar); yalnız karakterler piksel.
 
 ## Sıradaki
-1. T1 (impl-codex, `t1-chain`) ve T2 (impl-claude, `t2-game`) paralel. Plan: `docs/superpowers/plans/2026-12-20-stellar-orbit.md`.
-2. T3 orchestrator: birleştir, testnet varsayılan, 2026 içeriği, Pages, README.
+1. T2: Yusuf'un ilk stil ekranlarına geri bildirimi bekleniyor; sonra masaüstü düzeltmeleri (harita adaları küçük, sahne adası büyük, FUEL göstergesi txbar altında), cila, vekil review (flow-b), 21:00 UTC ara hedef. T1 (`t1-chain`) paralel. Plan: `docs/superpowers/plans/2026-12-20-stellar-orbit.md`.
+2. T3 orchestrator: birleştir, testnet varsayılan, Pages, README (2026 içeriğini T2 yaptı).
 3. Teslim: 05:59 TR (02:59 UTC, 2026-12-21).
 
 ## Açık sorunlar
