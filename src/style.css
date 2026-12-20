@@ -23,6 +23,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); }
 body {
   font-family: var(--font);
@@ -148,7 +149,7 @@ a { color: var(--cyan); }
 .planet-btn .label.cur { background: var(--gold); color: #3b2a4f; }
 .planet-btn .mini-stars { display: flex; gap: 1px; height: 12px; }
 .planet-btn .mini-stars .pstar { width: 10px; height: 10px; }
-.planet-btn.locked canvas { filter: grayscale(1) brightness(.45); }
+.planet-btn.locked canvas { filter: grayscale(1) opacity(.45); }
 .planet-btn.locked .label { color: var(--dim); }
 .planet-btn:focus-visible { outline: 3px dashed var(--cyan); }
 .planet-btn.current canvas { animation: pulse 1.2s steps(4) infinite; }
@@ -271,7 +272,7 @@ a { color: var(--cyan); }
 .island .tag { font-size: .65em; background: rgba(255,250,241,.95); padding: 2px 4px; }
 
 /* runes */
-.runes { position: absolute; left: 50%; bottom: 22%; transform: translateX(-50%); display: grid; grid-template-columns: repeat(4, 64px); gap: 10px; z-index: 5; }
+.runes { position: absolute; left: 50%; top: 38%; transform: translate(-50%, -50%); display: grid; grid-template-columns: repeat(4, 64px); gap: 10px; z-index: 5; }
 .rune { width: 64px; height: 64px; border: 3px solid var(--line); cursor: pointer; font-size: 1.6em; color: var(--line); box-shadow: inset -3px -4px 0 rgba(0,0,0,.3), inset 3px 3px 0 rgba(255,255,255,.4), 0 4px 0 var(--line); }
 .rune:active, .rune.lit { transform: translateY(3px); box-shadow: 0 0 0 4px #fff, 0 1px 0 var(--line); filter: brightness(1.4); }
 .rune:focus-visible { outline: 3px dashed #fff; outline-offset: 2px; }

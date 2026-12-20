@@ -121,8 +121,8 @@ export const PLANET_DEFS: Record<PlanetId, PlanetDef> = {
       'Repeat my runes to cast the spell!',
     ],
     goal: 'Repeat the runes',
-    skillLabel: 'Cast it in under 15s',
-    par: 15000,
+    skillLabel: 'Cast it in under 18s',
+    par: 18000,
     txPending: 'Sealing XLM into a gift…',
     txDone: 'Gift link ready!',
     card: {

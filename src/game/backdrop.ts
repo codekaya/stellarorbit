@@ -1,5 +1,6 @@
 import { LOOKS, drawPlanet, drawStar, type PlanetLook } from '../ui/pixelart';
 import type { GameCanvas } from './canvas';
+import { drawCloud } from '../ui/starfield';
 
 const cache = new Map<string, HTMLCanvasElement>();
 
@@ -21,7 +22,7 @@ export function drawBackdrop(gc: GameCanvas, lookKey: string, t = 0): void {
   const { ctx, W, H } = gc;
   for (let i = 0; i < 6; i++) {
     const x = (i * 53 + 17) % W, y = (i * 37 + 11) % Math.round(H * 0.55);
-    if (Math.sin(t / 400 + i * 1.7) > 0.6) drawStar(ctx, x, y, '#ffffff', false);
+    if (Math.sin(t / 400 + i * 1.7) > 0.6) drawStar(ctx, x, y, '#ffb627', false);
   }
 }
 
@@ -29,16 +30,20 @@ function paint(c: HTMLCanvasElement, look: PlanetLook): void {
   const ctx = c.getContext('2d') as CanvasRenderingContext2D;
   const W = c.width, H = c.height, gy = groundY(H);
   const sky = ctx.createLinearGradient(0, 0, 0, gy);
-  sky.addColorStop(0, '#07071a');
-  sky.addColorStop(1, '#1e1650');
+  sky.addColorStop(0, '#bcd7ff');
+  sky.addColorStop(0.6, '#ffdccb');
+  sky.addColorStop(1, '#fff1dc');
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, W, H);
   let s = look.seed * 9301;
   const rnd = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
-  for (let i = 0; i < (W * H) / 120; i++) {
-    const v = Math.floor(90 + rnd() * 165);
-    ctx.fillStyle = `rgb(${v},${v},${Math.min(255, v + 30)})`;
-    ctx.fillRect(Math.floor(rnd() * W), Math.floor(rnd() * gy), 1, 1);
+  // dithered light bands
+  ctx.fillStyle = 'rgba(255,255,255,0.35)';
+  for (let y = 0; y < gy; y += 2) if (Math.floor((y / gy) * 6) % 2) for (let x = (y / 2) % 4; x < W; x += 4) ctx.fillRect(x, y, 1, 1);
+  for (let i = 0; i < 5; i++) drawCloud(ctx, rnd() * W, 8 + rnd() * gy * 0.6, 16 + rnd() * 24);
+  for (let i = 0; i < (W * H) / 900; i++) {
+    ctx.fillStyle = rnd() > 0.5 ? '#ffb627' : '#ff9db0';
+    ctx.fillRect(Math.floor(rnd() * W), Math.floor(rnd() * gy * 0.7), 1, 1);
   }
   // a big neighbour planet in the sky
   const d = Math.round(Math.min(W, H) * 0.34);
@@ -48,7 +53,7 @@ function paint(c: HTMLCanvasElement, look: PlanetLook): void {
   for (let x = 0; x < W; x++) {
     const curve = Math.round(((x - W / 2) / W) ** 2 * 14);
     const top = gy + curve;
-    ctx.fillStyle = '#000';
+    ctx.fillStyle = '#3b2a4f';
     ctx.fillRect(x, top - 1, 1, 1);
     ctx.fillStyle = look.light;
     ctx.fillRect(x, top, 1, 2);
@@ -67,5 +72,5 @@ function paint(c: HTMLCanvasElement, look: PlanetLook): void {
 
 function shift(look: PlanetLook): Partial<PlanetLook> {
   // the sky planet uses a complementary palette
-  return { base: look.band ?? look.dark, dark: '#20184a', light: look.light, band: look.base, ring: look.ring };
+  return { base: look.band ?? look.dark, dark: '#b98fb0', light: look.light, band: look.base, ring: look.ring };
 }

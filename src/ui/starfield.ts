@@ -13,7 +13,7 @@ export class Starfield {
   private scale = 3;
   private raf = 0;
   private last = 0;
-  private tint = '#07071a';
+  
 
   constructor(parent: HTMLElement) {
     this.c = document.createElement('canvas');
@@ -37,13 +37,12 @@ export class Starfield {
   /** Brief hyperspace streak, used on screen transitions. */
   warp(ms = 700): void {
     if (reducedMotion()) return;
-    this.target = 1.6;
+    this.target = 0.45;
     setTimeout(() => (this.target = 0.02), ms);
   }
 
-  setTint(color: string): void {
-    this.tint = color;
-  }
+
+  private clouds: { x: number; y: number; w: number; v: number }[] = [];
 
   private frame(t: number): void {
     const dt = Math.min(50, t - (this.last || t));
@@ -51,30 +50,43 @@ export class Starfield {
     const still = reducedMotion();
     this.speed += (this.target - this.speed) * 0.08;
     const { ctx, c } = this;
-    ctx.fillStyle = this.tint;
-    ctx.fillRect(0, 0, c.width, c.height);
-    // nebula blobs
-    const g = ctx.createRadialGradient(c.width * 0.2, c.height * 0.25, 0, c.width * 0.2, c.height * 0.25, c.width * 0.6);
-    g.addColorStop(0, 'rgba(110,60,200,0.22)');
-    g.addColorStop(1, 'rgba(0,0,0,0)');
+    // warm pastel sky: cream at the horizon, peach, then soft lilac up high
+    const g = ctx.createLinearGradient(0, 0, 0, c.height);
+    g.addColorStop(0, '#cfd8ff');
+    g.addColorStop(0.45, '#ffe1cf');
+    g.addColorStop(1, '#fff4df');
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, c.width, c.height);
-    const g2 = ctx.createRadialGradient(c.width * 0.85, c.height * 0.8, 0, c.width * 0.85, c.height * 0.8, c.width * 0.5);
-    g2.addColorStop(0, 'rgba(30,140,200,0.16)');
-    g2.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = g2;
-    ctx.fillRect(0, 0, c.width, c.height);
+    // dithered bands for a hand-made texture
+    ctx.fillStyle = 'rgba(255,255,255,0.35)';
+    for (let y = 0; y < c.height; y += 2) {
+      const band = Math.floor((y / c.height) * 7);
+      if (band % 2) for (let x = (y / 2) % 4; x < c.width; x += 4) ctx.fillRect(x, y, 1, 1);
+    }
+    if (!this.clouds.length) {
+      for (let i = 0; i < Math.max(4, Math.floor(c.width / 60)); i++) {
+        this.clouds.push({ x: Math.random() * c.width, y: 10 + Math.random() * c.height * 0.8, w: 18 + Math.random() * 30, v: 0.004 + Math.random() * 0.006 });
+      }
+    }
+    for (const cl of this.clouds) {
+      if (!still) {
+        cl.x -= cl.v * dt * (1 + this.speed * 20);
+        if (cl.x < -cl.w * 2) { cl.x = c.width + cl.w; cl.y = 10 + Math.random() * c.height * 0.8; }
+      }
+      drawCloud(ctx, cl.x, cl.y, cl.w);
+    }
     for (const s of this.stars) {
       if (!still) {
         s.x -= (0.15 + s.z) * this.speed * dt * 0.6;
         if (s.x < -4) { s.x = c.width + 2; s.y = Math.random() * c.height; }
       }
-      const tw = still ? 1 : 0.6 + 0.4 * Math.sin(t / 500 + s.tw);
-      const b = Math.floor(120 + 135 * s.z * tw);
-      ctx.fillStyle = s.z > 0.92 ? `rgb(${b},${b},${Math.min(255, b + 40)})` : `rgb(${b * 0.7},${b * 0.7},${b})`;
+      if (s.z < 0.55) continue;
+      const tw = still ? 1 : Math.sin(t / 600 + s.tw);
+      if (tw < 0.1) continue;
       const len = Math.max(1, Math.round(this.speed * 8 * (0.3 + s.z)));
+      ctx.fillStyle = s.z > 0.85 ? '#ffb627' : s.z > 0.7 ? '#ff9db0' : '#a58cff';
       ctx.fillRect(Math.round(s.x), Math.round(s.y), len, 1);
-      if (s.z > 0.97 && len === 1) {
+      if (s.z > 0.9 && tw > 0.7 && len === 1) {
         ctx.fillRect(Math.round(s.x) - 1, Math.round(s.y), 3, 1);
         ctx.fillRect(Math.round(s.x), Math.round(s.y) - 1, 1, 3);
       }
@@ -86,7 +98,7 @@ export class Starfield {
       if (this.shoot) {
         const s = this.shoot;
         for (let i = 0; i < 8; i++) {
-          ctx.fillStyle = `rgba(255,255,255,${(1 - i / 8) * (s.life / 40)})`;
+          ctx.fillStyle = `rgba(255,150,80,${(1 - i / 8) * (s.life / 40)})`;
           ctx.fillRect(Math.round(s.x - s.vx * i), Math.round(s.y - s.vy * i), 1, 1);
         }
         s.x += s.vx; s.y += s.vy; s.life--;
@@ -100,4 +112,15 @@ export class Starfield {
     cancelAnimationFrame(this.raf);
     this.c.remove();
   }
+}
+
+/** soft pixel cloud */
+export function drawCloud(ctx: CanvasRenderingContext2D, x: number, y: number, w: number): void {
+  const X = Math.round(x), Y = Math.round(y), W = Math.round(w), hh = Math.round(w / 4);
+  ctx.fillStyle = 'rgba(255,255,255,0.75)';
+  ctx.fillRect(X, Y, W, hh);
+  ctx.fillRect(X + Math.round(W * 0.2), Y - Math.round(hh * 0.8), Math.round(W * 0.4), hh);
+  ctx.fillRect(X + Math.round(W * 0.5), Y - Math.round(hh * 0.5), Math.round(W * 0.35), hh);
+  ctx.fillStyle = 'rgba(255,214,196,0.6)';
+  ctx.fillRect(X + 1, Y + hh - 1, W - 2, 1);
 }

@@ -11,6 +11,7 @@ import { PLANETS, fmtTime, recordRun, totalStars, unlockedAvatars, currentStop }
 import { TxRunner } from './tx';
 import { CHARS } from '../ui/chars';
 import { topBar } from './topbar';
+import { shared } from './cache';
 
 export async function recoverFor(app: App, id: PlanetId | 'dojo', kind: string): Promise<void> {
   const c = app.chain;
@@ -99,8 +100,8 @@ export const planetScreen: Screen<{ id: PlanetId }> = (app, root, { id }) => {
     drawBackdrop(gc, def.look, t);
     const gy = groundY(gc.H);
     const bob = reduced ? 0 : Math.round(Math.sin(t / 260) * 1.5);
-    gc.drawChar(def.npc, gc.W * 0.28, gy + bob + 2, false, 2);
-    gc.drawChar(app.progress.avatar, gc.W * 0.72, gy + 2, true, 2);
+    gc.drawChar(def.npc, gc.W * 0.28, gy + bob + 2, false, gc.unit + 1);
+    gc.drawChar(app.progress.avatar, gc.W * 0.72, gy + 2, true, gc.unit + 1);
   });
 
   async function run(): Promise<void> {
@@ -110,7 +111,7 @@ export const planetScreen: Screen<{ id: PlanetId }> = (app, root, { id }) => {
       const opts = await app.chain.trustOptions().catch(() => []);
       const real = opts.find((o) => o.isReal);
       lines = lines.map((l) => l.replace('{domain}', real?.homeDomain ?? 'the official domain'));
-      trustOptionsCache = opts;
+      shared.trustOptions = opts;
     }
     const skipBtn = h('button', { class: 'btn ghost icon', text: 'Skip', 'aria-label': 'Skip dialogue', 'data-test': 'skip', style: { position: 'absolute', right: '8px', bottom: '8px', zIndex: '7', minHeight: '36px', fontSize: '.75em' } });
     stage.append(skipBtn);
@@ -123,6 +124,9 @@ export const planetScreen: Screen<{ id: PlanetId }> = (app, root, { id }) => {
     goalChip.textContent = def.goal;
     intro?.();
     intro = null;
+    drawBackdrop(gc, def.look, 0);
+    await countdown(stage, app.sfx, e2e || reduced);
+    if (!alive) return;
     const game = MINIGAMES[id]({
       app, stage, gc, tx, def, reduced, e2e,
       setGoal: (t) => (goalChip.textContent = t),
@@ -210,7 +214,7 @@ export const planetScreen: Screen<{ id: PlanetId }> = (app, root, { id }) => {
         item('Quiz', quizOk),
         h('li', {}, h('span', { text: 'Time' }), h('span', {}, rec.newBestTime ? h('span', { class: 'newbest', text: 'NEW BEST ' }) : '', fmtTime(r.ms))),
       ),
-      newChars > 0 ? h('p', { style: { color: 'var(--green)', textAlign: 'center' }, text: `+${newChars} new character${newChars > 1 ? 's' : ''} unlocked! (${totalStars(app.progress)}★ / ${CHARS.length - 1})` }) : '',
+      newChars > 0 ? h('p', { style: { color: 'var(--green)', textAlign: 'center' }, text: `+${newChars} new hero${newChars > 1 ? 'es' : ''} unlocked! ${totalStars(app.progress)} of ${CHARS.length - 1} stars to unlock everyone.` }) : '',
       h('div', { class: 'row center' }, again, mapBtn, nextBtn),
     );
     app.sfx.fanfare();
@@ -235,6 +239,3 @@ export const planetScreen: Screen<{ id: PlanetId }> = (app, root, { id }) => {
     delete window.__soWin;
   };
 };
-
-/** trust options fetched during the dialogue, reused by the TRUST mini-game */
-export let trustOptionsCache: import('../chain/types').AssetOption[] | null = null;

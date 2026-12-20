@@ -19,6 +19,8 @@ export class GameCanvas {
   W = 0;
   H = 0;
   scale = 2;
+  /** sprite multiplier that keeps characters readable on tall phone stages */
+  unit = 1;
   private ro: ResizeObserver | null = null;
   onResize: (() => void) | null = null;
 
@@ -42,6 +44,7 @@ export class GameCanvas {
     if (W === this.W && H === this.H) return;
     this.W = W;
     this.H = H;
+    this.unit = Math.max(1, Math.round(H / 160));
     this.el.width = W;
     this.el.height = H;
     this.el.style.width = `${W * this.scale}px`;
@@ -78,12 +81,12 @@ export class GameCanvas {
     } else this.ctx.drawImage(img, X, Y, w, hh);
   }
 
-  text(s: string, x: number, y: number, color = '#fff', size = 8, align: CanvasTextAlign = 'center'): void {
+  text(s: string, x: number, y: number, color = '#3b2a4f', size = 8, align: CanvasTextAlign = 'center'): void {
     const { ctx } = this;
     ctx.font = `${size}px 'Press Start 2P'`;
     ctx.textAlign = align;
     ctx.textBaseline = 'middle';
-    ctx.fillStyle = '#000';
+    ctx.fillStyle = color === '#3b2a4f' ? '#fff' : '#3b2a4f';
     ctx.fillText(s, Math.round(x) + 1, Math.round(y) + 1);
     ctx.fillStyle = color;
     ctx.fillText(s, Math.round(x), Math.round(y));

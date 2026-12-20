@@ -3,28 +3,30 @@ import type { TxRunner } from '../game/tx';
 import { ERROR_TEXT } from '../game/tx';
 import { h, reducedMotion, shortKey, sleep } from './dom';
 
-const STAR_PATH = 'M4 0h1v2h1v1h3v1h-1v1h-1v1h1v2h-1v-1h-1v-1h-1v1h-1v1h-1v-2h1v-1h-1v-1h-1v-1h3v-1h1z';
-const STAR_HI = 'M4 2h1v2h-1zM2 3h2v1h-2z';
+const STAR_RECTS: [number, number, number, number][] = [
+  [4, 0, 1, 1], [3, 1, 3, 2], [0, 3, 9, 1], [1, 4, 7, 1], [2, 5, 5, 1], [2, 6, 2, 1], [5, 6, 2, 1], [1, 7, 2, 1], [6, 7, 2, 1],
+];
 
-/** Pixel star icon. */
+/** Pixel star icon (outlined). */
 export function starIcon(filled: boolean, cls = ''): SVGSVGElement {
   const ns = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(ns, 'svg');
-  svg.setAttribute('viewBox', '0 0 9 9');
+  svg.setAttribute('viewBox', '-1 -1 11 10');
   svg.setAttribute('shape-rendering', 'crispEdges');
   svg.setAttribute('class', `pstar ${cls}`);
   svg.setAttribute('aria-hidden', 'true');
-  const p = document.createElementNS(ns, 'path');
-  p.setAttribute('d', STAR_PATH);
-  p.setAttribute('fill', filled ? '#ffd23f' : '#2c2a6b');
-  p.setAttribute('stroke', '#000');
-  p.setAttribute('stroke-width', '0.6');
-  p.setAttribute('paint-order', 'stroke');
-  svg.append(p);
+  const d = (grow: number) => STAR_RECTS.map(([x, y, w, hh]) => `M${x - grow} ${y - grow}h${w + grow * 2}v${hh + grow * 2}h${-(w + grow * 2)}z`).join('');
+  const outline = document.createElementNS(ns, 'path');
+  outline.setAttribute('d', d(1));
+  outline.setAttribute('fill', '#3b2a4f');
+  const fill = document.createElementNS(ns, 'path');
+  fill.setAttribute('d', d(0));
+  fill.setAttribute('fill', filled ? '#ffb627' : '#f0dcc4');
+  svg.append(outline, fill);
   if (filled) {
     const hi = document.createElementNS(ns, 'path');
-    hi.setAttribute('d', STAR_HI);
-    hi.setAttribute('fill', '#fff6b0');
+    hi.setAttribute('d', 'M4 1h1v1h-1zM1 3h2v1h-2z');
+    hi.setAttribute('fill', '#fff1a8');
     svg.append(hi);
   }
   return svg;
@@ -97,8 +99,8 @@ export function dialogue(stage: HTMLElement, who: string, lines: string[], sfx: 
 }
 
 /** Modal panel inside a container. Returns the panel and a close(). */
-export function overlay(parent: HTMLElement, ...children: (Node | string)[]): { panel: HTMLElement; close: () => void; root: HTMLElement } {
-  const panel = h('div', { class: 'panel', role: 'dialog', 'aria-modal': 'true' }, ...children);
+export function overlay(parent: HTMLElement, ...children: (Node | string | null | false)[]): { panel: HTMLElement; close: () => void; root: HTMLElement } {
+  const panel = h('div', { class: 'panel', role: 'dialog', 'aria-modal': 'true' }, ...children.filter((c): c is Node | string => !!c));
   const root = h('div', { class: 'overlay' }, panel);
   parent.append(root);
   setTimeout(() => (panel.querySelector<HTMLElement>('button, a, [tabindex]') ?? panel).focus(), 50);

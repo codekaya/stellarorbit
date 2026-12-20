@@ -58,15 +58,15 @@ export const hatch: MiniFactory = (ctx) => {
     const g = egg();
     const c = gc.ctx;
     const gy = groundY(gc.H);
-    gc.drawChar(def.npc, gc.W * 0.18, gy + 2, false, 2);
-    gc.drawChar(app.progress.avatar, gc.W * 0.84, gy + 2, true, 2);
+    gc.drawChar(def.npc, gc.W * 0.15, gy + 2, false, gc.unit + 1);
+    gc.drawChar(app.progress.avatar, gc.W * 0.86, gy + 2, true, gc.unit + 1);
     wob *= 0.86;
     const waiting = taps >= NEEDED && !hatched;
     const shakeX = Math.round(Math.sin(t / 30) * wob * 3 + (waiting && !ctx.reduced ? Math.sin(t / 50) * 1.5 : 0));
     if (!hatched) {
       // glow while waiting for the chain
       if (waiting) {
-        c.fillStyle = `rgba(255,210,63,${0.25 + 0.15 * Math.sin(t / 120)})`;
+        c.fillStyle = `rgba(255,182,39,${0.25 + 0.15 * Math.sin(t / 120)})`;
         c.beginPath();
         c.ellipse(g.cx, g.cy, g.rx * 1.6, g.ry * 1.4, 0, 0, Math.PI * 2);
         c.fill();
@@ -95,14 +95,14 @@ export const hatch: MiniFactory = (ctx) => {
         }
       }
       if (!started) gc.text('', g.cx, g.cy);
-      else if (taps < NEEDED) gc.text('TAP!', g.cx, g.cy - g.ry - 10 + (ctx.reduced ? 0 : Math.round(Math.sin(t / 150) * 2)), '#ffd23f', 8);
-      else gc.text('waiting for keys…', gc.W / 2, g.cy - g.ry - 12, '#4de8ff', 6);
+      else if (taps < NEEDED) gc.text('TAP!', g.cx, g.cy - g.ry - 10 + (ctx.reduced ? 0 : Math.round(Math.sin(t / 150) * 2)), '#ff8a3d', 8);
+      else gc.text('waiting for keys…', gc.W / 2, g.cy - g.ry - 12, '#3b2a4f', 6);
     } else {
       // the newborn key floats up
       const k = Math.min(1, (performance.now() - hatched) / 900);
       const ky = g.cy - k * g.ry * 1.4;
       drawKey(c, g.cx, ky);
-      if (pub) gc.text(`${pub.slice(0, 4)}…${pub.slice(-4)}`, g.cx, ky - 14, '#ffd23f', 7);
+      if (pub) gc.text(`${pub.slice(0, 4)}…${pub.slice(-4)}`, g.cx, ky - 14, '#3b2a4f', 7);
       // shell halves on the ground
       c.fillStyle = '#fdf6ff';
       c.fillRect(g.cx - g.rx - 4, gy - 4, g.rx, 4);
