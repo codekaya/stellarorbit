@@ -72,10 +72,14 @@ At each checkpoint: run that checkpoint's gate line, commit, push, `hc send t8g 
 Branch `w1-world3d` pushed. Update `## Durum` with screenshot paths, budget numbers per screen and known gaps. Report with `hc send t8g 'w1: …'`.
 
 ## Durum
-CP1 approved by Yusuf. Typecheck, build, 4 unit tests and clean screenshots passed.
-- /tmp/stellarorbit-shots/w1/{desktop,mobile}-title.png (27 calls, 7,138 triangles each).
-- W0 branch used locally. Match .boot-title after W0 lands on main (t8g approved).
-- CP2 next. Demo Play and Settings are visual only at CP1.
+- CP1 approved by Yusuf.
+- CP2 ready (Claude took over from Codex after its limit; built on WIP commit 425b164). Galaxy (4 archipelagos + Meridian Lisbon festival + timeline ring) and Chapter maps (stair-linked islands, desktop zigzag, portrait S-curve), done/current/locked looks (locked islands hazed 60% toward fog), frustum fit, DOM labels as keyboard buttons (mobile chapter: full title only on current/focused, others number+stars badge), canvas picking. Chapter labels show stars as n/max, hidden when locked.
+- Gate: typecheck, build, 44 unit tests, 14 Playwright checks in tests/world/maps.spec.ts (label overlap, Tab+Enter pick, touch pick, budget) passed, run against the 127.0.0.1:5180 preview.
+- Budget (calls/triangles): title 27/7,138; galaxy 34/10,972; chapter-ch1 28/11,644 (mobile) 28/10,636 (desktop); ch2 27/9,892; ch3 27/10,420; ch4 27/9,728.
+- Screenshots: /tmp/stellarorbit-shots/w1/{mobile,desktop}-{title,galaxy,chapter-ch1..ch4}.png
+- Vekil round 1 on chapter-ch1: fits:true, score 8, review 20261220-2029-stellarorbit-w1-r1.
+- Known gaps: on desktop the labels of the upper islands (02, 06) sit over the stair ends; bottom third of the desktop chapter map is mostly cloud; createWorld returns a partial World (focusLesson, timeline, gift, celebrate, fallback are CP3).
+- Note: index.html/theme.css boot-title renamed to "Stellar Atlas" in 425b164 (orchestrator-approved rename).
 
 ## Sorular
 -

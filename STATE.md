@@ -1,8 +1,7 @@
 # STATE
 
 ## Şu an
-- W1 CP1 onaylandı (Yusuf, “güzel olmuş”). Sivri tabanlı gözlemevi, ince başlık, sisli uzak adalar. 390/1440, typecheck, build ve 4 dünya testi geçti. W1, W0 dalı üzerine kurulu.
-- W1 sıradaki onaylı iş CP2 Galaxy + Chapter. W0 main'e gelince .boot-title eşitleme yetkisi var (t8g).
+- W1 CP2 (Galaxy + Chapter haritaları) hazır, Yusuf onayı bekliyor. Oyunun adı Stellar Atlas. Testler, build ve vekil (8, fits) geçti; ayrıntı `docs/tasks/w1-world3d.md` Durum.
 - v2 tasarım: `docs/superpowers/specs/2026-12-20-stellar-orbit-v2-design.md`. Plan: `docs/superpowers/plans/2026-12-20-stellar-orbit-v2.md`. Görevler: `docs/tasks/w0-contracts.md`, `docs/tasks/w1-world3d.md`, `docs/tasks/w2-lessons.md`.
 - agy plan review (`docs/reviews/plan-v2-agy.md`, 17 bulgu) spec, plan, görevler ve AGENTS.md'ye uygulandı.
 - İçerik: `docs/content/stellar-2026.md` (14 kart) + `docs/content/stellar-2026-timeline.md` (73 olay).
