@@ -1,0 +1,110 @@
+* { box-sizing: border-box }
+body { color: #33475b }
+button {
+  font: 750 16px/1.3 var(--font-body);
+  color: inherit;
+  background: #fae7d6;
+  border: 0;
+  border-radius: 14px;
+  min-height: 46px;
+  padding: 8px 20px;
+  cursor: pointer;
+  transition: background .16s, color .16s, transform .16s;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+button:disabled { cursor: default; opacity: .55 }
+button:focus-visible, a:focus-visible { outline: 3px solid #197a80; outline-offset: 3px }
+button:enabled:active { transform: scale(.96) }
+button.primary { background: #ffc078; color: #503431; box-shadow: inset 0 -3px #d6794945 }
+@media (hover: hover) {
+  button:enabled:hover { background: #ffdab7 }
+  button.primary:enabled:hover { background: #ffac62 }
+}
+h1, h2, p { margin: 0 }
+h1, h2 { font: 380 32px/1.16 var(--font-display) }
+.path-game h1, .title-page h1 {
+  text-transform: uppercase;
+  letter-spacing: .28em;
+  padding-left: .28em;
+  font: 350 clamp(22px,3vw,36px)/1.2 var(--font-display);
+}
+#ui nav {
+  pointer-events: none;
+  position: absolute;
+  z-index: 4;
+  inset: max(24px,env(safe-area-inset-top)) 3vw auto;
+  display: flex;
+  justify-content: space-between;
+}
+#ui nav button {
+  display: grid;
+  place-items: center;
+  pointer-events: auto;
+  padding: 0;
+  width: 46px;
+  border-radius: 50%;
+  background: #fff9ecac;
+}
+#ui nav button:hover { background: #fff9ec }
+#ui nav svg {
+  width: 23px;
+  height: 23px;
+  stroke-width: 1.65;
+  stroke: currentColor;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sky, .fake, .horizon, .title-page { position: absolute; inset: 0 }
+.sky {
+  background: radial-gradient(ellipse at 29% 27%, #fff8d8a8, transparent 54%),
+    linear-gradient(#fde9d9, #ffdbcb 48%, #f2b1b1);
+  overflow: hidden;
+}
+.horizon { width: 100%; height: 100%; animation: drift 26s ease-in-out infinite alternate }
+.sun {
+  position: absolute;
+  width: min(10vw,16vh);
+  aspect-ratio: 1;
+  top: 22%;
+  left: 19%;
+  background: #fffef0;
+  border-radius: 50%;
+}
+.far { color: #a55e6e; opacity: .25; position: absolute; width: min(9vw,136px); animation: float 6s ease-in-out infinite }
+.west { left: 13%; top: 50% }
+.east { right: 15%; top: 34%; width: min(6vw,92px); animation-delay: -2s }
+.birds { position: absolute; top: 24%; right: 23%; width: 6vw; opacity: .68 }
+.sky i {
+  position: absolute;
+  width: 12px;
+  height: 20px;
+  background: #fffdf0;
+  clip-path: polygon(50% 0,62% 35%,100% 50%,62% 65%,50% 100%,38% 65%,0 50%,38% 35%);
+  animation: twinkle 5s ease-in-out infinite;
+}
+@keyframes drift { from { transform: translateX(-6%) scaleX(1.14) } to { transform: translateX(6%) scaleX(1.14) } }
+@keyframes float { 50% { transform: translateY(-9px) } }
+@keyframes twinkle { 50% { opacity: .2; transform: scale(.55) } }
+.fake { display: grid; place-items: center; overflow: auto; padding: 84px 12px 24px }
+.fake .panel { display: grid; text-align: center; gap: 12px; width: min(100%,400px); padding: 24px }
+.fake .island { height: min(62vh,90vw); width: 100%; animation: float 6s ease-in-out infinite }
+.title-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10svh 0;
+}
+.title-page button { min-width: 152px; font-size: 19px }
+.panel { background: var(--panel-bg); box-shadow: var(--panel-shadow); border-radius: var(--panel-radius) }
+@media (max-width: 640px) {
+  .sun { width: 18vw; top: 20%; left: 9% }
+  .west { left: 8%; top: 64%; width: 14vw }
+  .east { top: 24%; right: 5%; width: 11vw }
+  .birds { top: 22%; width: 12vw; right: 23% }
+  .horizon { width: 176%; left: -38% }
+  .sky i { width: 8px; height: 14px }
+}
+.still *, .still *::before, .still *::after { animation: none !important; transition: none !important }

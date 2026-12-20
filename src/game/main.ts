@@ -1,1 +1,113 @@
-export {};
+import type { Chain } from '../chain/types';
+import type { View } from './types';
+import { LESSON_META, setUnlockAll } from './chapters';
+import { FakeWorld } from './fake-world';
+import { load, save } from './progress';
+import { accessible, parseRoute, route } from './router';
+import { lessons } from '../lessons/content/lessons';
+import { runLesson } from '../lessons/runner';
+import './shell.css';
+
+document.title = 'Stellar Atlas';
+const params = new URLSearchParams(location.search);
+const mock = params.get('chain') === 'mock';
+const testing = mock && params.get('test') === '1';
+const key = mock ? 'so.progress.mock' : 'so.progress';
+const p = load(key);
+const persist = () => save(p, key);
+setUnlockAll(params.get('unlock') === 'all');
+const world = new FakeWorld();
+const el = document.getElementById('ui')!;
+world.mount(document.getElementById('world')!);
+world.setMotion(p.motion);
+let controller: AbortController | undefined;
+let chain: Chain | undefined;
+
+async function getChain() {
+  if (chain) return chain;
+  if (mock) {
+    const { MockChain } = await import('../chain/mock');
+    chain = new MockChain(testing ? {delay: [0,0]} : {});
+  } else {
+    const { StellarChain } = await import('../chain/stellar');
+    chain = new StellarChain();
+  }
+  return chain;
+}
+
+function navigate(view: View) { location.hash = route(view); }
+
+function nav(back: () => void) {
+  const bar = document.createElement('nav');
+  bar.innerHTML = `<button aria-label="Back"><svg viewBox="0 0 24 24"><path d="M20 12H4M11 5L4 12L11 19"/></svg></button>
+    <button aria-label="Home"><svg viewBox="0 0 24 24"><path d="M2 11L12 3L22 11M5 9V21H10V15H14V21H19V9"/></svg></button>`;
+  const [prev, home] = bar.querySelectorAll('button');
+  prev.onclick = back;
+  home.onclick = () => navigate({screen:'title'});
+  el.append(bar);
+}
+
+world.onPick(target => {
+  if (target.kind === 'chapter') navigate({screen:'chapter',id:target.id});
+  if (target.kind === 'lesson') navigate({screen:'lesson',id:target.id});
+});
+
+declare global { interface Window { __so?: {win: () => void} } }
+
+async function display(direct = false) {
+  controller?.abort();
+  controller = new AbortController();
+  const { signal } = controller;
+  if (testing) delete window.__so;
+  if (el.querySelector('[data-step=stars]') && p.resume?.step === 'stars') p.resume = null;
+  let view = accessible(parseRoute(location.hash) ?? {screen:'title'}, p);
+  if ((view.screen === 'lesson' && !lessons[view.id]) ||
+      ['settings','dojo','timeline'].includes(view.screen)) view = {screen:'galaxy'};
+  if (location.hash && route(view) !== location.hash) history.replaceState(null, '', route(view));
+  p.view = view;
+  persist();
+  el.replaceChildren();
+  world.setPaused(false);
+  const reduced = p.motion === 'reduce' || (p.motion === 'system' && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  document.body.classList.toggle('still', reduced);
+  document.body.dataset.scene = view.screen === 'lesson' ? LESSON_META[view.id].chapter :
+    view.screen === 'chapter' ? view.id : 'home';
+  switch (view.screen) {
+    case 'title': {
+      await world.showTitle();
+      if (signal.aborted) return;
+      const resume = p.resume;
+      el.innerHTML = `<div class="title-page"><h1>Stellar Atlas</h1><button class="primary">${resume ? 'Continue' : 'Play'}</button></div>`;
+      el.querySelector('button')!.onclick = () => navigate(resume ? {screen:'lesson',id:resume.lesson} : {screen:'galaxy'});
+      return;
+    }
+    case 'galaxy':
+      nav(() => navigate({screen:'title'}));
+      return world.showGalaxy(p);
+    case 'chapter':
+      nav(() => navigate({screen:'galaxy'}));
+      return world.showChapter(view.id,p);
+    case 'lesson': {
+      const lesson = lessons[view.id]!;
+      const chapter = lesson.chapter;
+      const back = () => navigate(chapter === 'final' ? {screen:'galaxy'} : {screen:'chapter',id:chapter});
+      nav(back);
+      await world.focusLesson(view.id);
+      if (signal.aborted) return;
+      const root = document.createElement('main');
+      el.append(root);
+      runLesson(root, p, lesson, {
+        getChain, world, reduced, mock, back, save: persist, signal, direct, sfx: () => {},
+        onWinHook: testing ? win => {
+          window.__so = {win};
+          signal.addEventListener('abort', () => { delete window.__so; }, {once:true});
+        } : undefined,
+      });
+    }
+  }
+}
+
+const direct = !location.hash && params.get('lesson') === 'c1-keys';
+if (direct) history.replaceState(null, '', route({screen:'lesson',id:'c1-keys'}));
+window.addEventListener('hashchange', () => void display());
+void display(direct);

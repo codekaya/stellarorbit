@@ -1,0 +1,99 @@
+.path-game {
+  display: grid;
+  grid-template-rows: auto minmax(0,1fr) auto;
+  height: 100dvh;
+  min-height: 580px;
+  padding: max(40px,env(safe-area-inset-top)) 0 max(32px,env(safe-area-inset-bottom));
+  user-select: none;
+}
+.prompt {
+  margin: 12px auto 16px;
+  color: #804b46;
+  font-size: 18px;
+  letter-spacing: .02em;
+  text-wrap: balance;
+  padding: 0 12px;
+}
+.status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  font-size: 16px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+.status:before, .status:after { content: ''; width: 48px; height: 1px; background: #aa695967 }
+.lives, .lives span { display: inline-flex; gap: 4px; fill: #df634f }
+.lives span { fill: #d3a9a0 }
+.stage { display: grid; min-height: 0; place-items: center; grid-template-rows: minmax(0, 1fr) }
+.island { display: block; width: 100%; height: 100%; overflow: visible }
+.stage .island { max-width: 840px; cursor: grab; touch-action: none }
+.stage .island:active { cursor: grabbing }
+.rim { stroke: #397879; stroke-width: 2 }
+.selected .rim { stroke: #ffca65; stroke-width: 7 }
+.walkway { stroke: #fff2cf; transition: stroke .25s }
+.walkway.lit, .walkway[data-track="-1"] { stroke: #ffcd67 }
+.floating-key, .walker .traveler { animation: float 2.8s ease-in-out infinite }
+.walking .traveler { animation: none }
+.station { height: 164px; display: grid; align-items: center; justify-items: center }
+.controls {
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+  background: var(--panel-bg);
+  border-radius: 24px;
+  padding: 16px 28px;
+  box-shadow: var(--panel-shadow);
+  width: min(540px,100% - 32px);
+}
+.controls h2 { font-size: 24px }
+.move-count { font-weight: 800; font-size: 16px; white-space: pre; font-variant-numeric: tabular-nums }
+.gesture { color: #81574e; font-size: 15px }
+.turns, .selector, .answers { display: flex; align-items: center; justify-content: center; gap: 12px }
+.selector { gap: 4px }
+.turns button {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-radius: 50%;
+}
+.turns [data-select] { background: transparent; font-size: 18px; font-weight: 700 }
+.turns [aria-pressed=true] { background: #3a5667; color: #fffaf4 }
+.turns .walk {
+  margin-left: 12px;
+  width: 120px;
+  border-radius: 16px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+}
+.walk span { font-size: 22px }
+.walk:disabled { background: #ece1d4; color: #79645c; opacity: 1; box-shadow: none }
+.answers button { display: flex; gap: 8px; align-items: center; padding: 10px 12px }
+.answers small { font-size: 13px; font-weight: 900; color: #92533d }
+@media (max-width: 640px) {
+  .path-game { padding: max(36px,env(safe-area-inset-top)) 0 max(24px,env(safe-area-inset-bottom)) }
+  .prompt { font-size: 16px; margin: 20px auto 12px; min-height: 48px; max-width: 320px }
+  .status { gap: 16px; font-size: 15px }
+  .status:before, .status:after { width: 24px }
+  .station { height: 210px }
+  .controls { gap: 10px; padding: 16px 12px; font-size: 16px; border-radius: 20px }
+  .turns { display: grid; grid-template-columns: auto 1fr auto; width: 100%; gap: 10px }
+  .turns .walk { width: 100%; grid-column: span 3; margin: 0; border-radius: 14px }
+  .turns [data-select] { width: clamp(36px,11vw,44px); height: clamp(36px,11vw,44px); min-height: 0 }
+  .gesture { font-size: 14px }
+  .answers { gap: 8px }
+  .answers button { font-size: 15px; padding: 8px 10px; min-height: 58px; flex: 1 }
+  .answers small { display: none }
+}
+@media (max-height: 740px) {
+  .path-game { padding: 32px 0 12px }
+  .station { height: 166px }
+  .controls { padding: 12px; gap: 8px }
+  .gesture { display: none }
+  .prompt { margin: 12px auto 8px }
+}

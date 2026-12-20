@@ -1,0 +1,51 @@
+.lesson {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  overflow: auto;
+  text-align: center;
+  font: 580 17px/1.5 var(--font-body);
+}
+.lesson-card {
+  position: relative;
+  width: min(520px, 100% - 32px);
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 20px;
+  margin: auto;
+  padding: 40px;
+  text-wrap: pretty;
+}
+.lesson:not(:has(.path-game)) { padding: 92px 0 64px }
+.eyebrow {
+  text-transform: uppercase;
+  font: 800 13px/1.2 var(--font-body);
+  color: #9c5646;
+  letter-spacing: .18em;
+}
+.lesson-card blockquote { margin: 0; font: 380 25px/1.45 var(--font-display); min-height: 5.8em }
+.lesson-card code {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  display: block;
+  background: #e2efe5;
+  border-radius: 12px;
+  padding: 16px;
+  text-align: left;
+  font: 16px/1.5 monospace;
+  user-select: all;
+}
+.lesson-card a { color: #2b686b; text-underline-offset: 3px }
+.lesson-card > button { width: 70%; min-width: 164px }
+.lesson-card > button:not(.primary) { background: transparent }
+.lesson-card .stars { color: #eb9237; font-size: 50px; line-height: 1.2; letter-spacing: 6px }
+.stars span { color: #c49381 }
+.quiz-options { display: grid; gap: 12px; width: 100% }
+.quiz-options button { min-height: 52px }
+.pending { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); padding: 24px }
+@media (max-width: 640px) {
+  .lesson-card { padding: 28px 20px; gap: 16px }
+  .lesson-card h1 { font-size: 28px }
+  .lesson-card blockquote { font-size: 22px; min-height: 7.25em }
+}
