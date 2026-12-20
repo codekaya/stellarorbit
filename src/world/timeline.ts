@@ -9,6 +9,7 @@ import { figure, WANDERER } from './character';
 import { kit, rock } from './islands';
 import { label, place } from './labels';
 import { centre, projectedBox } from './layout';
+import { pitch } from './framing';
 import type { Frame } from './maps';
 import { Masonry, turn } from './stone';
 
@@ -166,6 +167,7 @@ export function timelineView(el: HTMLElement, camera: OrthographicCamera, progre
   const measure = () => { sizes = items.map(({button}) => ({ w: button.offsetWidth, h: button.offsetHeight })); };
 
   let rects: { x: number; y: number; w: number; h: number }[] = [];
+  let scale = .42;
 
   function positionLabels() {
     if (!points.length) return;
@@ -174,12 +176,22 @@ export function timelineView(el: HTMLElement, camera: OrthographicCamera, progre
     items.forEach(({button},i) => {
       xy.copy(points[i]).project(camera);
       let x = w*(1+xy.x)/2;
-      let y = h*(1-xy.y)/2 + 1.02*camera.zoom + sizes[i].h/2;
-      const side = Math.sin(items[i].month*turn/12);
-      if (!portrait && Math.abs(side) > .7) {
-        // Wide screens: the side months carry their tag outward.
-        x += Math.sign(side)*(.85*camera.zoom + sizes[i].w/2);
-        y = h*(1-xy.y)/2;
+      const cy = h*(1-xy.y)/2;
+      const k = scale/.42;
+      let y = cy + 1.02*k*camera.zoom + sizes[i].h/2;
+      const angle = items[i].month*turn/12;
+      const side = Math.sin(angle), up = Math.cos(angle);
+      // Tags point away from the dial, so none lands on a neighbouring month:
+      // sides outward on wide screens; on a phone the top month carries its tag
+      // above, the months beside the top and bottom carry theirs outward.
+      const out = portrait ? Math.abs(up) > .8 && Math.abs(side) > .3 : Math.abs(side) > .7;
+      if (out) {
+        x += Math.sign(side)*(.85*k*camera.zoom + sizes[i].w/2);
+        // Phone: nudge the tag away from the side month next to it.
+        y = cy + (portrait ? Math.sign(up)*-14 : 0);
+      } else if (portrait && up > .95) {
+        const top = (items[i].model.userData.top as number)*scale*Math.cos(pitch);
+        y = cy - top*camera.zoom - sizes[i].h/2 - 4;
       }
       const edge = sizes[i].w/2+6;
       x = Math.min(w-edge,Math.max(edge,x));
@@ -204,14 +216,16 @@ export function timelineView(el: HTMLElement, camera: OrthographicCamera, progre
     short = !portrait && h < 520;
     layer.classList.toggle('portrait',portrait);
     // Months sit where the hours sit on a clock face: December at the top.
-    const rx = portrait ? 4.6 : short ? 9.6 : 7.4, ry = portrait ? 8.6 : short ? 4.4 : 5.3;
+    const rx = portrait ? 4.6 : short ? 9.6 : 8.9, ry = portrait ? 9.1 : short ? 4.4 : 6.1;
+    scale = portrait || short ? .42 : .56;
+    items.forEach(({model}) => model.scale.setScalar(scale));
     points = items.map(({month}) => centre(camera, rx*Math.sin(month*turn/12), ry*Math.cos(month*turn/12)));
     items.forEach(({model},i) => model.position.copy(points[i]));
     centrepiece.group.position.copy(centre(camera,0,portrait ? -.4 : -.7));
     camera.position.copy(base);
     camera.updateMatrixWorld();
     const box = projectedBox(group,camera);
-    const header = portrait ? 104 : short ? 84 : 128, below = short ? 40 : 46, foot = short ? 8 : portrait ? 26 : 16;
+    const header = portrait ? 104 + 30 : short ? 84 : 128, below = short ? 40 : 46, foot = short ? 8 : portrait ? 26 : 16;
     const band = height - header - below - foot;
     const zoom = Math.min((width-(portrait ? 20 : 80))/(box.max.x-box.min.x), band/(box.max.y-box.min.y));
     const middle = header + band/2;
