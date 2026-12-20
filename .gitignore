@@ -7,3 +7,4 @@ dojoduelcharacters/
 target/
 contracts/**/target/
 docs/private/
+.superpowers/
