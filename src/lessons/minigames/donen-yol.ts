@@ -1,10 +1,10 @@
+import { howSteps } from './how-steps';
 import type { Chain } from '../../chain/types';
 import type { Minigame, MinigameResult } from '../../game/types';
 import { island, position, project, ringAt, tilt } from './island';
 import { answer, choices, entrance, optimum, outcome, points, rounds, trace, type Stop } from './path';
 import { wait } from './frame';
 import { Coach, howTo } from './coach';
-import { pathSteps } from './island';
 import './path.css';
 
 export interface GameContext {
@@ -317,7 +317,7 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
     }, { signal });
     const coach = new Coach(get('.station'), signal, stuck);
     start();
-    void howTo(get('.path-game'), pathSteps, signal).then(() => {
+    void howTo(get('.path-game'), howSteps['donen-yol'], signal).then(() => {
       if (signal.aborted) return;
       intro = false;
       started = performance.now();   // board times count play, not reading How to play

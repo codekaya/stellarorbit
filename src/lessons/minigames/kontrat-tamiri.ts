@@ -1,3 +1,4 @@
+import { howSteps } from './how-steps';
 import type { Minigame, MinigameResult } from '../../game/types';
 import type { GameContext } from './donen-yol';
 import { wanderer } from './island';
@@ -335,14 +336,7 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
       clearInterval(clock);
       tips.stop();
       f.prompt('Repair the leaderboard contract before Mallory tries her tricks.');
-      await howTo(f.root, [
-        { art: '<svg viewBox="-40 -30 80 60"><rect x="-26" y="-20" width="52" height="11" rx="3" fill="#fff4d8" stroke="#c98a5a"/><rect x="-26" y="-5" width="52" height="11" rx="3" fill="#ffe1b8" stroke="#f08a3c" stroke-width="2"/><rect x="-26" y="10" width="52" height="11" rx="3" fill="#fff4d8" stroke="#c98a5a"/><path d="M32-14v26M28 8l4 5 4-5M28-10l4-5 4 5" stroke="#33475b" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
-          text: 'The contract runs top to bottom. Drag a block, or tap two blocks to swap them.' },
-        { art: '<svg viewBox="-40 -30 80 60"><rect x="-22" y="-10" width="44" height="20" rx="10" fill="#d9cfc9"/><circle cx="-11" r="8" fill="#fff"/><path d="M-6-22L6-8" stroke="#c9605a" stroke-width="3" stroke-linecap="round"/></svg>',
-          text: 'Switch off a block that should not run at all. Honest runs still need to be saved.' },
-        { art: '<svg viewBox="-40 -30 80 60"><path d="M-14 18V-6L0-14L14-6V18Z" fill="#cf6f62"/><path d="M-14-6L0-24L14-6Z" fill="#435369"/><circle cy="0" r="26" fill="none" stroke="#7fd0c0" stroke-width="4"/></svg>',
-          text: 'Run the attacks. Each one you stop raises the fortress a level.' },
-      ], signal);
+      await howTo(f.root, howSteps['kontrat-tamiri'], signal);
       if (signal.aborted) return;
       started = performance.now();
       start();

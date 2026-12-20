@@ -1,8 +1,9 @@
+import { howSteps } from './how-steps';
 import type { AssetOption } from '../../chain/types';
 import type { Minigame, MinigameResult } from '../../game/types';
 import { Coach, howTo } from './coach';
 import { chunks, correct, points, rounds as build, short, type Round, type Ship } from './customs';
-import { customsSteps, harbor, ship as shipArt } from './customs-art';
+import { harbor, ship as shipArt } from './customs-art';
 import type { GameContext } from './donen-yol';
 import { frame, keys, wait } from './frame';
 import './customs.css';
@@ -260,7 +261,7 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
       ctx.onWinHook?.(() => { score = 2800; finish(true); });
       board();
       await startRound();
-      await howTo(f.root, customsSteps, signal);
+      await howTo(f.root, howSteps.gumruk, signal);
       if (signal.aborted) return;
       intro = false;
       started = performance.now();   // board times count play, not reading How to play

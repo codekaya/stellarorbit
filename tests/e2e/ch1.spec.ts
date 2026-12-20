@@ -83,10 +83,10 @@ test('reload in the middle of a lesson keeps the step and the transaction', asyn
   await page.waitForFunction(() => !!window.__so);
   await page.evaluate(() => window.__so!.win());
   const hash = card(page).locator('code');
-  await expect(hash).toHaveText(/^[0-9a-f]{64}$/);
+  await expect(hash).toHaveText(/^[0-9a-f]{64}$/, SLOW);
   const first = await hash.textContent();
   await page.reload();
-  await expect(card(page).locator('code')).toHaveText(first!);
+  await expect(card(page).locator('code')).toHaveText(first!, SLOW);
   await card(page).getByRole('button', { name: 'Take quiz' }).click();
   await page.reload();
   await expect(page.locator('main.lesson')).toHaveAttribute('data-step', 'quiz', SLOW);

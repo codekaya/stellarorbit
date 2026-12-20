@@ -1,10 +1,11 @@
+import { howSteps } from './how-steps';
 import type { Minigame, MinigameResult } from '../../game/types';
 import type { GameContext } from './donen-yol';
 import { frame, keys, wait } from './frame';
 import { Coach, howTo } from './coach';
 import { LedgerFeed, type Close } from './ledgers';
 import { BELL_BONUS, CATCH_MS, caught, check, link, members, need, points, rounds, unlink, type Check, type Slices } from './quorum';
-import { badge, edgePath, edges, quorumSteps, scene } from './quorum-art';
+import { badge, edgePath, edges, scene } from './quorum-art';
 import './quorum.css';
 
 const list = (names: string[], m: number) => {
@@ -314,7 +315,7 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
       }
     });
     start();
-    void howTo(f.root, quorumSteps, signal).then(() => {
+    void howTo(f.root, howSteps['yeter-cogunluk'], signal).then(() => {
       if (signal.aborted) return;
       intro = false;
       started = performance.now();   // board times count play, not reading How to play

@@ -50,7 +50,11 @@
 .how-panel h2 { font-size: 28px }
 .how-panel ol { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin: 0; padding: 0; list-style: none }
 .how-panel li { display: grid; justify-items: center; gap: 12px; text-align: center }
-.how-art { width: 100%; max-width: 220px; aspect-ratio: 4 / 3; border-radius: 18px; background: #fbe9d6; overflow: hidden }
+.how-art {
+  width: 100%; max-width: 236px; aspect-ratio: 4 / 3; border-radius: 18px; overflow: hidden;
+  /* The same sky as the world behind, so each step reads as a piece of it. */
+  background: radial-gradient(ellipse at 28% 18%, #fff8e6 0, transparent 55%), linear-gradient(#fdeadf, #f8d3cb);
+}
 .how-art svg { display: block; width: 100%; height: 100% }
 .how-panel p { font-size: 16px; line-height: 1.4; text-wrap: pretty; max-width: 250px }
 .how-panel p b { display: inline-grid; place-items: center; width: 24px; height: 24px; margin-right: 8px; border-radius: 50%; background: #33475b; color: #fff6e8; font-size: 13px; vertical-align: 2px }
@@ -63,8 +67,8 @@
   .how-panel { padding: 20px 16px; gap: 14px }
   .how-panel h2 { font-size: 24px }
   .how-panel ol { grid-template-columns: 1fr; gap: 12px }
-  .how-panel li { grid-template-columns: 112px 1fr; text-align: left; justify-items: start; align-items: center }
-  .how-art { max-width: 112px }
+  .how-panel li { grid-template-columns: 128px 1fr; text-align: left; justify-items: start; align-items: center }
+  .how-art { max-width: 128px }
   .how-panel p { font-size: 15px }
 }
 @media (max-height: 740px) and (max-width: 640px) {
@@ -102,3 +106,7 @@
 @keyframes how-swap { 0%, 55% { opacity: 0 } 56%, 100% { opacity: 1 } }
 .how-art .how-turn { transform-origin: 0 0; animation: how-turn 2.8s ease-in-out infinite }
 @keyframes how-turn { 0%, 20% { rotate: 0deg } 55%, 100% { rotate: 90deg } }
+
+.how-art .how-swing { transform-origin: 0 0; animation: how-swing 1.4s ease-in-out infinite alternate }
+@keyframes how-swing { from { rotate: -16deg } to { rotate: 16deg } }
+.how-panel p { font-weight: 700 }

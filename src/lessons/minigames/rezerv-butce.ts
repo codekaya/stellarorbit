@@ -1,3 +1,4 @@
+import { howSteps } from './how-steps';
 import type { Minigame, MinigameResult } from '../../game/types';
 import type { GameContext } from './donen-yol';
 import { animator, frame, keys, wait } from './frame';
@@ -6,7 +7,7 @@ import {
   act, BASE, busy, complete, count, FEE, RESERVE, initial, KINDS, minimum, points, preview, rounds, SURGE_FEE,
   untilFlip, xlm, type Kind, type Op, type State,
 } from './reserve';
-import { gaugeFill, gaugeMarks, gaugeRange, icon, itemArt, palette, reserveSteps, scene, tileCenter, type Gauge } from './reserve-art';
+import { gaugeFill, gaugeMarks, gaugeRange, icon, itemArt, palette, scene, tileCenter, type Gauge } from './reserve-art';
 import './reserve.css';
 
 const LONG_PRESS = 480;
@@ -334,7 +335,7 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
       }
     });
     start();
-    void howTo(f.root, reserveSteps, signal).then(() => {
+    void howTo(f.root, howSteps['rezerv-butce'], signal).then(() => {
       if (signal.aborted) return;
       intro = false;
       started = performance.now();   // board times count play, not reading How to play

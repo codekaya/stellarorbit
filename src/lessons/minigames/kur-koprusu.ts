@@ -1,3 +1,4 @@
+import { howSteps } from './how-steps';
 import { ChainError, type PathQuote } from '../../chain/types';
 import type { Minigame, MinigameResult } from '../../game/types';
 import type { GameContext } from './donen-yol';
@@ -216,14 +217,7 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
       tips.stop();
       phase = 'load';
       f.prompt('Get the most USDC for your XLM.');
-      await howTo(f.root, [
-        { art: '<svg viewBox="-40 -30 80 60"><rect x="-20" y="2" width="10" height="16" rx="2" fill="#e6c9b5"/><rect x="-5" y="-14" width="10" height="32" rx="2" fill="#f2a65a"/><rect x="10" y="-4" width="10" height="22" rx="2" fill="#e6c9b5"/></svg>',
-          text: 'Compare the three routes. Each shows the USDC it delivers.' },
-        { art: '<svg viewBox="-40 -30 80 60"><g transform="rotate(-30)"><rect x="-20" y="-6" width="40" height="12" rx="3" fill="#fff2cf" stroke="#397377" stroke-width="2"/></g><path d="M14-18a20 20 0 0 1 6 16M20-2l-6-2M20-2l2-6" fill="none" stroke="#f08a3c" stroke-width="3" stroke-linecap="round"/></svg>',
-          text: 'Tap a crosswise bridge to turn it. A dashed arrow turns one more bridge.' },
-        { art: '<svg viewBox="-40 -30 80 60"><path d="M-22 10H6" stroke="#ffcd67" stroke-width="10" stroke-linecap="round"/><path d="M6 10H18M12 4l7 6-7 6" fill="none" stroke="#33475b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-14" cy="-10" r="7" fill="#f08a3c"/></svg>',
-          text: 'When the best route glows gold end to end, press Send.' },
-      ], signal);
+      await howTo(f.root, howSteps['kur-koprusu'], signal);
       if (signal.aborted) return;
       started = performance.now();
       start();

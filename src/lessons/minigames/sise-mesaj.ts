@@ -1,3 +1,4 @@
+import { howSteps } from './how-steps';
 import type { Minigame, MinigameResult } from '../../game/types';
 import type { GameContext } from './donen-yol';
 import { wanderer } from './island';
@@ -302,14 +303,7 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
       phase = 'intro';
       tips.stop();
       f.prompt('Decide who can open the bottle, and when.');
-      await howTo(f.root, [
-        { art: '<svg viewBox="-40 -30 80 60"><rect x="-22" y="-12" width="44" height="24" rx="8" fill="#fff4d8" stroke="#c98a5a" stroke-width="2"/><path d="M-14-2h20M-14 5h12" stroke="#c98a5a" stroke-width="2.4" stroke-linecap="round"/></svg>',
-          text: 'Read the brief: who may open the bottle, and on which days.' },
-        { art: '<svg viewBox="-40 -30 80 60"><rect x="-24" y="-10" width="22" height="20" rx="6" fill="#3a5667"/><rect x="2" y="-10" width="22" height="20" rx="6" fill="#ffc078"/><path d="M13-18v-6M9-21l4-4 4 4" stroke="#f08a3c" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>',
-          text: 'Tap a block to change it: who, before day N, NOT, AND or OR.' },
-        { art: '<svg viewBox="-40 -30 80 60"><circle r="14" fill="#5fa596"/><path d="M-6 0l4 4 8-8" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg>',
-          text: 'Run the test. Every visit must go to plan. Fewer blocks score more.' },
-      ], signal);
+      await howTo(f.root, howSteps['sise-mesaj'], signal);
       if (signal.aborted) return;
       started = performance.now();
       start();

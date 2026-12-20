@@ -37,30 +37,3 @@ export function harbor() {
 }
 
 // How to play: a board row and a ship row, compared.
-const row = (y: number, a: string, b: string, colour: string, cls = '') =>
-  `<g class="${cls}"><rect x="10" y="${y}" width="140" height="22" rx="6" fill="#fff8ec"/>
-  <text x="18" y="${y + 15}" class="how-mono">${a}</text><text x="142" y="${y + 15}" text-anchor="end" class="how-mono" fill="${colour}">${b}</text></g>`;
-export const customsSteps = [
-  {
-    art: `<svg viewBox="0 0 160 120">
-      <g transform="translate(46 62)"><circle r="30" fill="#f6c177"/><circle r="23" fill="#ffe0a3"/><text y="5" text-anchor="middle" class="how-coin">USDC</text></g>
-      <g transform="translate(114 62)"><circle r="30" fill="#f6c177"/><circle r="23" fill="#ffe0a3"/><text y="5" text-anchor="middle" class="how-coin">USDC</text></g>
-      <text x="46" y="110" text-anchor="middle" class="how-tag">issuer GBLM…</text><text x="114" y="110" text-anchor="middle" class="how-tag warn">issuer GCT4…</text></svg>`,
-    text: 'A token is a code plus its issuer. Anyone can name a token USDC, so the issuer decides.',
-  },
-  {
-    art: `<svg viewBox="0 0 160 120"><text x="10" y="18" class="how-tag">Board</text>
-      ${row(24, 'stellarorbit.github.io', '', '#33475b')}
-      <text x="10" y="70" class="how-tag">Ship</text>
-      ${row(76, 'stellar0rbit.github.io', '✕', '#c4422f', 'how-blink')}</svg>`,
-    text: 'Compare every ship with the board: issuer, home domain, and the issuer its stellar.toml lists.',
-  },
-  {
-    art: `<svg viewBox="0 0 160 120">
-      <text x="80" y="34" text-anchor="middle" class="how-mono">GBLM AGZT KIMM</text>
-      <text x="80" y="58" text-anchor="middle" class="how-mono">GBLM AGZT K<tspan fill="#c4422f">Q</tspan>MM</text>
-      <g class="how-lens"><circle cx="104" cy="54" r="16" fill="#e9f6f2" fill-opacity=".35" stroke="#384a5e" stroke-width="3"/><path d="M115 66L126 78" stroke="#384a5e" stroke-width="5" stroke-linecap="round"/></g>
-      <text x="40" y="104" text-anchor="middle" class="how-tag warn">← Reject</text><text x="122" y="104" text-anchor="middle" class="how-tag">Accept →</text></svg>`,
-    text: 'Accept (→) exact matches only, reject (←) the rest. Press I to magnify: fakes can differ mid-string.',
-  },
-];
