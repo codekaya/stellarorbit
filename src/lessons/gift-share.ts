@@ -2,7 +2,7 @@
 import { giftShareText, shareButton } from './share';
 const esc = (s: string) => s.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
 
-export function giftShare(box: HTMLElement, link: string | undefined) {
+export function giftShare(box: HTMLElement, link: string | undefined, mock = false) {
   if (!link) return;
   const block = document.createElement('div');
   block.className = 'gift-link';
@@ -13,7 +13,7 @@ export function giftShare(box: HTMLElement, link: string | undefined) {
     <p class="copied" role="status"></p>`;
   box.querySelector('h1')?.after(block);
   // Sharing on X tells people about the game; the gift link itself never goes in the post.
-  block.querySelector('.gift-actions')!.append(shareButton(giftShareText));
+  block.querySelector('.gift-actions')!.append(shareButton(giftShareText(mock)));
   const status = block.querySelector('.copied')!;
   block.querySelector<HTMLButtonElement>('.copy')!.onclick = async () => {
     try {

@@ -69,6 +69,9 @@ export function proofCard(box: HTMLElement, lesson: Lesson, r: Resume, chain: Ch
     title = lesson.title;
     body = '';
   }
-  box.innerHTML = `<div class="eyebrow">${kicker}</div><h1>${title}</h1>${body}<p>${lesson.proof}</p>
+  // A contracts run that sent no score has nothing to say about checks on it.
+  const proof = lesson.chainAction === 'submitScore' && !r.tx
+    ? 'A Soroban contract checks every score it is sent before it keeps one.' : lesson.proof;
+  box.innerHTML = `<div class="eyebrow">${kicker}</div><h1>${title}</h1>${body}<p>${proof}</p>
     <div class="sources" role="group" aria-label="Sources">${sourceLinks(lesson.sources)}</div>`;
 }

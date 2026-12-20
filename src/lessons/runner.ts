@@ -163,7 +163,7 @@ export function runLesson(el: HTMLElement, p: Progress, lesson: Lesson, ctx: Run
           }
           const box = card('', '');
           proofCard(box, lesson, r, chain, ctx.mock);
-          if (lesson.chainAction === 'createGift') giftShare(box, p.giftLink);
+          if (lesson.chainAction === 'createGift') giftShare(box, p.giftLink, ctx.mock);
           if (lesson.chainAction === 'submitScore') boardNote(box, p);
           box.append(button('Take quiz', () => next('quiz')));
         }
@@ -195,7 +195,7 @@ export function runLesson(el: HTMLElement, p: Progress, lesson: Lesson, ctx: Run
       <p>One star for finishing, one for a first-try answer and one for ${lesson.minigame.goodScore} points.</p>`);
     const done = () => { p.resume = null; save(); };
     box.append(button('Back to map', () => { done(); back(); }),
-      button('Play again', () => { done(); runLesson(el,p,lesson,{...ctx, direct:false}); }, false),
+      button('Play again', () => { done(); focus.disconnect(); runLesson(el,p,lesson,{...ctx, direct:false}); }, false),
       // Claims a real transaction only when one was written on testnet.
       shareButton(shareText(lesson, !!r.tx && !ctx.mock)));
     world.celebrate('star');

@@ -80,9 +80,10 @@ export function world(): GlWorld {
   let stale = false;
   let move: { apply: (k: number) => void; at: number; ms: number; done: () => void } | undefined;
   const effects: { step: (age: number, still: boolean) => boolean; mesh: Mesh; at: number }[] = [];
+  let builds = 0;
   if (import.meta.env.DEV) {
     Object.assign(window,{ __soWorldInfo: () => ({
-      ...renderer.info.render, view: kind, scene: el?.dataset.scene, focus: el?.dataset.focus,
+      ...renderer.info.render, view: kind, scene: el?.dataset.scene, focus: el?.dataset.focus, builds,
     }) });
   }
 
@@ -208,6 +209,7 @@ export function world(): GlWorld {
   }
 
   function build(next: Kind, id: ChapterId | null, data?: Progress) {
+    builds++;
     settle();
     for (const fx of effects.splice(0)) dispose(fx.mesh);
     if (scene) dispose(scene);
@@ -285,9 +287,12 @@ export function world(): GlWorld {
     focusLesson(id) {
       const meta = LESSON_META[id];
       const owner = meta.chapter === 'final' ? null : meta.chapter;
-      const ready = owner ? kind === 'chapter' && chapter === owner : kind === 'galaxy';
+      // A scene already focused on another lesson has the others fogged: build it again.
+      const ready = !el.dataset.focus && (owner ? kind === 'chapter' && chapter === owner : kind === 'galaxy');
       if (!ready || !view?.ids?.includes(id)) {
-        build(owner ? 'chapter' : 'galaxy',owner,progress ?? progressFor(id));
+        const known = progress;
+        build(owner ? 'chapter' : 'galaxy',owner,known ?? progressFor(id));
+        progress = known;   // the stand-in progress is only for this scene, never kept
       }
       el.dataset.focus = id;
       const step = view!.focus!(id);

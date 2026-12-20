@@ -9,16 +9,18 @@ button {
   min-height: 46px;
   padding: 8px 20px;
   cursor: pointer;
-  transition: background .16s, color .16s, transform .16s;
+  transition: background .16s, color .16s, scale .16s;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
 button:disabled { cursor: default; opacity: .55 }
 button:focus-visible, a:focus-visible { outline: 3px solid #197a80; outline-offset: 3px }
-button:enabled:active { transform: scale(.96) }
+/* `scale`, not `transform`: the title's Play button is centred with a translate. */
+button:enabled:active { scale: .96 }
 button.primary { background: #ffc078; color: #503431; box-shadow: inset 0 -3px #d6794945 }
 @media (hover: hover) {
-  button:enabled:hover { background: #ffdab7 }
+  /* The title buttons and the map labels keep their own look. */
+  button:enabled:hover:not(.play, .settings, .map-label) { background: #ffdab7 }
   button.primary:enabled:hover { background: #ffac62 }
 }
 h1, h2, p { margin: 0 }

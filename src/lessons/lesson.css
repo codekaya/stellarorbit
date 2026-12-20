@@ -54,7 +54,7 @@
 .lesson-card .sources { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; font-size: 15px }
 .lesson-card .gift-link { display: grid; gap: 10px; width: 100%; justify-items: center }
 .lesson-card .gift-link code { background: #fff1e2; font-size: 14px }
-.lesson-card .gift-actions { display: flex; gap: 10px; justify-content: center }
+.lesson-card .gift-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center }
 .lesson-card .gift-note { font-weight: 800 }
 .lesson-card .copied { min-height: 1.4em; font-size: 15px; color: #2c6a5f }
 

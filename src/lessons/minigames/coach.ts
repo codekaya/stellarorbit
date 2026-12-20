@@ -20,6 +20,16 @@ export function howTo(game: HTMLElement, steps: Step[], signal: AbortSignal): Pr
       <button class="primary how-start">Start</button></div>`;
     game.append(box);
     game.classList.add('intro');
+    // Phones: the panel starts under the game's title and task, as long as Start still fits on screen.
+    if (matchMedia('(max-width: 640px)').matches) {
+      const head = game.closest('main')?.querySelector('header')?.getBoundingClientRect();
+      const panel = box.querySelector<HTMLElement>('.how-panel')!.getBoundingClientRect();
+      const top = box.getBoundingClientRect().top;
+      if (head && head.height) {
+        const below = head.bottom - top + 10, room = box.clientHeight - panel.height - 12;
+        box.style.paddingTop = Math.max(Math.min(below, room), 12) + 'px';
+      }
+    }
     const start = box.querySelector<HTMLButtonElement>('.how-start')!;
     start.focus({ preventScroll: true });
     const close = () => {

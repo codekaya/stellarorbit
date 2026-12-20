@@ -69,6 +69,14 @@ function shellLinks() {
   el.append(bar);
 }
 
+/** While a lesson or a sheet covers the world, its map labels are hidden and out of the tab order. */
+const worldEl = document.getElementById('world')!;
+function cover(on: boolean) {
+  worldEl.inert = on;
+  if (on) worldEl.setAttribute('aria-hidden', 'true'); else worldEl.removeAttribute('aria-hidden');
+  document.body.classList.toggle('world-covered', on);
+}
+
 function sheetHost() {
   const host = document.createElement('main');
   host.className = 'sheet-host';
@@ -147,6 +155,7 @@ async function display(direct = false) {
   persist();
   el.replaceChildren();
   world.setPaused(false);
+  cover(view.screen === 'lesson' || view.screen === 'dojo' || view.screen === 'settings');
   const reduced = isReduced();
   document.body.classList.toggle('still', reduced);
   document.body.dataset.scene = view.screen === 'lesson' ? LESSON_META[view.id].chapter :
@@ -231,11 +240,14 @@ async function giftLanding(fragment: string) {
   history.replaceState(null, '', location.pathname + location.search);
   el.replaceChildren();
   document.body.dataset.scene = 'home';
+  document.body.classList.toggle('still', isReduced());
+  world.setPaused(false);
   await world.showGift();
   if (signal.aborted) return;
   const host = document.createElement('main');
   host.className = 'sheet-host gift-host';
   el.append(host);
+  cover(true);
   renderGift(host, { fragment, getChain, mock, signal, sfx: sfx.play, start: () => navigate({screen:'galaxy'}) });
 }
 

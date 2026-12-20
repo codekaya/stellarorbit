@@ -72,3 +72,6 @@
 .gift-host { background: transparent; backdrop-filter: none }
 #ui output.map-note { position: fixed; top: calc(4% + 92px); bottom: auto; padding: 10px 18px; font: 700 15px var(--font-body); color: var(--roof); box-shadow: var(--panel-shadow); z-index: 5 }
 @media (max-width: 560px) { #ui output.map-note { top: calc(3% + 76px); max-width: calc(100vw - 40px) } }
+
+/* A lesson or a sheet covers the world: its map labels leave the page (and the tab order, via inert). */
+.world-covered #world .map-labels, .world-covered #world .map-label { display: none }

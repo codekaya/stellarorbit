@@ -8,7 +8,7 @@ const decode = (url: string) => Object.fromEntries(new URL(url).searchParams);
 describe('Share on X', () => {
   it('links the game only: no hash, no query, never a gift link or key', () => {
     expect(gameUrl('https://codekaya.github.io', '/stellarorbit/')).toBe('https://codekaya.github.io/stellarorbit/');
-    const url = intentUrl(giftShareText, gameUrl('https://codekaya.github.io', '/stellarorbit/'));
+    const url = intentUrl(giftShareText(), gameUrl('https://codekaya.github.io', '/stellarorbit/'));
     expect(url.startsWith('https://twitter.com/intent/tweet?')).toBe(true);
     const { text, url: link } = decode(url);
     expect(link).toBe('https://codekaya.github.io/stellarorbit/');
@@ -19,6 +19,7 @@ describe('Share on X', () => {
 
   it('claims a real testnet transaction only when one was sent', () => {
     expect(shareText(lesson, true)).toBe('I just finished Fuel & Reserve in Stellar Atlas and sent a real transaction on Stellar testnet. Learn Stellar by playing:');
+    expect(giftShareText(true)).not.toContain('testnet');
     expect(shareText(lesson, false)).toBe('I just finished Fuel & Reserve in Stellar Atlas. Learn Stellar by playing:');
     expect(decode(intentUrl(shareText(lesson, false), 'https://x.test/')).text).toContain('Fuel & Reserve');
   });

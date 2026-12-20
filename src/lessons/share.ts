@@ -11,7 +11,9 @@ export function shareText(lesson: Pick<Lesson, 'title'>, sentTx: boolean) {
     : `I just finished ${lesson.title} in Stellar Atlas. Learn Stellar by playing:`;
 }
 
-export const giftShareText = 'I just sealed a Stellar testnet gift in Stellar Atlas. Learn Stellar by playing:';
+export const giftShareText = (mock = false) => mock
+  ? 'I just sealed a gift in Stellar Atlas. Learn Stellar by playing:'
+  : 'I just sealed a Stellar testnet gift in Stellar Atlas. Learn Stellar by playing:';
 
 export function intentUrl(text: string, url = gameUrl()) {
   return 'https://twitter.com/intent/tweet?' + new URLSearchParams({ text, url }).toString();

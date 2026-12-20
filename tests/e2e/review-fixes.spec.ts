@@ -104,3 +104,77 @@ test('minor 2: Settings back returns inside the app', async ({ page }) => {
   await page.getByRole('button', { name: 'Back' }).click();
   await expect(page).toHaveURL(/stellarorbit\/\?chain=mock&test=1#\/title$/);
 });
+
+test('a lesson hides the world map labels from sight and from the tab order', async ({ page }) => {
+  await fresh(page);
+  await page.goto(`${APP}#/chapter/ch1`);
+  await expect(page.locator('.map-label').first()).toBeVisible(SLOW);
+  await page.goto(`${APP}&lesson=c1-lumens`, { waitUntil: 'commit' }).catch(() => page.goto(`${APP}&lesson=c1-lumens`));
+  await expect(page.locator('.how-panel')).toBeVisible(SLOW);
+  await expect(page.locator('#world')).toHaveAttribute('aria-hidden', 'true');
+  expect(await page.locator('#world').evaluate(w => (w as HTMLElement).inert)).toBe(true);
+  await expect(page.locator('.map-label:visible')).toHaveCount(0);
+  // On a phone the panel starts under the game's title and task, and Start stays on screen.
+  if ((page.viewportSize()?.width ?? 1440) <= 640) {
+    const head = (await page.locator('main.lesson header').boundingBox())!;
+    const panel = (await page.locator('.how-panel').boundingBox())!;
+    expect(panel.y).toBeGreaterThanOrEqual(head.y + head.height);
+    await expect(page.locator('.how-start')).toBeInViewport();
+  }
+  await page.locator('.how-start').click();
+  await page.goto(`${APP}#/chapter/ch1`);
+  await expect(page.locator('.map-label').first()).toBeVisible(SLOW);
+  expect(await page.locator('#world').evaluate(w => (w as HTMLElement).inert)).toBe(false);
+});
+
+// agy W3 integration review (docs/reviews/w3-agy.md).
+test('w3-1: Play stays put when pressed and its left half starts the game', async ({ page }) => {
+  await fresh(page);
+  await page.goto(`${APP}#/title`);
+  const play = page.locator('.play');
+  await expect(play).toBeVisible(SLOW);
+  const box = (await play.boundingBox())!;
+  await page.mouse.move(box.x + 8, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(400);   // past the press and hover transitions
+  const pressed = (await play.boundingBox())!;
+  // The bug threw the button half its width to the right (about 64 px off centre).
+  expect(Math.abs(pressed.x + pressed.width / 2 - (box.x + box.width / 2))).toBeLessThan(12);
+  await page.mouse.up();
+  await expect(page).not.toHaveURL(/#\/title$/, SLOW);
+});
+
+test('w3-2: a gift link keeps Reduce motion and wakes a paused world', async ({ page }) => {
+  await fresh(page, base({ motion: 'reduce' }));
+  await page.goto(`${APP}#/dojo`);
+  await expect(page.locator('.sheet-host')).toBeVisible(SLOW);
+  await page.evaluate(() => { location.hash = `#gift=S${'GIFTC'.repeat(11)}`; });
+  await expect(page.locator('.gift-host')).toBeVisible(SLOW);
+  await expect(page.locator('body')).toHaveClass(/\bstill\b/);
+  expect(await page.locator('#world').evaluate(w => (w as HTMLElement).inert)).toBe(true);
+});
+
+test('w3-3: moving from lesson to lesson refocuses the world on the new island', async ({ page }) => {
+  await fresh(page, base({ stars: { 'c1-keys': 3 } }));
+  await page.goto(`${APP}&lesson=c1-keys`, { waitUntil: 'commit' }).catch(() => page.goto(`${APP}&lesson=c1-keys`));
+  await expect(page.locator('.how-panel')).toBeVisible(SLOW);
+  type Info = { focus?: string; builds: number };
+  const info = () => page.evaluate(() => (window as unknown as { __soWorldInfo?: () => Info }).__soWorldInfo?.());
+  await expect.poll(async () => (await info())?.focus, SLOW).toBe('c1-keys');
+  const before = (await info())!.builds;
+  await page.evaluate(() => { location.hash = '#/lesson/c1-lumens'; });
+  await expect.poll(async () => (await info())?.focus, SLOW).toBe('c1-lumens');
+  // The old scene had every island but c1-keys fogged: a fresh one is built for c1-lumens.
+  expect((await info())!.builds).toBeGreaterThan(before);
+});
+
+test('w3-4: Dojo and Settings take the world out of the tab order', async ({ page }) => {
+  await fresh(page);
+  for (const screen of ['dojo', 'settings']) {
+    await page.goto(`${APP}#/${screen}`);
+    await expect(page.locator('.sheet-host')).toBeVisible(SLOW);
+    await expect(page.locator('#world')).toHaveAttribute('aria-hidden', 'true');
+    expect(await page.locator('#world').evaluate(w => (w as HTMLElement).inert)).toBe(true);
+    await expect(page.locator('#world .map-label:visible')).toHaveCount(0);
+  }
+});
