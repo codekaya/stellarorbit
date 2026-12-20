@@ -126,3 +126,6 @@
 1. **`index.html` meta açıklaması eski v1 metnini ve em-dash (`—`) taşıyor (`index.html:6`, `plan:17,40`):** W0 `index.html` iskeletini yazarken `<meta name="description">` içindeki "tiny pixel space game" ifadesini ve `—` karakterini temizleyin.
 2. **`LESSON_META` `seed` indeksi 0-tabanlı mı 1-tabanlı mı belirsiz (`spec:194`):** W0'da 1-tabanlı (101..107, 201..206...) olarak sabitlemek deterministik ada üretimini korur.
 3. **`c1-ledgers` mock modunda sentetik ledger numaraları gerçek `stellar.expert` adresine bağlanır (`spec:283`, `w2-lessons.md:21`):** Mock modda üretilen ledger bağlantıları gerçek testnet'te alakasız/404 sayfa açar; mock proof kartında bağlantıyı devre dışı veya "(mock)" etiketli göstermek yeterlidir.
+
+---
+Uygulandı: 3dcbdc8
