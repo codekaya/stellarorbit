@@ -1,5 +1,6 @@
 // Shared frame for the Chapter 1 games: header, status line, panel and timing.
 import './path.css';
+import './frame.css';
 
 export const heart = '<svg width="19" height="18" viewBox="0 0 20 18" aria-hidden="true"><path d="M10 17C5 13 1 10 1 5.5C1 .4 7-1 10 3.5C13-1 19 .4 19 5.5C19 10 15 13 10 17"/></svg>';
 
@@ -14,7 +15,7 @@ export interface Frame {
 
 export function frame(el: HTMLElement, title: string, kind: string): Frame {
   el.innerHTML = `<section class="path-game ${kind}">
-    <header><h1>${title}</h1><p class="prompt" aria-live="polite"></p>
+    <header><h1 style="--chars:${title.length}">${title}</h1><p class="prompt" aria-live="polite"></p>
       <div class="status"><span class="round"></span><span class="lives"></span><span class="points"></span></div>
     </header>
     <div class="stage"></div>

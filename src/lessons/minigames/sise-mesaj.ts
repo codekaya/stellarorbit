@@ -3,7 +3,7 @@ import type { GameContext } from './donen-yol';
 import { wanderer } from './island';
 import { animator, frame, wait } from './frame';
 import { drum, drumDefs, ease, figure, gameKey } from './scene';
-import { coach, howTo } from './coach';
+import { Coach, howTo } from './coach';
 import {
   DAYS, KINDS, OPS, WHO, blocks, check, cycle, fresh, hintFor, nextDay, play, points, rounds,
   type Cond, type Failure, type Rule, type Visitor,
@@ -104,7 +104,7 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
     ctx.onWinHook?.(() => { score = 2300; finish(true); });
 
     const hud = () => f.hud(index + 1, 3, lives, score);
-    const tips = coach(f.get('.station'), signal, () => {
+    const tips = new Coach(f.get('.station'), signal, () => {
       if (phase !== 'build') return null;
       const fail = check(rules, round);
       return fail ? hintFor(fail) : 'The label matches the brief. Press Run (Space) to test it.';
@@ -139,7 +139,7 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
         <button class="primary run">Run the test <span aria-hidden="true">→</span></button>`;
       renderRules();
       tips.start();
-      if (keep && lastFailure) tips.wrong(hintFor(lastFailure));
+      if (keep && lastFailure) tips.say(hintFor(lastFailure));
     }
 
     function chip(key: string, label: string, cls: string, aria: string) {
@@ -214,7 +214,7 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
     async function run() {
       if (phase !== 'build') return;
       phase = 'run';
-      tips.hide();
+      tips.stop();
       f.root.querySelectorAll<HTMLButtonElement>('.rules button, .run').forEach(b => { b.disabled = true; });
       const failure = check(rules, round);
       const bottle = f.get('.bottle-at');
@@ -300,14 +300,14 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
     (async () => {
       start();
       phase = 'intro';
-      tips.hide();
+      tips.stop();
       f.prompt('Decide who can open the bottle, and when.');
-      await howTo(f.controls, 'How to play', [
-        { art: '<rect x="-22" y="-12" width="44" height="24" rx="8" fill="#fff4d8" stroke="#c98a5a" stroke-width="2"/><path d="M-14-2h20M-14 5h12" stroke="#c98a5a" stroke-width="2.4" stroke-linecap="round"/>',
+      await howTo(f.root, [
+        { art: '<svg viewBox="-40 -30 80 60"><rect x="-22" y="-12" width="44" height="24" rx="8" fill="#fff4d8" stroke="#c98a5a" stroke-width="2"/><path d="M-14-2h20M-14 5h12" stroke="#c98a5a" stroke-width="2.4" stroke-linecap="round"/></svg>',
           text: 'Read the brief: who may open the bottle, and on which days.' },
-        { art: '<rect x="-24" y="-10" width="22" height="20" rx="6" fill="#3a5667"/><rect x="2" y="-10" width="22" height="20" rx="6" fill="#ffc078"/><path d="M13-18v-6M9-21l4-4 4 4" stroke="#f08a3c" stroke-width="2.4" fill="none" stroke-linecap="round"/>',
+        { art: '<svg viewBox="-40 -30 80 60"><rect x="-24" y="-10" width="22" height="20" rx="6" fill="#3a5667"/><rect x="2" y="-10" width="22" height="20" rx="6" fill="#ffc078"/><path d="M13-18v-6M9-21l4-4 4 4" stroke="#f08a3c" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>',
           text: 'Tap a block to change it: who, before day N, NOT, AND or OR.' },
-        { art: '<circle r="14" fill="#5fa596"/><path d="M-6 0l4 4 8-8" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>',
+        { art: '<svg viewBox="-40 -30 80 60"><circle r="14" fill="#5fa596"/><path d="M-6 0l4 4 8-8" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg>',
           text: 'Run the test. Every visit must go to plan. Fewer blocks score more.' },
       ], signal);
       if (signal.aborted) return;

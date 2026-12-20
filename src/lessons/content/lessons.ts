@@ -56,9 +56,39 @@ export const lumens: Lesson = {
   timelineEventIds: ['02-13-sdf-2025-report'],
 };
 
+export const ledgers: Lesson = {
+  id: 'c1-ledgers',
+  ...LESSON_META['c1-ledgers'],
+  dialogue: [
+    'Stellar writes a new page, a ledger, about every 5 seconds. A payment is final once its page closes.',
+    'There is no mining. Each validator picks the organizations it trusts, and they agree page by page.',
+    'A tower accepts a page when two thirds of the towers it trusts accept it. Itself included.',
+    'If two groups can agree without each other, the record splits in two. Bridges fix that.',
+    'On July 16 MoneyGram, Figure and Range joined Tier 1, making ten organizations. Ring my bell on each close!',
+  ],
+  minigame: {
+    id: 'yeter-cogunluk', variant: 'base', rounds: 3, goodScore: 2900, params: {},
+    prompt: 'Build trust bridges until the whole network agrees on one ledger.',
+  },
+  proof: 'A new ledger closes about every 5 seconds. Each one is a page of the shared record that the validators agreed on.',
+  quiz: {
+    q: 'About how often does a new Stellar ledger close in late 2026?',
+    options: ['Every 10 minutes', 'About every 5 seconds', 'Once a day'],
+    answer: 1,
+    why: 'Mainnet ledgers were closing about every 5 seconds by October 2026, and the docs were updated in November.',
+  },
+  sources: [
+    'https://github.com/stellar/stellar-docs/pull/2931',
+    'https://developers.stellar.org/docs/learn/fundamentals/stellar-consensus-protocol',
+    'https://stellar.org/blog/foundation-news/q3-2026-the-rail-put-to-work',
+  ],
+  timelineEventIds: ['07-16-tier1-validators'],
+};
+
 export const lessons: Partial<Record<LessonId, Lesson>> = {
   [keys.id]: keys,
   [lumens.id]: lumens,
+  [ledgers.id]: ledgers,
 };
 
 export const dex: Lesson = {

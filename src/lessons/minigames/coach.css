@@ -1,31 +1,104 @@
-.mg .station { position: relative }
-.mg .hint {
-  position: absolute; z-index: 2; bottom: calc(100% - 4px); left: 50%; transform: translateX(-50%);
-  width: max-content; max-width: min(560px, 100% - 32px); margin: 0;
-  padding: 10px 18px; border-radius: 16px; background: #33475b; color: #fffaf4;
-  font-size: 15.5px; font-weight: 700; line-height: 1.35; text-align: center;
-  box-shadow: 0 8px 22px rgb(51 71 91 / 22%);
-  animation: hint-in .25s ease-out;
+.path-game { position: relative }
+.station { position: relative }
+
+/* One-line hint floating just above the controls panel. */
+.coach-hint {
+  position: absolute;
+  bottom: calc(100% - 6px);
+  left: 50%;
+  translate: -50% 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: min(620px, calc(100vw - 24px));
+  width: max-content;
+  padding: 8px 16px 8px 12px;
+  border-radius: 999px;
+  background: #33475b;
+  color: #fff6e8;
+  font: 700 15px/1.3 var(--font-body);
+  box-shadow: 0 8px 24px rgb(51 71 91 / 22%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .25s, translate .25s;
 }
-.mg .hint::after {
-  content: ''; position: absolute; top: 100%; left: 50%; margin-left: -7px;
-  border: 7px solid transparent; border-top-color: #33475b;
+.coach-hint.on { opacity: 1; translate: -50% 0 }
+.coach-hint svg { width: 20px; height: 20px; flex: none; fill: none; stroke: #ffd36e; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
+
+/* How to play: covers the game until Start. */
+.how-to {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  padding: 96px 16px 24px;
+  background: rgb(253 236 222 / 72%);
+  backdrop-filter: blur(3px);
+  overflow: auto;
 }
-@keyframes hint-in { from { opacity: 0; transform: translate(-50%, 6px) } }
-.howto { display: grid; gap: 12px; justify-items: center; width: 100% }
-.howto h2 { font-size: 22px }
-.howto ol { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 0; padding: 0; list-style: none; width: 100% }
-.howto li { display: grid; justify-items: center; gap: 6px; text-align: center; font-size: 14.5px; line-height: 1.35; color: #5d4644 }
-.howto svg { width: 54px; height: 54px; background: #fff1e2; border-radius: 16px; overflow: visible }
-.howto b {
-  display: inline-grid; place-items: center; width: 20px; height: 20px; margin-right: 6px;
-  border-radius: 50%; background: #3a5667; color: #fffaf4; font-size: 12px; vertical-align: 1px;
+.how-panel {
+  width: min(880px, 100%);
+  display: grid;
+  justify-items: center;
+  gap: 20px;
+  padding: 28px 28px 24px;
+  background: var(--panel-bg);
+  border-radius: 24px;
+  box-shadow: var(--panel-shadow);
 }
-.howto .start { min-width: 160px }
+.how-panel h2 { font-size: 28px }
+.how-panel ol { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin: 0; padding: 0; list-style: none }
+.how-panel li { display: grid; justify-items: center; gap: 12px; text-align: center }
+.how-art { width: 100%; max-width: 220px; aspect-ratio: 4 / 3; border-radius: 18px; background: #fbe9d6; overflow: hidden }
+.how-art svg { display: block; width: 100%; height: 100% }
+.how-panel p { font-size: 16px; line-height: 1.4; text-wrap: pretty; max-width: 250px }
+.how-panel p b { display: inline-grid; place-items: center; width: 24px; height: 24px; margin-right: 8px; border-radius: 50%; background: #33475b; color: #fff6e8; font-size: 13px; vertical-align: 2px }
+.how-start { min-width: 180px; font-size: 18px }
+
+
 @media (max-width: 640px) {
-  .howto ol { grid-template-columns: 1fr; gap: 8px }
-  .howto li { grid-template-columns: 44px 1fr; justify-items: start; text-align: left; align-items: center; gap: 10px }
-  .howto svg { width: 44px; height: 44px; border-radius: 12px }
-  .howto h2 { font-size: 20px }
-  .mg .hint { font-size: 14px; padding: 8px 14px }
+  .coach-hint { font-size: 13.5px; border-radius: 16px; padding: 8px 12px; width: calc(100vw - 32px) }
+  .how-to { padding: 84px 12px 16px; place-items: start center }
+  .how-panel { padding: 20px 16px; gap: 14px }
+  .how-panel h2 { font-size: 24px }
+  .how-panel ol { grid-template-columns: 1fr; gap: 12px }
+  .how-panel li { grid-template-columns: 112px 1fr; text-align: left; justify-items: start; align-items: center }
+  .how-art { max-width: 112px }
+  .how-panel p { font-size: 15px }
 }
+@media (max-height: 740px) and (max-width: 640px) {
+  .how-art { max-width: 92px }
+  .how-panel li { grid-template-columns: 92px 1fr }
+}
+/* Shared drawing motions for How to play art. */
+.how-art .how-tag { font: 800 13px var(--font-body); fill: #8c4d2a }
+.how-art .how-tag.warn { fill: #c4422f }
+.how-art .how-drop { animation: how-drop 2.8s ease-in-out infinite }
+.how-art .how-grow { transform-box: fill-box; transform-origin: bottom; animation: how-grow 2.8s ease-in-out infinite }
+.how-art .how-line { animation: how-rise 2.8s ease-in-out infinite }
+.how-art .how-hit { animation: how-hit 2.8s ease-in-out infinite }
+.how-art .how-fall { animation: how-fall 2.8s ease-in infinite }
+.how-art .how-fade { animation: how-fade 2.8s ease-in-out infinite }
+.how-art .how-shrink { transform-box: fill-box; transform-origin: bottom; animation: how-shrink 2.8s ease-in-out infinite }
+.how-art .how-down { animation: how-down 2.8s ease-in-out infinite }
+@keyframes how-drop { 0%, 15% { opacity: 0; translate: 0 -18px } 40%, 100% { opacity: 1; translate: 0 0 } }
+@keyframes how-grow { 0%, 35% { scale: 1 0 } 60%, 100% { scale: 1 1 } }
+@keyframes how-rise { 0%, 35% { translate: 0 15px } 60%, 100% { translate: 0 0 } }
+@keyframes how-hit { 0%, 30% { translate: 0 12px } 55%, 100% { translate: 0 -2px; stroke: #d6483f } }
+@keyframes how-fall { 0%, 55% { translate: 0 0; rotate: 0deg; opacity: 1 } 90%, 100% { translate: 0 40px; rotate: 14deg; opacity: 0 } }
+@keyframes how-fade { 0%, 25% { opacity: 1 } 50%, 100% { opacity: 0; translate: 0 -10px } }
+@keyframes how-shrink { 0%, 35% { scale: 1 1 } 60%, 100% { scale: 1 0 } }
+@keyframes how-down { 0%, 35% { translate: 0 0 } 60%, 100% { translate: 0 15px } }
+.how-art .how-badge { font: 800 11px var(--font-body); fill: #fff6e8 }
+.how-art .how-split-a { animation: how-apart-a 2.8s ease-in-out infinite alternate }
+.how-art .how-split-b { animation: how-apart-b 2.8s ease-in-out infinite alternate }
+.how-art .how-draw { stroke-dasharray: 1; animation: how-draw 2.8s ease-in-out infinite }
+.how-art .how-after { opacity: 0; animation: how-swap 2.8s steps(1) infinite }
+.how-art .how-before { animation: how-swap 2.8s steps(1) infinite reverse }
+@keyframes how-apart-a { 0%, 30% { translate: 6px 0 } 100% { translate: -4px 0 } }
+@keyframes how-apart-b { 0%, 30% { translate: -6px 0 } 100% { translate: 4px 0 } }
+@keyframes how-draw { 0%, 15% { stroke-dashoffset: 1 } 55%, 100% { stroke-dashoffset: 0 } }
+@keyframes how-swap { 0%, 55% { opacity: 0 } 56%, 100% { opacity: 1 } }
+.how-art .how-turn { transform-origin: 0 0; animation: how-turn 2.8s ease-in-out infinite }
+@keyframes how-turn { 0%, 20% { rotate: 0deg } 55%, 100% { rotate: 90deg } }

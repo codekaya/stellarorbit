@@ -23,17 +23,17 @@ export interface Round {
 export const rounds: Round[] = [
   {
     pocket: 3 * XLM,
-    goal: 'Build the three items on the plan.',
+    goal: 'Build Trustline, Offer and Data entry on their faded tiles. 3 XLM covers these 3, not a 4th.',
     tiles: [{}, { need: 'trustline' }, {}, { need: 'offer' }, { need: 'data' }, {}],
   },
   {
     pocket: 3.5 * XLM,
-    goal: 'Five items on the island, but only four fit above the waterline.',
+    goal: 'Build 4 items. 3.5 XLM covers only 4 in all, and the old offer is one. Remove it first.',
     tiles: [{ need: 'offer' }, { old: 'offer' }, { need: 'trustline' }, {}, { need: 'data' }, { need: 'trustline' }],
   },
   {
     pocket: 3.2 * XLM,
-    goal: 'Build between busy spells. A busy network bids 0.05 XLM per action.',
+    goal: 'Remove both old items, then build 4. Act only when the fee is 0.00001: busy spells cost 0.05 XLM.',
     tiles: [{ need: 'data' }, { old: 'offer' }, { need: 'trustline' }, { old: 'data' }, { need: 'offer' }, { need: 'trustline' }],
     surge: { calm: 2600, busy: 2200 },
     limit: 32_000,

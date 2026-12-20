@@ -35,11 +35,6 @@
 .reserve.won .lantern { filter: drop-shadow(0 0 18px #ffd36e) }
 
 .reserve-game .controls { gap: 10px; padding: 14px 20px }
-.readout { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; font-size: 15px; font-variant-numeric: tabular-nums; color: #5b4a4d }
-.readout b { color: #33475b; font-weight: 850 }
-.readout .fee.surge { color: #c4422f; background: #fde0d6; border-radius: 8px; padding: 0 8px }
-.readout .fee.surge b { color: #c4422f }
-.readout .time { font-weight: 850; color: #33475b }
 .palette { display: flex; gap: 8px; justify-content: center; width: 100% }
 .palette button {
   position: relative;
@@ -61,7 +56,6 @@
 .reserve-game .station { min-height: 190px }
 @media (max-width: 640px) {
   .reserve-game .controls { padding: 12px 10px; gap: 8px }
-  .readout { gap: 10px; font-size: 13.5px }
   .palette { gap: 6px }
   .palette button { flex: 1 1 0; flex-direction: column; gap: 0; padding: 4px 2px; font-size: 13px; min-height: 60px }
   .palette button svg { width: 30px; height: 30px }
