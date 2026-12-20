@@ -1,6 +1,6 @@
-# Stellar Orbit
+# Stellar Atlas
 
-Stellar'ı ve Stellar'ın 2026'sını oyunla öğreten, Monument Valley 2 tarzı 3D web oyunu. İki hackathon'a teslim:
+Stellar Atlas: Stellar'ı ve Stellar'ın 2026'sını oyunla öğreten, Monument Valley 2 tarzı 3D web oyunu. İki hackathon'a teslim:
 - Build Your Bridge (Stellar Passport), son teslim 2026-12-21 02:59 UTC
 - Stellar Hacks: Full Orbit (DoraHacks), ~2026-12-29
 
