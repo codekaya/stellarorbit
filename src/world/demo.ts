@@ -25,7 +25,7 @@ const chapters = Object.values(CHAPTERS);
 function sample(chapter: ChapterId): Progress {
   const [a,b] = CHAPTERS[chapter].lessons;
   const progress: Progress = {
-    v:2, stars:{[a]:3,[b]:2}, bestMs:{}, submitted:{}, txs:{}, events:['01-22','03-q1-kenanga','04-16-alchemy','04-18','05-04-ascend','08-01','09-23-scf-45','10-25-meridian'],
+    v:2, stars:{[a]:3,[b]:2}, bestMs:{}, submitted:{}, txs:{}, events:['01-22','02-10','03-q1-kenanga','04-16-alchemy','04-18','05-04-ascend','06-12','07-08'],
     read:[], resume:null, view:{screen:'title'}, muted:false, motion:'system',
   };
   if (chapter !== 'ch1') for (const id of CHAPTERS.ch1.lessons) progress.stars[id]=3;

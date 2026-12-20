@@ -120,9 +120,9 @@
   align-items:center;
   width:max-content;
   min-width:0;
-  gap:2px 4px;
-  padding:4px 10px;
-  font:600 16px/1.05 var(--font-display);
+  gap:4px;
+  padding:4px 12px;
+  font:600 16px/1 var(--font-display);
 }
 /* Small tags, full-size touch targets. */
 .map-label[data-kind="month"]::after { content:''; position:absolute; inset:-7px -4px; }
@@ -136,8 +136,8 @@
 .map-label[data-kind="month"][data-state="lit"] .map-score::before {
   content:'';
   display:inline-block;
-  width:6px;
-  height:6px;
+  width:8px;
+  height:8px;
   margin-right:4px;
   border-radius:50%;
   background:#f2b544;
@@ -157,15 +157,16 @@
 .flat-world .map-label {
   position:relative;
   inset:auto;
-  min-width:150px;
-  min-height:96px;
+  min-width:152px;
+  min-height:0;
+  padding:44px 16px 12px;
   flex-direction:column;
   background:linear-gradient(var(--island) 0 52%, var(--stripe-1) 52% 64%, var(--stripe-2) 64% 78%, var(--stripe-3) 78%);
 }
-.flat-world[data-kind="months"] .map-label { min-width:72px; min-height:64px; }
+.flat-world[data-kind="months"] .map-label { min-width:72px; padding:4px 12px; background:var(--panel-bg); }
 @media (min-width: 1000px) and (min-height: 600px) {
-  .map-label[data-kind="month"] { font-size:19px; padding:5px 13px; }
+  .map-label[data-kind="month"] { font-size:20px; padding:4px 12px; }
   .map-label[data-kind="month"] .map-score { font-size:12px; }
 }
-.portrait .map-label[data-kind="month"] { font-size:15px; padding:3px 8px; }
+.portrait .map-label[data-kind="month"] { font-size:15px; padding:4px 8px; }
 .portrait .map-label[data-kind="month"] .map-score { font-size:10px; }
