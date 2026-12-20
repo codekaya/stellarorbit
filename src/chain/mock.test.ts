@@ -105,6 +105,61 @@ describe('MockChain browser storage', () => {
     await next.claimGift(gift);
   });
 
+  it('clears the live ledger on reset and never writes old balances or claims back', async () => {
+    const chain = reload();
+    const account = await chain.ensureAccount();
+    const funding = await chain.fundWithFriendbot();
+    await chain.addTrustline((await chain.trustOptions()).find(o => o.isReal)!);
+    const gift = 'S' + 'E'.repeat(55);
+    await chain.claimGift(gift);
+
+    localStorage.removeItem('so.mock.state');
+    await expect(chain.createGift('5')).rejects.toMatchObject({ kind: 'insufficient' });
+    expect(await chain.balances()).toEqual([]);
+    expect(chain.publicKey()).toBe(account.publicKey);
+    expect(localStorage.getItem('so.mock.state')).toBeNull();
+    expect(await chain.fundWithFriendbot()).not.toEqual(funding);
+    const [quote] = await chain.quotePaths('XLM', 'USDC', '10');
+    await expect(chain.pathPay(quote)).rejects.toMatchObject({ kind: 'no_path' });
+    await chain.claimGift(gift);
+    expect(await reload().balances()).toEqual([{ code: 'XLM', amount: '10025' }]);
+  });
+
+  it('forgets a removed key immediately and starts the next account empty', async () => {
+    const chain = reload();
+    const account = await chain.ensureAccount();
+    await chain.fundWithFriendbot();
+    localStorage.removeItem('so.secret');
+    localStorage.removeItem('so.mock.state');
+    expect(chain.publicKey()).toBeNull();
+    await expect(chain.balances()).rejects.toMatchObject({ kind: 'network' });
+    expect(localStorage.getItem('so.mock.state')).toBeNull();
+    const next = await chain.ensureAccount();
+    expect(next.created).toBe(true);
+    expect(next.publicKey).not.toBe(account.publicKey);
+    expect(await chain.balances()).toEqual([]);
+  });
+
+  it('adopts keys set after construction without overwriting them or carrying balances over', async () => {
+    const chain = reload();
+    localStorage.setItem('so.secret', 'S' + 'F'.repeat(55));
+    expect(await chain.ensureAccount()).toEqual({ publicKey: 'G' + 'F'.repeat(55), created: false });
+    await chain.fundWithFriendbot();
+    localStorage.setItem('so.secret', 'S' + 'G'.repeat(55));
+    expect(chain.publicKey()).toBe('G'.repeat(56));
+    expect(await chain.balances()).toEqual([]);
+  });
+
+  it('cancels pending funding and claims if progress is reset during mock latency', async () => {
+    const chain = reload();
+    await chain.ensureAccount();
+    const pending = [chain.fundWithFriendbot(), chain.claimGift('S' + 'H'.repeat(55))];
+    localStorage.removeItem('so.mock.state');
+    await Promise.all(pending.map(call => expect(call).rejects.toMatchObject({ kind: 'network' })));
+    expect(await chain.balances()).toEqual([]);
+    expect(localStorage.getItem('so.mock.state')).toBeNull();
+  });
+
   it('starts fresh when the saved state is corrupt', async () => {
     const chain = reload();
     await chain.ensureAccount();

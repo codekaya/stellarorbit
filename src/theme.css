@@ -118,7 +118,7 @@ body {
   pointer-events: none;
 }
 
-#ui > :where(:not(.boot-title)) {
+:where(#ui > :not(.boot-title)) {
   pointer-events: auto;
 }
 
