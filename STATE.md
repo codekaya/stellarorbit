@@ -1,30 +1,28 @@
 # STATE
 
 ## Şu an
-- İskelet + plan + görev dosyaları main'de. Plan: `docs/superpowers/plans/2026-12-20-stellar-orbit.md`.
-- 2026 içeriği: `docs/content/stellar-2026.md` (14 doğrulanmış kart; "%253 büyüme" doğrulanamadı, kullanılmaz).
-- 2026-12-20 15:25 UTC'de başlatıldı:
-  - T1: impl-codex, hc `so-t1b`, worktree `../stellarorbit-t1`, dal `t1-chain`, hedef 20:30 UTC.
-  - T2: impl-claude, hc `so-t2`, worktree `../stellarorbit-t2`, dal `t2-game`, ara hedefler 18:30 / 21:00 UTC; 2026 bölümünü de T2 yapıyor.
-- T1 bitti (dal `t1-chain`): StellarChain + Soroban testnette, canlı testnet akışı geçti; agy review sürüyor.
-- Tasarım referansı seçildi (2026-12-20): Unpacking, Monument Valley 2, Islanders; ağır piksel istenmedi (AGENTS `## Tasarım çıtası`). T2 bu yeni yönle devam ediyor.
+- Plan: `docs/superpowers/plans/2026-12-20-stellar-orbit.md`. 2026 içeriği: `docs/content/stellar-2026.md` (14 doğrulanmış kart; "%253 büyüme" kullanılmaz).
+- T1 (`t1-chain`) bitti ve main'e birleşti: agy review'dan geçti (`docs/reviews/t1-chain-agy.md`; 2 hata + 3 not düzeltildi), canlı testnet akışı geçti.
+- T2 (`t2-game`, worktree `../stellarorbit-t2`): oynanabilir tam akış + pastel stil denemesi var. Yusuf stili beğenmedi ("seçtiğim referanslara benzememiş"); Yusuf'un verdiği karakterleri kullanmak zorunda değiliz.
+- Canlı önizleme: https://vps.tail151d86.ts.net:8445/stellarorbit/?chain=mock (vite dev, t2 worktree, port 5180; tailscale serve 8445).
 
 ## Kararlar
 - Yörünge (Orbit) konsepti.
 - Arka uç yok: Vite + TS statik site, GitHub Pages.
 - Anahtar tarayıcıda; passkey 29 Aralık sürümüne (Full Orbit).
-- Oyun dili İngilizce.
-- Repo public.
+- Oyun dili İngilizce. Repo public.
 - Ünlü/telifli karakterler kullanılmaz.
 - Köprü XLM'den başlar (oyuncuya TRY vermek ihraççı sırrı gerektirirdi; sır tarayıcıya girmez).
-- Raven MCP OAuth ile bağlandı (oturum dışından curl ile; token scratchpad'de, repoda değil).
+- Raven MCP OAuth ile bağlandı (token scratchpad'de, repoda değil).
+- Tasarım referansı: Unpacking, Monument Valley 2, Islanders; ağır piksel istenmedi.
 
 ## Sıradaki
-1. T1 + T2 birleşme.
-2. GitHub Pages yayını.
-3. review-agy + vekil.
-4. README + video senaryosu + iki teslim metni.
-5. Teslim: 05:59 TR (02:59 UTC, 2026-12-21).
+1. Yeni görsel yön: superpowers brainstorming görsel arkadaşıyla (mockup) Yusuf'la belirlenecek.
+2. Onaydan sonra T2 yeni yöne çevrilecek.
+3. T2 agy review + vekil (fits:true, puan ≥8) → birleşme.
+4. GitHub Pages yayını.
+5. README + video senaryosu + iki teslim metni.
+6. Teslim: 05:59 TR (02:59 UTC, 2026-12-21).
 
 ## Açık sorunlar
 - Yusuf'un Passport'ta GitHub bağlantısı ve takımı yok (teslim için şart).
