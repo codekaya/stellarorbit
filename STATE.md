@@ -18,11 +18,11 @@
 - Eski kararlar: arka uç yok, testnet, anahtar tarayıcıda, İngilizce, repo public, telifli karakter yok.
 
 ## Sıradaki (teslim: 2026-12-21 05:59 TR = 02:59 UTC)
-1. Jüri için README.
-2. Teslim metinleri (Build Your Bridge, Payments & Remittances).
-3. Demo videosu: Yusuf çekiyor (script sohbette verildi); 30 sn fragman `docs/private/video/`'ya render ediliyor.
-4. Yusuf: Passport'ta GitHub bağlantısı + solo takım (teslim için şart).
-5. Sonra Full Orbit (~12-29): Bölüm 2-4 + Final, Reflector + Passkey bonusu.
+- Bitti: jüri README'si + teslim metinleri (`docs/submission.md`).
+1. Yusuf: demo videosunu çeker (script sohbette verildi).
+2. Yusuf: Passport formu (GitHub bağlantısı, solo takım), 2026-12-21 05:59 TR'den önce.
+3. 30 sn fragman `docs/private/video/`'ya render ediliyor.
+4. Sonra Full Orbit (~12-29): Bölüm 2-4 + Final, Reflector + Passkey bonusu.
 
 ## Açık sorunlar
 - Passport'ta GitHub bağlantısı ve takım yok (Yusuf yapacak).
