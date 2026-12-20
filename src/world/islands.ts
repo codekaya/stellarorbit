@@ -4,9 +4,22 @@ import type { Palette } from '../game/chapters';
 import { Masonry, turn } from './stone';
 
 const cream = '#fff2d6';
-const hues = ['#ea736c', '#359c96', '#8368ac', '#5b7ebb', '#ea8458'];
+// Bold accents per chapter (body, warm, cool, floor inlay), like the title
+// island: the palette keeps the chapter's mood, these keep it from reading as
+// one flat tone.
+const kits: Record<number, [string, string, string, string]> = {
+  1: ['#ec6f66', '#efb555', '#3f9c9a', '#93d4c2'],
+  2: ['#2f9486', '#efb555', '#ec7d6a', '#f6c7a8'],
+  3: ['#8a6cc0', '#e8b955', '#e47d94', '#a6dccf'],
+  4: ['#5b7cc6', '#f1b867', '#e88ba0', '#a3d8d2'],
+  5: ['#e8695f', '#efb555', '#3f9c9a', '#93d4c2'],
+};
 
-function rock(b: Masonry, p: Palette, colour: string) {
+export function kit(seed: number) {
+  return kits[Math.floor(seed/100)] ?? kits[1];
+}
+
+export function rock(b: Masonry, p: Palette, k: readonly string[]) {
   let width = 3.2, y = 0;
   function layer(c: string, bottom: number, height: number) {
     b.add(new CylinderGeometry(width/Math.SQRT2, bottom/Math.SQRT2, height, 4)
@@ -15,13 +28,14 @@ function rock(b: Masonry, p: Palette, colour: string) {
     y -= height;
   }
   layer(p.stripes[0], 3.2, .19);
-  layer(p.stripes[1], 3.15, .16);
-  layer(p.stripes[2], 3, .24);
-  layer(colour, 2.8, .26);
-  layer(p.accent, 2.58, .2);
-  layer(p.roof, 2.32, .22);
+  layer(k[1], 3.17, .11);
+  layer(p.stripes[1], 3.12, .15);
+  layer(k[2], 3.04, .17);
+  layer(p.roof, 2.95, .08);
+  layer(p.stripes[2], 2.8, .19);
+  layer(k[0], 2.58, .2);
   layer(p.islandShade, 1.53, .59);
-  layer(colour, .06, 1.04);
+  layer(p.roof, .06, 1.04);
 }
 
 function tower(b: Masonry, p: Palette, c: string, x: number, z: number,
@@ -60,13 +74,8 @@ function gateway(b: Masonry, c: string, x: number, z: number, h: number, yaw: nu
 function marker(b: Masonry, p: Palette, state: LessonState) {
   b.block(p.accent, .76, .005, .79, .85, .018);
   b.block(cream, .76, .023, .79, .72, .017);
-  if (state === 'current') {
-    b.drum('#e9564f', .76, .04, .79, .17, .35, .068, 10);
-    b.ball(cream, .76, .49, .79, .148);
-    b.drum(p.roof, .76, .57, .79, .2, .034);
-    b.drum(p.roof, .76, .604, .79, .14, .2, .04);
-    b.gem(p.accent, .76, .86, .79, .068, .09);
-  } else if (state === 'done') {
+  // The wanderer on the current island is a separate figure (character.ts).
+  if (state === 'done') {
     b.gem(p.accent, .76, .44, .79, .188, .36);
   }
 }
@@ -76,10 +85,15 @@ function marker(b: Masonry, p: Palette, state: LessonState) {
 export function island(p: Palette, seed: number, state: LessonState, cluster = false) {
   const b = new Masonry();
   const chapter = Math.floor(seed/100);
-  const c = hues[chapter-1];
+  const k = kit(seed);
+  const c = k[seed % 2 ? 0 : 2];
+  const alt = k[seed % 2 ? 2 : 1];
   const lit = state !== 'locked';
   const festive = chapter === 5;
-  rock(b, p, c);
+  rock(b, p, k);
+  // Floor inlay on the open middle of the terrace.
+  b.block(k[3], .05, 0, .05, 1.25, .012);
+  b.block(cream, .05, .012, .05, 1.05, .008);
   const style = seed % 7;
   const h = 1.36 + ((seed * 11) % 8) * .093;
   if (festive) {
@@ -92,19 +106,19 @@ export function island(p: Palette, seed: number, state: LessonState, cluster = f
     }
     b.ring(p.accent, -.8, h+1.04, -.81, .92, .045, turn/4-.44, -turn/8);
   } else if (style === 0 || style === 5) {
-    gateway(b, p.accent, -.82, .79, h*.8, turn/4);
+    gateway(b, alt, -.82, .79, h*.8, turn/4);
     gateway(b, c, .76, -.8, h, 0);
-    tower(b, p, p.island, -.8, -.81, h+.37, !festive, lit);
+    tower(b, p, k[1], -.8, -.81, h+.37, !festive, lit);
   } else if (style === 1 || style === 3) {
     tower(b, p, c, -.87, .8, h, style === 1, lit);
-    tower(b, p, p.accent, .86, -.82, h*.77, style === 3, lit);
+    tower(b, p, alt, .86, -.82, h*.77, style === 3, lit);
     for (let i=0; i<4; i++) {
       b.block(p.stripes[1], -.86, 0, -.38-i*.27, 1.07, (i+1)*.14,.27);
     }
     b.ring(p.accent,-.86,1.19,-1.19,.52,.042,0,turn/8);
   } else {
     tower(b, p, c, -.85, -.85, h, style === 6, lit);
-    gateway(b, p.islandShade, -.85, .86, h*.68, turn/4);
+    gateway(b, alt, -.85, .86, h*.68, turn/4);
     for (let i=0; i<6; i++) b.block(p.island, .8, 0, .28-i*.27, .96, .18*(i+1), .27);
     if (style === 4) b.ring(p.accent, .8, 1.62, -1.08, .55, .058, 0, turn/8);
     else b.gem(p.accent, .8, 1.51, -1.08, .21, .46);
@@ -116,8 +130,8 @@ export function island(p: Palette, seed: number, state: LessonState, cluster = f
   if (cluster) {
     for (const sign of [-1, 1]) {
       const satellite = new Masonry();
-      rock(satellite, p, c);
-      if (sign === 1) gateway(satellite, p.islandShade, 0, 0, 2, turn/4);
+      rock(satellite, p, k);
+      if (sign === 1) gateway(satellite, alt, 0, 0, 2, turn/4);
       else tower(satellite, p, c, 0, 0, h, true, lit);
       const moon = satellite.finish();
       moon.scale.setScalar(sign > 0 ? .31 : .38);
@@ -127,14 +141,17 @@ export function island(p: Palette, seed: number, state: LessonState, cluster = f
   }
 
   if (!lit) {
-    // Lift dark faces into the haze without turning the entire island grey.
+    // Locked islands are desaturated and lifted toward the haze, but keep
+    // their stripes and roofs readable.
     const haze = new Color(p.fog);
+    const hsl = { h:0, s:0, l:0 };
     for (const child of group.children) {
       if (!(child instanceof Mesh)) continue;
       const colours = child.geometry.getAttribute('color');
       const tint = new Color();
       for (let i=0; i<colours.count; i++) {
-        tint.fromBufferAttribute(colours,i).lerp(haze,festive ? .4 : .6);
+        tint.fromBufferAttribute(colours,i).getHSL(hsl);
+        tint.setHSL(hsl.h, hsl.s*.9, hsl.l).lerp(haze,festive ? .2 : .3);
         colours.setXYZ(i,tint.r,tint.g,tint.b);
       }
     }

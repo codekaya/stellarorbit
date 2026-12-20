@@ -1,4 +1,14 @@
 #world { overflow:hidden; }
+/* The title sky lives with the world, so the game gets it too (not only the demo). */
+#world[data-view="title"] {
+  background:
+    radial-gradient(circle at 27% 31%, #fffef2 0 min(6vw, 8vh),  #fff7dbdd min(6.1vw,8.1vh), transparent 37%),
+    linear-gradient(#fde9dc, #ffdbca 48%, #f3b7b5);
+}
+@media (orientation: portrait) {
+  #world[data-view="title"] { background: radial-gradient(circle at 16% 23%, #fffef2 0 8vw, #fff7dbcc 8.3vw, transparent 37%),
+    linear-gradient(#fde9dc, #ffdbca 48%, #f3b7b5); }
+}
 #world[data-view="map"] {
   background:
     radial-gradient(ellipse at 30% 20%, #fff8e68a, transparent 53%),
@@ -100,3 +110,39 @@
   max-width:192px;
 }
 .portrait .map-label[data-kind="chapter"] .map-name { width:100%; }
+
+.map-labels.focused { visibility:hidden; }
+.map-label[data-kind="month"] {
+  min-width:52px;
+  padding:6px 12px;
+  font:600 15px/1 var(--font-display);
+  letter-spacing:.04em;
+}
+.map-label[data-kind="month"][data-state="dim"] { background:#fff7edb8; color:color-mix(in srgb, var(--roof) 72%, transparent); }
+.map-label[data-kind="month"][data-state="lit"]::before {
+  content:'';
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:#f2b544;
+  box-shadow:0 0 8px #ffd66b;
+}
+.flat-world {
+  position:absolute;
+  inset:clamp(110px,16vh,150px) 16px 24px;
+  display:flex;
+  flex-wrap:wrap;
+  align-content:flex-start;
+  justify-content:center;
+  gap:16px;
+  overflow:auto;
+}
+.flat-world .map-label {
+  position:relative;
+  inset:auto;
+  min-width:150px;
+  min-height:96px;
+  flex-direction:column;
+  background:linear-gradient(var(--island) 0 52%, var(--stripe-1) 52% 64%, var(--stripe-2) 64% 78%, var(--stripe-3) 78%);
+}
+.flat-world[data-kind="months"] .map-label { min-width:72px; min-height:64px; }

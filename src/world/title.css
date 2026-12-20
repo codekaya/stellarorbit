@@ -1,8 +1,3 @@
-#world[data-view="title"] {
-  background:
-    radial-gradient(circle at 27% 31%, #fffef2 0 min(6vw, 8vh),  #fff7dbdd min(6.1vw,8.1vh), transparent 37%),
-    linear-gradient(#fde9dc, #ffdbca 48%, #f3b7b5);
-}
 #ui { pointer-events:none; text-align:center; }
 .subtitle {
   position:absolute;
@@ -54,10 +49,6 @@
   .subtitle { top:9%; font-size:11px; }
   .play { bottom:1%; }
 }
-@media (orientation: portrait) {
-  #world[data-view="title"] { background: radial-gradient(circle at 16% 23%, #fffef2 0 8vw, #fff7dbcc 8.3vw, transparent 37%),
-    linear-gradient(#fde9dc, #ffdbca 48%, #f3b7b5); }
-}
 .map-nav {
   position:absolute;
   top:max(16px,3vh);
@@ -106,4 +97,20 @@
   .map-heading h1 { font-size:clamp(20px,5.6vw,28px); }
   .map-heading { top:3%; }
   .map-nav { top:2%; }
+}
+
+.demo-keeper {
+  position:absolute;
+  left:50%;
+  bottom:max(5%,24px);
+  transform:translateX(-50%);
+  margin:0;
+  padding:14px 22px;
+  width:max-content;
+  max-width:calc(100vw - 48px);
+  border-radius:var(--panel-radius);
+  background:var(--panel-bg);
+  box-shadow:var(--panel-shadow);
+  font:500 18px/1.3 var(--font-display);
+  color:var(--roof);
 }

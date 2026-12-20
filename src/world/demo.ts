@@ -1,5 +1,5 @@
 import { CHAPTERS, LESSON_META } from '../game/chapters';
-import type { ChapterId, Progress } from '../game/types';
+import type { ChapterId, LessonId, Progress } from '../game/types';
 import { createWorld } from './index';
 import './title.css';
 
@@ -35,11 +35,49 @@ function sample(chapter: ChapterId): Progress {
 async function start() {
   const world = await createWorld();
   world.mount(root);
+  if (import.meta.env.DEV) Object.assign(window,{ __soWorld: world });
   let reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let paused = false;
 
+  function header(kicker: string, heading: string, back: string) {
+    ui.innerHTML = `
+      <button class="map-nav back" aria-label="Back">←</button>
+      <header class="map-heading"><p></p><h1></h1></header>
+      <button class="map-nav home" aria-label="Home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M3 11 12 3l9 8v10h-6v-7H9v7H3z"/></svg>
+      </button>`;
+    ui.querySelector('.map-heading p')!.textContent = kicker;
+    ui.querySelector('.map-heading h1')!.textContent = heading;
+    ui.querySelector<HTMLButtonElement>('.back')!.onclick = () => show(back);
+    ui.querySelector<HTMLButtonElement>('.home')!.onclick = () => show('title');
+  }
+
   function show(screen: string) {
     const chapter = chapters.find(c => screen === 'chapter-'+c.id);
+    if (screen === 'lesson' || screen.startsWith('lesson-')) {
+      const id = (screen.slice(7) || 'c1-ledgers') as LessonId;
+      const meta = LESSON_META[id];
+      if (!meta) return show('galaxy');
+      const owner = meta.chapter === 'final' ? null : CHAPTERS[meta.chapter];
+      const number = owner ? String(owner.lessons.indexOf(id)+1).padStart(2,'0') : '';
+      header(owner ? 'Lesson '+number+' · '+owner.title : 'Final', meta.title, owner ? 'chapter-'+owner.id : 'galaxy');
+      const line = document.createElement('p');
+      line.className = 'demo-keeper';
+      line.textContent = meta.npc.name + ' is waiting for you.';
+      ui.append(line);
+      void world.focusLesson(id);
+      return;
+    }
+    if (screen === 'timeline') {
+      header('Twelve months of Stellar','2026 Timeline','galaxy');
+      void world.showTimeline(sample('ch1'));
+      return;
+    }
+    if (screen === 'gift') {
+      header('A gift has landed','A parcel for you','title');
+      void world.showGift();
+      return;
+    }
     if (!chapter && screen !== 'galaxy') {
       ui.innerHTML = titleMarkup;
       ui.querySelector('h1')!.textContent = TITLE;
@@ -53,16 +91,7 @@ async function start() {
       void world.showTitle();
       return;
     }
-    const heading = chapter ? chapter.title : TITLE;
-    ui.innerHTML = `
-      <button class="map-nav back" aria-label="Back">←</button>
-      <header class="map-heading"><p>${chapter ? 'Chapter 0'+chapter.id.slice(2) : 'Galaxy'}</p>
-        <h1>${heading}</h1></header>
-      <button class="map-nav home" aria-label="Home">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M3 11 12 3l9 8v10h-6v-7H9v7H3z"/></svg>
-      </button>`;
-    ui.querySelector<HTMLButtonElement>('.back')!.onclick = () => show(chapter ? 'galaxy' : 'title');
-    ui.querySelector<HTMLButtonElement>('.home')!.onclick = () => show('title');
+    header(chapter ? 'Chapter 0'+chapter.id.slice(2) : 'Galaxy', chapter ? chapter.title : TITLE, chapter ? 'galaxy' : 'title');
     if (chapter) void world.showChapter(chapter.id,sample(chapter.id));
     else void world.showGalaxy(sample('ch1'));
   }
@@ -80,12 +109,15 @@ async function start() {
     if (target.kind === 'chapter') show('chapter-'+target.id);
     else if (target.kind === 'lesson') notify(LESSON_META[target.id].title);
     else if (target.kind === 'final') notify(LESSON_META.final.title);
+    else if (target.kind === 'month') notify('Month '+target.month);
     else notify('2026 Timeline');
   });
   if (query.get('chrome') !== '0') {
     const bar = document.createElement('nav');
     bar.className = 'demo-bar';
-    for (const action of ['title','galaxy',...chapters.map(c => 'chapter-'+c.id),'motion','pause']) {
+    const actions = ['title','galaxy',...chapters.map(c => 'chapter-'+c.id),'timeline','gift',
+      'star','chapter','motion','pause'];
+    for (const action of actions) {
       const button = document.createElement('button');
       button.textContent = action;
       button.onclick = () => {
@@ -93,10 +125,17 @@ async function start() {
           reduced = !reduced;
           world.setMotion(reduced ? 'reduce' : 'full');
         } else if (action === 'pause') world.setPaused(paused = !paused);
+        else if (action === 'star' || action === 'chapter') world.celebrate(action);
         else show(action);
       };
       bar.append(button);
     }
+    const lessons = document.createElement('select');
+    lessons.setAttribute('aria-label','Focus lesson');
+    lessons.append(new Option('lesson…',''));
+    for (const id of Object.keys(LESSON_META)) lessons.append(new Option(id,id));
+    lessons.onchange = () => { if (lessons.value) show('lesson-'+lessons.value); };
+    bar.append(lessons);
     document.body.append(bar);
   }
   show(query.get('screen') ?? 'title');

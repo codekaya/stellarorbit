@@ -1,11 +1,12 @@
 import {
-  Group, Raycaster, Vector2, Vector3, type OrthographicCamera,
+  Group, Raycaster, Vector2, Vector3, type Object3D, type OrthographicCamera,
 } from 'three';
 import {
   CHAPTERS, FINAL_PALETTE, HOME_PALETTE, LESSON_META, chapterState, lessonState,
 } from '../game/chapters';
-import type { ChapterId, Progress } from '../game/types';
+import type { ChapterId, LessonId, Progress } from '../game/types';
 import type { PickTarget } from './api';
+import { WANDERER, figure } from './character';
 import { calendar, halo, island } from './islands';
 import { label, place, type Label } from './labels';
 import { centre, locations, projectedBox, stairs } from './layout';
@@ -20,7 +21,7 @@ function entries(chapter: ChapterId | null, progress: Progress) {
         target: { kind:'lesson', id }, title, state,
         number:i+1, stars:progress.stars[id] ?? 0,
       };
-      return { data, model:island(CHAPTERS[chapter].palette,seed,state) };
+      return { id, data, model:island(CHAPTERS[chapter].palette,seed,state) };
     });
   }
   const ordered = Object.values(CHAPTERS);
@@ -30,14 +31,20 @@ function entries(chapter: ChapterId | null, progress: Progress) {
     const stars = lessons.reduce((n,id) => n+(progress.stars[id] ?? 0), 0);
     const data: Label = { target:{kind:'chapter',id}, title, state, stars, max:lessons.length*3 };
     const model = island(palette, LESSON_META[lessons[0]].seed, state, true);
-    return { data, model };
+    return { id: id as string, data, model };
   });
   const state = lessonState(progress,'final');
   const data: Label = { target:{kind:'final'}, title:LESSON_META.final.title, state };
   const festival = island(FINAL_PALETTE,LESSON_META.final.seed,state);
   festival.scale.setScalar(1.2);
-  return [...chapters, {data, model:festival}];
+  return [...chapters, {id:'final', data, model:festival}];
 }
+
+export interface Frame { x: number; y: number; zoom: number }
+
+// Where the wanderer stops, and where the lesson's keeper waits, on the
+// open middle of every island style.
+const ARRIVE = new Vector3(.62,0,.5), KEEPER = new Vector3(-.12,0,.08), GATE = new Vector3(1.38,0,1.18);
 
 export function mapView(el: HTMLElement, camera: OrthographicCamera, chapter: ChapterId | null,
                         progress: Progress, pick: (target: PickTarget) => void) {
@@ -56,6 +63,9 @@ export function mapView(el: HTMLElement, camera: OrthographicCamera, chapter: Ch
   const current = items.findIndex(({data}) => data.state === 'current');
   const light = current >= 0 ? halo() : null;
   if (light) items[current].model.add(light);
+  const wanderer = figure({...WANDERER, roof:palette.roof});
+  wanderer.group.position.set(.76,.04,.79);
+  if (current >= 0) items[current].model.add(wanderer.group);
   const ring = !chapter ? calendar(FINAL_PALETTE, progress.events.map(id => Number(id.slice(0,2)))) : null;
   const timeline = !chapter ? label({target:{kind:'timeline'},title:'2026 Timeline',state:''},pick) : null;
   if (ring && timeline) {
@@ -66,11 +76,20 @@ export function mapView(el: HTMLElement, camera: OrthographicCamera, chapter: Ch
   el.append(layer);
   let bridges: ReturnType<typeof stairs> | undefined;
   let points: Vector3[] = [];
+  let coords: number[][] = [];
   let w = 0, h = 0, portrait = false;
-  let zoom = 1;
+  let home: Frame = { x:0, y:0, zoom:1 };
+  const view: Frame = { ...home };
+  let focused = -1;
+  let keeper: ReturnType<typeof figure> | undefined;
+  let walk = { from: new Vector3(), at: 0 };
+  const base = camera.position.clone();
+  const up = new Vector3(0,1,0).applyQuaternion(camera.quaternion);
+  const right = new Vector3(1,0,0).applyQuaternion(camera.quaternion);
   const xy = new Vector3();
 
   function positionLabels() {
+    if (focused >= 0) return;
     points.forEach((point,i) => {
       xy.copy(point).project(camera);
       let x = w*(1+xy.x)/2;
@@ -84,8 +103,11 @@ export function mapView(el: HTMLElement, camera: OrthographicCamera, chapter: Ch
         x += dir * (expanded ? 3.02 * camera.zoom + button.offsetWidth/2 : 3.96 * camera.zoom);
       } else {
         const festival = !chapter && i===4;
-        y += (festival ? 3.1 : 2.67)*camera.zoom + button.offsetHeight/2;
-        if (festival && timeline) place(timeline,w/2,y+button.offsetHeight+6);
+        // Upper islands on the desktop zigzag carry their label above the
+        // towers, so it never sits on the stairs leaving the island below.
+        if (chapter && coords[i][1] > 1) y -= 4.35*camera.zoom + button.offsetHeight/2;
+        else y += (festival ? 3.1 : 2.67)*camera.zoom + button.offsetHeight/2;
+        if (festival && timeline) place(timeline,x,y+button.offsetHeight+6);
       }
       const edge = button.offsetWidth/2+6;
       place(button,Math.min(w-edge,Math.max(edge,x)),y);
@@ -95,12 +117,33 @@ export function mapView(el: HTMLElement, camera: OrthographicCamera, chapter: Ch
   layer.addEventListener('focusin',positionLabels);
   layer.addEventListener('focusout',positionLabels);
 
+  function apply(frame: Frame) {
+    Object.assign(view,frame);
+    camera.position.copy(base).addScaledVector(right,frame.x).addScaledVector(up,frame.y);
+    camera.zoom = frame.zoom;
+    camera.updateProjectionMatrix();
+    camera.updateMatrixWorld();
+    positionLabels();
+  }
+
+  // The focused island fills the upper part of the screen, leaving the
+  // lower part free for the lesson's dialogue panel.
+  function closeUp(i: number): Frame {
+    if (!coords.length) return home;
+    const size = items[i].model.scale.x;
+    const zoom = Math.min(w*.62/(4.9*size), h*.44/(6.6*size));
+    const [u,v] = coords[i];
+    return { x:u, y:v + .7*size - (h/2 - h*(portrait ? .4 : .43))/zoom, zoom };
+  }
+
+  const target = () => focused >= 0 ? closeUp(focused) : home;
+
   function resize(width: number, height: number) {
     w=width;
     h=height;
     portrait = h > w || w < 720;
     layer.classList.toggle('portrait',portrait);
-    const coords = locations(!chapter,items.length,portrait);
+    coords = locations(!chapter,items.length,portrait);
     points = coords.map(([x,y]) => centre(camera,x,y));
     items.forEach(({model},i) => model.position.copy(points[i]));
     if (ring) ring.position.copy(points[4]);
@@ -113,27 +156,81 @@ export function mapView(el: HTMLElement, camera: OrthographicCamera, chapter: Ch
       bridges = stairs(points,palette);
       group.add(bridges);
     }
+    camera.position.copy(base);
+    camera.updateMatrixWorld();
     const box = projectedBox(group,camera);
     // Keep the viewport centred while reserving header and label space.
     const halfW = Math.max(-box.min.x,box.max.x) + .28;
     const halfH = Math.max(-box.min.y,box.max.y) + .25;
     const pad = chapter ? (portrait ? 0 : 124) : (portrait ? 32 : 82);
     const free = height - Math.min(height*.28,portrait && chapter ? 177 : 195);
-    zoom = Math.min((width-pad)/(2*halfW),free/(2*halfH));
+    let zoom = Math.min((width-pad)/(2*halfW),free/(2*halfH));
+    let pan = 0;
+    if (chapter && !portrait) {
+      // Desktop zigzag: labels sit above the upper row and below the lower
+      // row, so fit the content band between the header and the bottom edge.
+      const header = 128, above = 66, below = 70, foot = 16;
+      const band = height - header - above - below - foot;
+      zoom = Math.min((width-pad)/(2*halfW), band/(box.max.y-box.min.y+.3));
+      const middle = header + above + band/2;
+      pan = (box.max.y+box.min.y)/2 - (height/2-middle)/zoom;
+    }
+    home = { x:0, y:pan, zoom };
     camera.left=-width/2;
     camera.right=width/2;
     camera.top=height/2;
     camera.bottom=-height/2;
-    enter(1);
+    apply(target());
   }
 
-  function enter(fraction: number) {
-    camera.zoom = zoom*(.96 + .04*fraction);
-    camera.updateProjectionMatrix();
-    positionLabels();
+  // Returns the eased step function of a camera move toward the current target.
+  function move(from: Frame) {
+    return (k: number) => {
+      const to = target();
+      apply({
+        x: from.x + (to.x-from.x)*k,
+        y: from.y + (to.y-from.y)*k,
+        zoom: from.zoom * (to.zoom/from.zoom)**k,
+      });
+    };
   }
 
-  function animate(t: number) {
+  function enter() {
+    return move({ ...home, zoom: home.zoom*.96 });
+  }
+
+  function focus(id: LessonId | 'final') {
+    const i = items.findIndex(item => item.id === id);
+    if (i < 0) return move({...view});
+    const from = {...view};
+    focused = i;
+    layer.classList.add('focused');
+    light?.removeFromParent();
+    const model = items[i].model;
+    const npc = LESSON_META[id].npc;
+    keeper?.group.removeFromParent();
+    keeper = figure({ ...npc, roof: palette.roof });
+    keeper.group.position.copy(KEEPER);
+    keeper.group.rotation.y = .5;
+    model.add(keeper.group);
+    model.add(wanderer.group);
+    walk = { from: GATE.clone(), at: performance.now() };
+    wanderer.group.position.copy(GATE);
+    return move(from);
+  }
+
+  // Hop-step from the island edge to the keeper, over about a second.
+  function stroll(now: number, still: boolean) {
+    if (focused < 0) return;
+    const k = still ? 1 : Math.min(1,Math.max(0,(now - walk.at - 250)/1100));
+    const hop = still || k >= 1 ? 0 : Math.abs(Math.sin(k*turn*2.5))*.07;
+    wanderer.group.position.lerpVectors(walk.from,ARRIVE,k).setY(hop);
+    wanderer.group.rotation.y = Math.atan2(KEEPER.x-ARRIVE.x,KEEPER.z-ARRIVE.z);
+    wanderer.body.rotation.z = still || k >= 1 ? 0 : .08*Math.sin(k*turn*2.5);
+  }
+
+  function animate(t: number, now: number) {
+    if (!points.length) return;
     if (ring) ring.rotation.y = t*turn/38;
     items.forEach(({model},i) => {
       model.position.y = points[i].y + .08*Math.sin(turn*t/(4.7+.3*i)+i);
@@ -143,17 +240,28 @@ export function mapView(el: HTMLElement, camera: OrthographicCamera, chapter: Ch
       light.scale.setScalar(1 + .035*Math.sin(t*2.7));
       light.material.opacity = .76+.2*Math.sin(t*2.7);
     }
+    if (t && focused < 0) wanderer.body.rotation.z = .045*Math.sin(2*t);
+    if (keeper) keeper.body.rotation.z = .04*Math.sin(1.7*t+1);
+    stroll(now,!t);
   }
 
   function hit(x: number, y: number) {
+    if (focused >= 0 || !points.length) return;
     const ray = new Raycaster();
     ray.setFromCamera(new Vector2(2*x/w-1,1-2*y/h),camera);
     const first = ray.intersectObjects(group.children,true)[0];
     if (!first) return;
-    let node = first.object;
+    let node: Object3D = first.object;
     while(node.parent && node.parent !== group) node = node.parent;
     // Picking the mesh also selects its accessible label on touch screens.
-    node.userData.button?.click();
+    (node.userData.button as HTMLButtonElement | undefined)?.click();
   }
-  return { group, layer, resize, animate, hit, enter, palette };
+
+  // Where a celebration bursts from: the focused or current island.
+  function origin() {
+    const i = focused >= 0 ? focused : Math.max(0,current);
+    return items[i].model.position.clone().add(new Vector3(0,1.2,0));
+  }
+
+  return { group, layer, resize, animate, hit, enter, focus, origin, palette, ids: items.map(i => i.id) };
 }
