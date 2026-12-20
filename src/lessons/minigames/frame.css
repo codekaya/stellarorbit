@@ -1,0 +1,7 @@
+/* Shared by every game built on frame.ts. */
+.readout { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; font-size: 15px; font-variant-numeric: tabular-nums; color: #5b4a4d }
+.readout b { color: #33475b; font-weight: 850 }
+.readout .fee.surge { color: #c4422f; background: #fde0d6; border-radius: 8px; padding: 0 8px }
+.readout .fee.surge b { color: #c4422f }
+.readout .time { font-weight: 850; color: #33475b }
+@media (max-width: 640px) { .readout { gap: 10px; font-size: 13.5px } }

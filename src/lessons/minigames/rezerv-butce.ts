@@ -19,7 +19,7 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
     const controller = new AbortController();
     const { signal } = controller;
     ctx.signal.addEventListener('abort', () => finish(false), { once: true, signal });
-    const f = frame(el, 'Fuel & Reserve', 'reserve-game');
+    const f = frame(el, ctx.title ?? 'Fuel & Reserve', 'reserve-game');
     const animate = animator(signal, ctx.reduced);
     let started = performance.now(), roundStart = started;
     let score = 0, lives = 3, index = 0;

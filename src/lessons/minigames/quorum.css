@@ -1,0 +1,45 @@
+.quorum-game .stage .island { cursor: default; touch-action: none }
+.quorum .tower { cursor: pointer }
+.quorum .hit { fill: transparent }
+.quorum .group, .quorum .focus { fill: transparent }
+.quorum .focused .focus { fill: none; stroke: #ffc35e; stroke-width: 5 }
+.quorum .source .focus { fill: #ffd98a; stroke: #e5893a; stroke-width: 4 }
+.quorum .group-a .group { fill: #f0806e; opacity: .55 }
+.quorum .group-b .group { fill: #5fa596; opacity: .55 }
+.quorum .stall .body { opacity: .45 }
+.quorum .window { fill: #3a4a5e }
+.quorum.agreed .window, .quorum.ringing .window { fill: #ffd36e }
+.quorum .badge rect { fill: #33475b }
+.quorum .badge text { fill: #fff6e8; font: 800 16px var(--font-body); font-variant-numeric: tabular-nums }
+.quorum .in-slice .badge rect { fill: #e5893a }
+.quorum .name rect { fill: #fff8ec; opacity: .92 }
+.quorum .name text { fill: #4a3a45; font: 800 18px var(--font-body) }
+.quorum .unsteady .body { animation: q-flicker 1.6s steps(2) infinite }
+.quorum .unsteady .name rect { fill: #e9ded8 }
+.quorum .dark .body { opacity: .28; animation: none; filter: grayscale(1) }
+@keyframes q-flicker { 50% { opacity: .55 } }
+.quorum .edge { fill: none; stroke-linecap: round }
+.quorum .edge.old { stroke: #9b6f78; stroke-width: 4; opacity: .7 }
+.quorum .edge.new { stroke: #e5893a; stroke-width: 6 }
+.quorum .edge.ghost { stroke: #3a5667; stroke-width: 4; stroke-dasharray: 8 8; opacity: .7 }
+.quorum .bell { transform-origin: 0 -104px }
+.quorum.ringing .bell { animation: q-swing .45s ease-in-out 2 }
+@keyframes q-swing { 25% { transform: rotate(18deg) } 75% { transform: rotate(-18deg) } }
+.quorum .pop rect { fill: #33475b }
+.quorum .pop text { fill: #ffe7b0; font: 800 20px var(--font-body); font-variant-numeric: tabular-nums }
+.quorum.forking .towers .group-a { animation: q-apart-a .9s ease-in forwards }
+.quorum.forking .towers .group-b { animation: q-apart-b .9s ease-in forwards }
+@keyframes q-apart-a { to { translate: -26px 10px; opacity: .6 } }
+@keyframes q-apart-b { to { translate: 26px 10px; opacity: .6 } }
+.quorum-game .controls { gap: 8px; padding: 14px 20px }
+.quorum-game .message { min-height: 2.6em; display: grid; place-items: center; font-size: 15.5px; line-height: 1.35; text-wrap: balance; color: #5b3f42 }
+.quorum-game .keys-hint { color: #81574e; font-size: 14px }
+.quorum-game .ring { min-width: 160px }
+.quorum-game kbd { font: 800 12px var(--font-body); background: #fff3df; border-radius: 6px; padding: 2px 6px; margin-left: 6px }
+.quorum-game .station { min-height: 176px }
+@media (max-width: 640px) {
+  .quorum .name { scale: 1.2 }
+  .quorum-game .controls { padding: 12px 12px }
+  .quorum-game .message { font-size: 14.5px }
+  .quorum-game .keys-hint { display: none }
+}

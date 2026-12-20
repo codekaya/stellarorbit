@@ -12,6 +12,7 @@ export interface GameContext {
   sfx: (sound: 'turn' | 'pickup' | 'win' | 'loss') => void;
   onWinHook?: (win: () => void) => void;
   title?: string;                   // lesson title for the game header
+  mock?: boolean;                   // ?chain=mock: synthetic ledgers, labelled so
 }
 
 const arrow = (clockwise: boolean) => `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -35,7 +36,7 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
     let drag: { id: number; angle: number } | undefined;
 
     el.innerHTML = `<section class="path-game">
-      <header><h1>${ctx.title ?? 'Two Keys'}</h1><p class="prompt" aria-live="polite"></p>
+      <header><h1 style="--chars:${(ctx.title ?? 'Two Keys').length}">${ctx.title ?? 'Two Keys'}</h1><p class="prompt" aria-live="polite"></p>
         <div class="status"><span class="round"></span><span class="lives"></span><span class="points"></span></div>
       </header>
       <div class="stage"></div>

@@ -6,7 +6,7 @@ const esc = (s: string) => s.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
 
 export function sourceLabel(url: string) {
   const host = new URL(url).hostname.replace(/^www\./, '');
-  if (host === 'developers.stellar.org') return 'Docs: ' + (new URL(url).pathname.split('/').filter(Boolean).pop() ?? 'stellar').split('-')[0];
+  if (host === 'developers.stellar.org') return 'Docs: ' + (new URL(url).pathname.split('/').filter(Boolean).pop() ?? 'stellar').split('-').slice(0, 2).join(' ');
   if (host === 'stellar.org') return 'Stellar blog';
   if (host === 'github.com' && url.includes('stellar-docs')) return 'Stellar docs change';
   return host;
