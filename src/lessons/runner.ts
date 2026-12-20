@@ -124,7 +124,11 @@ export function runLesson(el: HTMLElement, p: Progress, lesson: Lesson, ctx: Run
           if (!load) throw new Error('Unknown game ' + lesson.minigame.id);
           const { mount } = await load();
           if (signal.aborted) return;
-          const result = await mount(el, lesson.minigame, { ...ctx, chain, title: lesson.title });
+          let hooked = false;
+          const onWinHook = ctx.onWinHook && ((win: () => void) => ctx.onWinHook!(() => { hooked = true; win(); }));
+          const result = await mount(el, lesson.minigame, { ...ctx, chain, title: lesson.title, onWinHook });
+          // A test-hook win is marked so its time never reaches a leaderboard.
+          if (hooked) Object.assign(result, { hooked: true });
           if (signal.aborted) return;
           gameOver(r, lesson, result);
           save();

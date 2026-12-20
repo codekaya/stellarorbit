@@ -3,7 +3,7 @@ import { Networks } from '@stellar/stellar-sdk';
 export const networkPassphrase = Networks.TESTNET;
 export const horizonUrl = 'https://horizon-testnet.stellar.org';
 export const rpcUrl = 'https://soroban-testnet.stellar.org';
-export const contractId = 'CA3CB3QVF2LPVO6F72CSKMTOIVJASF47QFH4JLDHV2EIRFEIDU4UZ673';
+export const contractId = 'CCZ36GXBG5HVVZ7ZWAP55MAQJDVQQW5PVCDXLSUPI5NDBWCLG7H4ANKT';
 
 // First entry is the game's issuer. All four issue distinct testnet assets named USDC.
 export const issuers = [

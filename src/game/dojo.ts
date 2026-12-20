@@ -3,6 +3,7 @@ import { ChainError } from '../chain/types';
 import { BOARD, LESSON_META } from './chapters';
 import type { LessonId, Progress } from './types';
 import { ensureFunded } from '../lessons/actions';
+import { MIN_BOARD_MS } from './progress';
 import './screens.css';
 
 export interface DojoContext {
@@ -28,7 +29,9 @@ const failText: Partial<Record<string, string>> = {
 /** Five Soroban boards, one per Chapter 1 lesson with a chain action. */
 export function renderDojo(el: HTMLElement, ctx: DojoContext) {
   const { p, signal } = ctx;
-  let tab = boards.find(([id]) => p.bestMs[id] !== undefined)?.[1] ?? boards[0][1];
+  // Only plausible play times count; anything under MIN_BOARD_MS is never sent.
+  const bestOf = (id: LessonId) => { const ms = p.bestMs[id]; return ms !== undefined && ms >= MIN_BOARD_MS ? ms : undefined; };
+  let tab = boards.find(([id]) => bestOf(id) !== undefined)?.[1] ?? boards[0][1];
   let status = '';
   // One Soroban submit at a time: two from one account collide on the sequence number.
   let sending: PlanetId | null = null;
@@ -51,7 +54,7 @@ export function renderDojo(el: HTMLElement, ctx: DojoContext) {
   const lessonOf = (planet: PlanetId) => boards.find(([, b]) => b === planet)![0];
 
   function mine() {
-    const best = p.bestMs[lessonOf(tab)];
+    const best = bestOf(lessonOf(tab));
     const sent = p.submitted[tab];
     const better = best !== undefined && (sent === undefined || best < sent);
     box.querySelector('.mine')!.innerHTML = `<div>Your best <b>${best === undefined ? 'none yet' : time(best)}</b>
@@ -82,7 +85,8 @@ export function renderDojo(el: HTMLElement, ctx: DojoContext) {
 
   async function submit() {
     if (sending) return;
-    const planet = tab, best = p.bestMs[lessonOf(planet)]!;
+    const planet = tab, best = bestOf(lessonOf(planet));
+    if (best === undefined) return;
     sending = planet;
     mine();
     let text: string;

@@ -38,7 +38,11 @@ async function playLesson(page: Page, id: string) {
   await expect(page.locator('.how-to')).toBeVisible();
   await page.evaluate(() => window.__so!.win());
   await expect(page.locator('main.lesson')).toHaveAttribute('data-step', 'proof', SLOW);
-  if (lesson.chainAction && lesson.chainAction !== 'ensureAccount') {
+  if (lesson.chainAction === 'submitScore') {
+    // Hooked wins are never board times, so nothing is sent to the leaderboard.
+    await expect(card(page)).toContainText('No board time yet');
+    await expect(card(page).locator('a.explorer')).toHaveCount(0);
+  } else if (lesson.chainAction && lesson.chainAction !== 'ensureAccount') {
     await expect(card(page).locator('a.explorer')).toHaveAttribute('href', /stellar\.expert/);
   }
   await expect(card(page).locator('.sources a').first()).toBeVisible();
@@ -57,8 +61,10 @@ test('plays every Chapter 1 lesson in order', async ({ page }) => {
   await fresh(page);
   const ready = CHAPTERS.ch1.lessons.filter(id => id in lessons);
   for (const id of ready) await playLesson(page, id);
-  const stars = await page.evaluate(k => JSON.parse(localStorage.getItem(k)!).stars, PROGRESS);
-  expect(Object.keys(stars).sort()).toEqual([...ready].sort());
+  const saved = await page.evaluate(k => JSON.parse(localStorage.getItem(k)!), PROGRESS);
+  expect(Object.keys(saved.stars).sort()).toEqual([...ready].sort());
+  expect(saved.bestMs).toEqual({});
+  expect(saved.submitted).toEqual({});
   expect(errors).toEqual([]);
 });
 
@@ -112,14 +118,12 @@ test('a gift link opens once, then reads as already opened', async ({ page }) =>
 test('Dojo sends a best time and Settings keeps motion and resets progress', async ({ page }) => {
   const errors = watchErrors(page);
   await fresh(page);
-  await page.goto(`${APP}&lesson=c1-keys`);
-  await page.waitForFunction(() => !!window.__so);
-  await page.evaluate(() => window.__so!.win());
-  await card(page).getByRole('button', { name: 'Take quiz' }).click();
-  await card(page).locator('.quiz-options button').first().click();
-  await card(page).getByRole('button', { name: 'See stars' }).click();
-  await expect(card(page).locator('.stars')).toBeVisible();
-
+  // A real (unhooked) best time, as a played round would leave it.
+  await page.evaluate(k => {
+    const p = JSON.parse(localStorage.getItem(k) ?? 'null') ?? {};
+    localStorage.setItem(k, JSON.stringify({ v: 2, stars: { 'c1-keys': 3 }, submitted: {}, txs: {}, events: [], read: [],
+      resume: null, view: { screen: 'galaxy' }, muted: false, motion: 'system', ...p, bestMs: { 'c1-keys': 21000 } }));
+  }, PROGRESS);
   await page.goto(`${APP}#/dojo`);
   await page.getByRole('button', { name: 'Submit best' }).click();
   await expect(page.locator('.board-list .me')).toBeVisible();
@@ -139,4 +143,11 @@ test('Dojo sends a best time and Settings keeps motion and resets progress', asy
   expect(p.stars).toEqual({});
   expect(p.motion).toBe('reduce');
   expect(errors).toEqual([]);
+});
+
+test('the win hook never exists on testnet', async ({ page }) => {
+  await page.goto('./?test=1&lesson=c1-keys');
+  await expect(page.locator('.how-to')).toBeVisible(SLOW);
+  await page.waitForTimeout(1000);
+  expect(await page.evaluate(() => 'win' in (window.__so ?? {}))).toBe(false);
 });

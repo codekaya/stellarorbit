@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { award, fresh, load, parse, save, starsFor, STORAGE_KEY, V1_KEY } from './progress';
+import { award, fresh, load, MIN_BOARD_MS, parse, save, starsFor, STORAGE_KEY, V1_KEY } from './progress';
 import { keys } from '../lessons/content/lessons';
 import type { Lesson, Resume } from './types';
 
@@ -75,5 +75,29 @@ describe('stars', () => {
     award(p, lesson);
     expect(p.stars['c1-keys']).toBe(3);
     expect(p.events).toEqual(['01-test']);
+  });
+
+  it('keeps only plausible, unhooked times as board times (testnet leaderboard guard)', () => {
+    const won = (ms: number, hooked = false): Resume =>
+      ({ lesson: 'c1-keys', step: 'quiz', result: { won: true, score: 1, ms, ...(hooked ? { hooked: true } : {}) }, quizFirstTry: true });
+    const p = fresh();
+    p.resume = won(MIN_BOARD_MS - 1);
+    award(p, keys);
+    expect(p.bestMs['c1-keys']).toBeUndefined();
+    p.resume = won(9000, true);
+    award(p, keys);
+    expect(p.bestMs['c1-keys']).toBeUndefined();
+    expect(p.stars['c1-keys']).toBeGreaterThan(0);
+    p.resume = won(9000);
+    award(p, keys);
+    expect(p.bestMs['c1-keys']).toBe(9000);
+  });
+
+  it('a hooked result stays hooked after a reload', () => {
+    const p = fresh();
+    p.resume = { lesson: 'c1-keys', step: 'quiz', result: { won: true, score: 1, ms: 9000, hooked: true } as never };
+    const back = parse(JSON.stringify(p));
+    award(Object.assign(back, { resume: { ...back.resume!, quizFirstTry: true } }), keys);
+    expect(back.bestMs['c1-keys']).toBeUndefined();
   });
 });

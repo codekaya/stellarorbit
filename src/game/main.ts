@@ -17,8 +17,8 @@ import './shell.css';
 document.title = 'Stellar Atlas';
 const params = new URLSearchParams(location.search);
 const mock = params.get('chain') === 'mock';
-// `test=1` opens the win hook: on mock anywhere, on testnet only in the dev server (never in a build).
-const testing = params.get('test') === '1' && (mock || import.meta.env.DEV);
+// `test=1` opens the win hook, on the mock chain only: it never runs against testnet.
+const testing = mock && params.get('test') === '1';
 // Mock progress stays apart so mock hashes never mix with testnet ones.
 const key = mock ? STORAGE_KEY + '.mock' : STORAGE_KEY;
 const p = load(key, mock ? null : V1_KEY);

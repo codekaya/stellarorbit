@@ -2,6 +2,7 @@ import { ChainError, type Chain, type TxResult } from '../chain/types';
 import type { ChainAction, LessonId, MinigameResult, Progress } from '../game/types';
 import type { PlanetId } from '../chain/types';
 import { BOARD, LESSON_META } from '../game/chapters';
+import { MIN_BOARD_MS } from '../game/progress';
 
 type Action = (chain: Chain, result: MinigameResult, p: Progress) => Promise<TxResult | void>;
 
@@ -77,7 +78,7 @@ export function fastestBoard(p: Progress): { lesson: LessonId; title: string; pl
   let pick: { lesson: LessonId; title: string; planet: PlanetId; ms: number } | null = null;
   for (const [id, planet] of Object.entries(BOARD) as [LessonId, PlanetId][]) {
     const ms = p.bestMs[id];
-    if (ms !== undefined && (!pick || ms < pick.ms)) pick = { lesson: id, title: LESSON_META[id].title, planet, ms };
+    if (ms !== undefined && ms >= MIN_BOARD_MS && (!pick || ms < pick.ms)) pick = { lesson: id, title: LESSON_META[id].title, planet, ms };
   }
   return pick;
 }

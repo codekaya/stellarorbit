@@ -1,5 +1,5 @@
 import { BOARD, CHAPTERS, LESSON_META } from './chapters';
-import type { Lesson, LessonId, Progress, Resume, Stars, View } from './types';
+import type { Lesson, LessonId, MinigameResult, Progress, Resume, Stars, View } from './types';
 import type { TxResult } from '../chain/types';
 
 export function fresh(): Progress {
@@ -97,12 +97,19 @@ export function starsFor(lesson: Lesson, attempt: Resume): Stars {
     Number(attempt.result.score >= lesson.minigame.goodScore)) as Stars;
 }
 
+/** No real round of three finishes this fast: shorter times never reach a leaderboard. */
+export const MIN_BOARD_MS = 3000;
+
+/** A win from the `?test=1` hook carries `hooked`; it and implausible times never become board times. */
+export const boardable = (result: MinigameResult) =>
+  result.ms >= MIN_BOARD_MS && !(result as MinigameResult & { hooked?: true }).hooked;
+
 export function award(p: Progress, lesson: Lesson) {
   const r = p.resume;
   if (r?.lesson !== lesson.id || !r.result?.won || r.quizFirstTry === undefined) return;
   const { id } = lesson;
   if (!p.stars[id]) p.events = [...new Set([...p.events, ...lesson.timelineEventIds])];
   p.stars[id] = Math.max(p.stars[id] ?? 0, starsFor(lesson, r)) as Stars;
-  p.bestMs[id] = Math.min(p.bestMs[id] ?? Infinity, r.result.ms);
+  if (boardable(r.result)) p.bestMs[id] = Math.min(p.bestMs[id] ?? Infinity, r.result.ms);
   r.step = 'stars';
 }

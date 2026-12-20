@@ -51,6 +51,16 @@ describe('chain actions from an unfunded key', () => {
     expect(submit).not.toHaveBeenCalled();
   });
 
+  it('submitScore never sends a time under the plausible minimum', async () => {
+    const c = chain();
+    const submit = vi.spyOn(c, 'submitScore');
+    const p = fresh();
+    p.bestMs['c1-keys'] = 40;
+    p.bestMs['c1-lumens'] = 2999;
+    expect(await actions.submitScore!(c, won(), p)).toBeUndefined();
+    expect(submit).not.toHaveBeenCalled();
+  });
+
   it('submitScore from a fresh key funds it, then sends the best board time', async () => {
     const p = fresh();
     p.bestMs['c1-lumens'] = 31000;
