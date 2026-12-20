@@ -1,6 +1,7 @@
 # STATE
 
 ## Şu an
+- W1 CP2 Yusuf onayladı; CP2 düzeltmeleri + agy review düzeltmeleri + CP3 (ders yakınlaşması, zaman tüneli, hediye, kutlama, fallback) hazır, Yusuf onayı bekliyor. Testler ve build geçti; vekil: ders ekranı 8 geçti, zaman tüneli 3 turda 7'de kaldı. Ayrıntı `docs/tasks/w1-world3d.md` Durum.
 - v2 tasarım: `docs/superpowers/specs/2026-12-20-stellar-orbit-v2-design.md`. Plan: `docs/superpowers/plans/2026-12-20-stellar-orbit-v2.md`. Görevler: `docs/tasks/w0-contracts.md`, `docs/tasks/w1-world3d.md`, `docs/tasks/w2-lessons.md`.
 - agy plan review (`docs/reviews/plan-v2-agy.md`, 17 bulgu) spec, plan, görevler ve AGENTS.md'ye uygulandı.
 - İçerik: `docs/content/stellar-2026.md` (14 kart) + `docs/content/stellar-2026-timeline.md` (73 olay).
