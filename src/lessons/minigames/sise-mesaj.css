@@ -1,0 +1,58 @@
+.bottle-game .stage { padding: 0 24px }
+.bottle-wrap {
+  display: grid; grid-template-columns: minmax(0, 1fr) 440px; gap: 28px; align-items: center;
+  width: min(1180px, 100%); height: 100%; min-height: 0;
+}
+.bottle-game svg.shore { max-height: 100%; min-height: 0 }
+.bottle-game .lantern .glass { fill: #f6e3c8 }
+.bottle-game .lantern.lit .glass { fill: #ffd27a }
+.bottle-game .lantern text { font: 800 13px var(--font-body); fill: #8a5e55 }
+.bottle-game .bottle { animation: float 3.2s ease-in-out infinite }
+.label-card { display: grid; gap: 10px; padding: 20px 22px; text-align: left }
+.label-card .eyebrow { font-size: 12px }
+.label-card .brief { font: 420 19px/1.4 var(--font-display); color: #33475b; text-wrap: pretty }
+.bottle-game .rules { display: grid; gap: 8px; margin-top: 4px }
+.bottle-game .rule {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  padding: 8px; border-radius: 14px; background: #fff1e2;
+}
+.bottle-game .rule.off { opacity: .55 }
+.bottle-game .can { font-size: 14px; font-weight: 700; color: #8a5e55 }
+.bottle-game .cond { display: inline-flex; gap: 3px }
+.bottle-game .chip {
+  min-height: 38px; padding: 4px 12px; border-radius: 11px; font-size: 15px; font-weight: 800;
+  background: #fffaf4; box-shadow: inset 0 0 0 1.5px #e7cdb9;
+}
+.bottle-game .chip.who { background: #3a5667; color: #fffaf4; box-shadow: none; min-width: 64px }
+.bottle-game .chip.who-Anyone { background: #9a5d58 }
+.bottle-game .chip.who-Nobody { background: #b9a79f }
+.bottle-game .chip.kind { background: #ffe1b8 }
+.bottle-game .cond.any .chip.kind { background: #fffaf4; color: #8a5e55 }
+.bottle-game .chip.day { background: #ffc078; padding: 4px 10px }
+.bottle-game .chip.op { min-width: 38px; padding: 4px 8px; color: #8a5e55 }
+.bottle-game .chip.op.and, .bottle-game .chip.op.or { background: #33475b; color: #fffaf4; box-shadow: none }
+.bottle-game .chip:disabled { opacity: 1 }
+.bottle-game .runs { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center }
+.bottle-game .runs span {
+  padding: 4px 10px; border-radius: 10px; background: #f3e6da; font-size: 13.5px; font-weight: 800; color: #8a5e55;
+}
+.bottle-game .runs .now { background: #ffd27a; color: #33475b }
+.bottle-game .runs .pass { background: #cfe9df; color: #2c6a5f }
+.bottle-game .runs .fail { background: #f6c9c2; color: #9a3d35 }
+.bottle-game .run { min-width: 200px }
+.bottle-game .station { height: auto; padding: 14px 0 0 }
+@media (max-width: 1000px) {
+  .bottle-wrap { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(120px, 1fr) auto; gap: 8px; align-content: start }
+  .bottle-game .stage { padding: 0 12px }
+  .label-card { padding: 12px 12px; gap: 6px }
+  .label-card .eyebrow { display: none }
+  .label-card .brief { font-size: 16px }
+  .bottle-game .rules { gap: 6px }
+  .bottle-game .rule { gap: 4px; padding: 5px }
+  .bottle-game .chip .dw { display: none }
+  .bottle-game .can { display: none }
+  .bottle-game .chip { min-height: 36px; padding: 2px 8px; font-size: 13.5px; white-space: nowrap }
+  .bottle-game .chip.who { min-width: 56px }
+  .bottle-game .chip.day { padding: 2px 0; min-width: 34px }
+  .bottle-game .chip.op { min-width: 30px; padding: 2px 6px }
+}

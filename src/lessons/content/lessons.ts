@@ -94,3 +94,34 @@ export const dex: Lesson = {
   timelineEventIds: [],
 };
 lessons[dex.id] = dex;
+
+export const gifts: Lesson = {
+  id: 'c1-gifts',
+  ...LESSON_META['c1-gifts'],
+  dialogue: [
+    'Bow here. I send parcels by bottle, and every bottle wears a label: who may open it, and when.',
+    'Stellar has a cousin of this: a claimable balance waits until the right person comes to claim it.',
+    'You can write: only Ana, only before day 4, and if nobody comes, back to me.',
+    'Keep labels tight. Every extra block is one more thing that can go wrong.',
+    'Then I will wrap a real 5 XLM gift on testnet for you to send to a friend.',
+  ],
+  minigame: {
+    id: 'sise-mesaj', variant: 'base', rounds: 3, goodScore: 2200, params: {},
+    prompt: 'Write a label so only the right people can open the bottle, at the right time.',
+  },
+  chainAction: 'createGift',
+  proof: 'Honest note: this gift is a link carrying a funded account’s key, not a claimable balance. Whoever opens it first claims it.',
+  quiz: {
+    q: 'Why share a gift link only with the person it is for?',
+    options: [
+      'The link holds the key, so whoever opens it first can claim it',
+      'It expires after one minute',
+      'It only works on phones',
+    ],
+    answer: 0,
+    why: 'The key travels in the link itself. A claimable balance instead names who may claim, with conditions.',
+  },
+  sources: ['https://developers.stellar.org/docs/learn/fundamentals/transactions/list-of-operations'],
+  timelineEventIds: [],
+};
+lessons[gifts.id] = gifts;

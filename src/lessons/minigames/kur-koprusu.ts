@@ -142,6 +142,7 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
     ctx.signal.addEventListener('abort', () => finish(false), { once: true });
     const f = frame(el, 'Exchange Bridges', 'mg kur-game');
     const animate = animator(signal, ctx.reduced);
+    f.get('h1').style.setProperty('--chars', String(f.get('h1').textContent!.length));
     L = matchMedia('(max-width: 640px)').matches ? TALL : WIDE;
     const { XLM, USDC, TOP, BOTTOM } = L;
     const stops = ctx.chain.islands().filter(c => c !== 'XLM' && c !== 'USDC').slice(0, 2);

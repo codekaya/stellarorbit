@@ -13,7 +13,7 @@ export function gameKey(e: KeyboardEvent) {
 
 // Low, layered drum islands like the Rotating Path base, for small islands.
 const strata = ['#ffe1b9', '#ed9b82', '#518e91', '#ffc16d', '#cf6061', '#43566c', '#ae5a63'];
-export function drum(cx: number, cy: number, r: number, tilt: number, top = '#ffefcd', depth = 1) {
+export function drum(cx: number, cy: number, r: number, tilt: number, top = '#ffefcd', depth = 1, tip = 1) {
   const layers = strata.slice(0, 5 + depth).map((colour, i) => {
     const y = cy + 6 + i * 7 * depth;
     const rr = r * (1 - i * .055);
@@ -21,7 +21,7 @@ export function drum(cx: number, cy: number, r: number, tilt: number, top = '#ff
       <ellipse cx="${cx}" cy="${y}" rx="${rr}" ry="${rr * tilt}" fill="url(#mg-drum)"/>`;
   }).reverse().join('');
   const tipY = cy + 6 + (5 + depth) * 7 * depth;
-  return `<path d="M${cx - r * .55} ${tipY - 10}L${cx - r * .2} ${tipY + r * .6}L${cx} ${tipY + 4}L${cx + r * .25} ${tipY + r * .75}L${cx + r * .5} ${tipY - 8}Z" fill="#a45b67"/>
+  return `<path d="M${cx - r * .55} ${tipY - 10}L${cx - r * .2} ${tipY + r * .6 * tip}L${cx} ${tipY + 4}L${cx + r * .25} ${tipY + r * .75 * tip}L${cx + r * .5} ${tipY - 8}Z" fill="#a45b67"/>
     ${layers}
     <ellipse cx="${cx}" cy="${cy}" rx="${r}" ry="${r * tilt}" fill="${top}"/>
     <ellipse cx="${cx}" cy="${cy}" rx="${r - 7}" ry="${(r - 7) * tilt}" fill="none" stroke="#f1bb8d" stroke-width="2.5" stroke-dasharray="2 9" stroke-linecap="round"/>`;

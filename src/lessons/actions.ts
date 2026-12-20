@@ -1,7 +1,7 @@
 import { ChainError, type Chain, type TxResult } from '../chain/types';
-import type { ChainAction, MinigameResult } from '../game/types';
+import type { ChainAction, MinigameResult, Progress } from '../game/types';
 
-type Action = (chain: Chain, result: MinigameResult) => Promise<TxResult | void>;
+type Action = (chain: Chain, result: MinigameResult, p: Progress) => Promise<TxResult | void>;
 
 // One line per chain action. Runs in the runner's `chain` step after a win.
 export const actions: Partial<Record<ChainAction, Action>> = {
@@ -11,6 +11,12 @@ export const actions: Partial<Record<ChainAction, Action>> = {
     const quote = result.choice;
     if (!quote || !('path' in quote)) throw new ChainError('no_path', 'No route was chosen');
     return chain.pathPay(quote);
+  },
+  createGift: async (chain, _result, p) => {
+    await chain.ensureAccount();
+    const { link, tx } = await chain.createGift('5');
+    p.giftLink = link;
+    return tx;
   },
 };
 
