@@ -17,8 +17,8 @@ export const hatch: MiniFactory = (ctx) => {
 
   const egg = () => {
     const gy = groundY(gc.H);
-    const ew = Math.round(Math.min(gc.W, gc.H) * 0.2);
-    return { cx: Math.round(gc.W / 2), cy: gy - Math.round(ew * 0.65), rx: ew / 2, ry: ew * 0.65 };
+    const ew = Math.min(gc.W, gc.H) * 0.24;
+    return { cx: gc.W / 2, cy: gy - ew * 0.62, rx: ew / 2, ry: ew * 0.65 };
   };
 
   const doTap = () => {
@@ -31,7 +31,7 @@ export const hatch: MiniFactory = (ctx) => {
       const r = e.rx * 0.5;
       cracks.push([e.cx + Math.cos(a) * r * 0.3, e.cy + Math.sin(a) * r * 0.5, Math.cos(a + 0.6) * r, Math.sin(a + 0.6) * r]);
     }
-    parts.burst(e.cx, e.cy - e.ry * 0.3, ['#fff', '#f7c6d9', '#ffd23f'], 6, 1.4);
+    parts.burst(e.cx, e.cy - e.ry * 0.3, ['#ffffff', '#ffb3c8', '#ffc94d'], 6, 1.4);
     app.sfx.crack(Math.min(taps, NEEDED));
     const p = gc.toCss(e.cx, e.cy - e.ry);
     popText(stage, taps < NEEDED ? `${NEEDED - taps}` : 'READY!', p.x + (Math.random() * 40 - 20), p.y, taps >= NEEDED ? 'good' : '');
@@ -66,50 +66,37 @@ export const hatch: MiniFactory = (ctx) => {
     if (!hatched) {
       // glow while waiting for the chain
       if (waiting) {
-        c.fillStyle = `rgba(255,182,39,${0.25 + 0.15 * Math.sin(t / 120)})`;
+        c.fillStyle = `rgba(255,201,77,${0.25 + 0.15 * Math.sin(t / 120)})`;
         c.beginPath();
         c.ellipse(g.cx, g.cy, g.rx * 1.6, g.ry * 1.4, 0, 0, Math.PI * 2);
         c.fill();
       }
-      for (let y = -g.ry; y <= g.ry; y++) {
-        for (let x = -g.rx; x <= g.rx; x++) {
-          const ny = y / g.ry, k = ny < 0 ? 1 - ny * 0.15 : 1 + ny * 0.1;
-          const nx = x / (g.rx * k);
-          const d = nx * nx + ny * ny;
-          if (d > 1) continue;
-          let col = '#fdf6ff';
-          if (d > 0.82) col = '#000';
-          else if (nx > 0.35 && ny > -0.2) col = '#e0c8ee';
-          else if (nx < -0.3 && ny < -0.3) col = '#ffffff';
-          if (d <= 0.82 && ((Math.round(x * 3 + y * 7) % 11 === 0 && Math.abs(ny) < 0.6) || (Math.round(x * 5 - y * 3) % 17 === 0 && ny > 0))) col = '#f3a6c6';
-          c.fillStyle = col;
-          c.fillRect(Math.round(g.cx + x + shakeX), Math.round(g.cy + y), 1, 1);
-        }
-      }
-      c.fillStyle = '#3a2350';
+      drawEgg(c, g.cx + shakeX, g.cy, g.rx, g.ry);
+      c.strokeStyle = '#7a4f8c';
+      c.lineWidth = Math.max(0.6, g.rx * 0.06);
+      c.lineJoin = 'round';
       for (const [x, y, dx, dy] of cracks) {
-        const steps = 6;
-        for (let i = 0; i < steps; i++) {
-          const zig = i % 2 ? 1 : -1;
-          c.fillRect(Math.round(x + (dx * i) / steps + shakeX + zig), Math.round(y + (dy * i) / steps), 1, 1);
+        c.beginPath();
+        for (let i = 0; i <= 4; i++) {
+          const zig = (i % 2 ? 1 : -1) * g.rx * 0.06;
+          c.lineTo(x + (dx * i) / 4 + shakeX + zig, y + (dy * i) / 4);
         }
+        c.stroke();
       }
-      if (!started) gc.text('', g.cx, g.cy);
-      else if (taps < NEEDED) gc.text('TAP!', g.cx, g.cy - g.ry - 10 + (ctx.reduced ? 0 : Math.round(Math.sin(t / 150) * 2)), '#ff8a3d', 8);
-      else gc.text('waiting for keys…', gc.W / 2, g.cy - g.ry - 12, '#3b2a4f', 6);
+      if (taps < NEEDED) gc.text('Tap!', g.cx, g.cy - g.ry - 8 + (ctx.reduced ? 0 : Math.sin(t / 150) * 1.5), '#ff7a59', 18);
+      else gc.text('waiting for your keys…', gc.W / 2, g.cy - g.ry - 10, '#3d3256', 14);
     } else {
       // the newborn key floats up
       const k = Math.min(1, (performance.now() - hatched) / 900);
-      const ky = g.cy - k * g.ry * 1.4;
-      drawKey(c, g.cx, ky);
-      if (pub) gc.text(`${pub.slice(0, 4)}…${pub.slice(-4)}`, g.cx, ky - 14, '#3b2a4f', 7);
-      // shell halves on the ground
-      c.fillStyle = '#fdf6ff';
-      c.fillRect(g.cx - g.rx - 4, gy - 4, g.rx, 4);
-      c.fillRect(g.cx + 4, gy - 4, g.rx, 4);
-      c.fillStyle = '#000';
-      c.fillRect(g.cx - g.rx - 4, gy - 5, g.rx, 1);
-      c.fillRect(g.cx + 4, gy - 5, g.rx, 1);
+      const ky = g.cy - k * g.ry * 1.2;
+      drawKey(c, g.cx, ky, g.rx * 0.9);
+      if (pub) gc.text(`${pub.slice(0, 4)}…${pub.slice(-4)}`, g.cx, ky - g.rx * 0.8, '#3d3256', 15);
+      // shell halves
+      c.fillStyle = '#fff7fb';
+      c.beginPath();
+      c.ellipse(g.cx - g.rx * 1.1, gy - 1, g.rx * 0.6, g.ry * 0.28, -0.2, Math.PI, 0);
+      c.ellipse(g.cx + g.rx * 1.1, gy - 1, g.rx * 0.6, g.ry * 0.28, 0.2, Math.PI, 0);
+      c.fill();
     }
     parts.update(dt);
     parts.draw(c);
@@ -120,7 +107,7 @@ export const hatch: MiniFactory = (ctx) => {
     if (hatched) return;
     hatched = performance.now();
     const g = egg();
-    parts.burst(g.cx, g.cy, ['#fff', '#ffd23f', '#f3a6c6', '#4de8ff'], 40, 2.4);
+    parts.burst(g.cx, g.cy, ['#ffffff', '#ffc94d', '#ffb3c8', '#8ed8c8'], 40, 2.4);
     stage.append(Object.assign(document.createElement('div'), { className: 'flash' }));
     shake(stage);
     app.sfx.confirm();
@@ -147,18 +134,44 @@ export const hatch: MiniFactory = (ctx) => {
   };
 };
 
-function drawKey(c: CanvasRenderingContext2D, x: number, y: number): void {
-  const X = Math.round(x) - 7, Y = Math.round(y) - 4;
-  c.fillStyle = '#000';
-  c.fillRect(X - 1, Y - 1, 8, 9);
-  c.fillRect(X + 6, Y + 2, 10, 4);
-  c.fillStyle = '#ffd23f';
-  c.fillRect(X, Y, 6, 7);
-  c.fillRect(X + 6, Y + 3, 9, 2);
-  c.fillRect(X + 11, Y + 5, 2, 2);
-  c.fillRect(X + 14, Y + 5, 1, 2);
-  c.fillStyle = '#1e1650';
-  c.fillRect(X + 2, Y + 2, 2, 3);
-  c.fillStyle = '#fff6b0';
-  c.fillRect(X + 1, Y + 1, 1, 2);
+function drawEgg(c: CanvasRenderingContext2D, x: number, y: number, rx: number, ry: number): void {
+  c.save();
+  c.beginPath();
+  c.moveTo(x, y - ry);
+  c.bezierCurveTo(x + rx * 0.9, y - ry, x + rx * 1.05, y + ry * 0.2, x + rx * 0.95, y + ry * 0.45);
+  c.bezierCurveTo(x + rx * 0.8, y + ry, x - rx * 0.8, y + ry, x - rx * 0.95, y + ry * 0.45);
+  c.bezierCurveTo(x - rx * 1.05, y + ry * 0.2, x - rx * 0.9, y - ry, x, y - ry);
+  const g = c.createLinearGradient(x - rx, y - ry, x + rx, y + ry);
+  g.addColorStop(0, '#ffffff');
+  g.addColorStop(1, '#f6dcef');
+  c.fillStyle = g;
+  c.fill();
+  c.clip();
+  c.fillStyle = '#ffb3c8';
+  for (const [dx, dy, r] of [[-0.4, -0.3, 0.16], [0.35, 0.05, 0.2], [-0.1, 0.45, 0.13], [0.15, -0.6, 0.1]]) {
+    c.beginPath();
+    c.arc(x + dx * rx, y + dy * ry, r * rx, 0, Math.PI * 2);
+    c.fill();
+  }
+  c.fillStyle = 'rgba(120,70,140,0.12)';
+  c.fillRect(x + rx * 0.25, y - ry, rx, ry * 2);
+  c.restore();
+}
+
+function drawKey(c: CanvasRenderingContext2D, x: number, y: number, s: number): void {
+  c.fillStyle = '#ffc94d';
+  c.strokeStyle = '#e39a2d';
+  c.lineWidth = s * 0.08;
+  c.beginPath();
+  c.arc(x - s * 0.5, y, s * 0.42, 0, Math.PI * 2);
+  c.fill();
+  c.stroke();
+  c.fillStyle = '#ffeec0';
+  c.beginPath();
+  c.arc(x - s * 0.5, y, s * 0.16, 0, Math.PI * 2);
+  c.fill();
+  c.fillStyle = '#ffc94d';
+  c.fillRect(x - s * 0.1, y - s * 0.1, s * 1.1, s * 0.2);
+  c.fillRect(x + s * 0.55, y + s * 0.05, s * 0.14, s * 0.28);
+  c.fillRect(x + s * 0.82, y + s * 0.05, s * 0.14, s * 0.2);
 }

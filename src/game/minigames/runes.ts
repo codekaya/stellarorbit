@@ -3,14 +3,14 @@ import { drawBackdrop, groundY } from '../backdrop';
 import { Particles, loop } from '../canvas';
 import type { MiniFactory, MiniResult } from './types';
 
-const COLORS = ['#ffb627', '#5bc0eb', '#ff7a8a', '#6fd08c'];
+const COLORS = ['#ffc94d', '#8fd0f5', '#ff9fb2', '#8fdcae'];
 const KEYS = [['ArrowUp', '1', 'w'], ['ArrowRight', '2', 'd'], ['ArrowDown', '3', 's'], ['ArrowLeft', '4', 'a']];
-// 7x7 pixel glyphs: sun, moon, heart, leaf
+// soft glyphs: sun, moon, heart, leaf
 const GLYPHS = [
-  'M3 0h1v1h-1zM0 3h1v1h-1zM6 3h1v1h-1zM3 6h1v1h-1zM2 2h3v3h-3zM1 1h1v1h-1zM5 1h1v1h-1zM1 5h1v1h-1zM5 5h1v1h-1z',
-  'M2 0h3v1h-2v1h-1v3h1v1h2v1h-3v-1h-1v-1h-1v-3h1v-1h1z',
-  'M1 1h2v1h1v-1h2v1h1v2h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1v-2h1z',
-  'M4 0h3v3h-1v1h-1v1h-2v1h-1v1h-1v-1h1v-1h1v-2h1v-1h1v-1h-1z',
+  '<circle cx="12" cy="12" r="5"/><g stroke="#3d3256" stroke-width="2.2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g>',
+  '<path d="M15.5 3A9 9 0 1 0 21 15.5 7 7 0 0 1 15.5 3z"/>',
+  '<path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.4 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>',
+  '<path d="M20 4C9 4 4 9.5 4 16c0 1.4.3 2.6.8 3.6C6 13 10 9.5 15 8c-4.2 2.3-7.4 6-8.6 11.2C7.6 19.7 9 20 10.5 20 17 20 20 13 20 4z"/>',
 ];
 const ROUNDS = [3, 4, 5];
 
@@ -25,7 +25,7 @@ export const runes: MiniFactory = (ctx) => {
   const pad = h('div', { class: 'runes', role: 'group', 'aria-label': 'Runes' });
   const btns = COLORS.map((col, i) => {
     const b = h('button', { class: 'rune', 'data-test': `rune-${i}`, 'aria-label': ['Sun', 'Moon', 'Heart', 'Leaf'][i], style: { background: col },
-      html: `<svg viewBox="0 0 7 7" width="28" height="28" shape-rendering="crispEdges" aria-hidden="true"><path fill="#3b2a4f" d="${GLYPHS[i]}"/></svg>` });
+      html: `<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" fill="#3d3256">${GLYPHS[i]}</svg>` });
     b.addEventListener('pointerdown', (e) => { e.preventDefault(); press(i); });
     b.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); press(i); } });
     pad.append(b);
@@ -42,7 +42,7 @@ export const runes: MiniFactory = (ctx) => {
     btns[i].classList.remove('lit');
   };
 
-  const wand = () => ({ x: Math.round(gc.W * 0.3) + 8, y: groundY(gc.H) - 20 });
+  const wand = () => ({ x: gc.W * 0.22 + 8 * gc.unit, y: groundY(gc.H) - 20 * gc.unit });
 
   const playRound = async () => {
     showing = true;
@@ -109,26 +109,29 @@ export const runes: MiniFactory = (ctx) => {
     gc.drawChar(def.npc, gc.W * 0.22, gy + 2, false, gc.unit + 1);
     gc.drawChar(app.progress.avatar, gc.W * 0.84, gy + 2, true, gc.unit + 1);
     // the gift box charging
-    const bx = Math.round(gc.W * 0.55), by = gy - 12;
+    const u = gc.unit;
+    const bx = gc.W * 0.53, by = gy - 9 * u;
     const glow = round >= ROUNDS.length && !link ? 0.5 + 0.5 * Math.sin(t / 90) : charge;
-    c.fillStyle = `rgba(255,182,39,${0.25 * glow})`;
-    c.fillRect(bx - 12, by - 12, 24, 24);
-    c.fillStyle = '#3b2a4f';
-    c.fillRect(bx - 8, by - 6, 16, 13);
-    c.fillStyle = '#a58cff';
-    c.fillRect(bx - 7, by - 5, 14, 11);
-    c.fillStyle = '#ffb627';
-    c.fillRect(bx - 1, by - 5, 2, 11);
-    c.fillRect(bx - 7, by - 1, 14, 2);
-    c.fillRect(bx - 4, by - 9, 3, 3);
-    c.fillRect(bx + 1, by - 9, 3, 3);
-    if (round >= ROUNDS.length && !link) gc.text('sealing XLM…', bx, by - 20, '#3b2a4f', 6);
-    if (!ctx.reduced && charge > 0 && Math.random() < charge * 0.3) parts.burst(bx, by, ['#ffb627', '#a58cff', '#fff'], 1, 0.8, false);
+    const gg = c.createRadialGradient(bx, by, 0, bx, by, 20 * u);
+    gg.addColorStop(0, `rgba(255,214,120,${0.6 * glow})`);
+    gg.addColorStop(1, 'rgba(255,214,120,0)');
+    c.fillStyle = gg;
+    c.fillRect(bx - 20 * u, by - 20 * u, 40 * u, 40 * u);
+    c.fillStyle = '#b9a2ff';
+    c.beginPath(); c.roundRect(bx - 8 * u, by - 5 * u, 16 * u, 12 * u, 2 * u); c.fill();
+    c.fillStyle = '#a58cf2';
+    c.beginPath(); c.roundRect(bx - 9 * u, by - 7 * u, 18 * u, 4 * u, 1.5 * u); c.fill();
+    c.fillStyle = '#ffc94d';
+    c.fillRect(bx - 1.2 * u, by - 7 * u, 2.4 * u, 14 * u);
+    c.beginPath(); c.ellipse(bx - 3 * u, by - 8.5 * u, 3 * u, 1.8 * u, -0.5, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.ellipse(bx + 3 * u, by - 8.5 * u, 3 * u, 1.8 * u, 0.5, 0, Math.PI * 2); c.fill();
+    if (round >= ROUNDS.length && !link) gc.text('sealing XLM…', bx, by - 16 * u, '#3d3256', 14);
+    if (!ctx.reduced && charge > 0 && Math.random() < charge * 0.3) parts.burst(bx, by, ['#ffc94d', '#b9a2ff', '#ffffff'], 1, 0.8, false);
     parts.update(dt, 0.01);
     parts.draw(c);
     if (!finished && round >= ROUNDS.length && link) {
       finished = true;
-      parts.burst(bx, by, ['#ffb627', '#a58cff', '#ff7a8a', '#fff'], 46, 2.6);
+      parts.burst(bx, by, ['#ffc94d', '#b9a2ff', '#ff9fb2', '#ffffff'], 46, 2.6);
       stage.append(Object.assign(document.createElement('div'), { className: 'flash' }));
       app.sfx.confirm();
       ctx.setGoal('Gift sealed!');

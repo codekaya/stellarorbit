@@ -1,5 +1,5 @@
 import { h, sprite } from '../../ui/dom';
-import { LOOKS, drawPlanet } from '../../ui/pixelart';
+import { ISLANDS, drawIsland, drawSun } from '../../ui/art';
 import type { Screen } from '../app';
 import { loop } from '../canvas';
 import { hasProgress, totalStars } from '../progress';
@@ -8,41 +8,39 @@ export const titleScreen: Screen = (app, root) => {
   root.classList.add('title-screen');
   const orbit = h('div', { class: 'title-orbit' });
   const c = document.createElement('canvas');
-  c.className = 'pixel';
-  c.width = 160;
-  c.height = 160;
-  orbit.append(c, sprite(app.progress.avatar, 4));
+  const SZ = 320;
+  const dpr = Math.min(2, devicePixelRatio || 1);
+  c.width = SZ * dpr;
+  c.height = SZ * dpr;
+  const hero = sprite(app.progress.avatar, 4, 'hero');
+  orbit.append(c, hero);
   const ctx = c.getContext('2d') as CanvasRenderingContext2D;
+  ctx.scale(dpr, dpr);
   const bodies = [
-    { look: LOOKS.birth, r: 38, d: 12, sp: 0.0011, a: 0.5 },
-    { look: LOOKS.bridge, r: 56, d: 16, sp: 0.0007, a: 2.4 },
-    { look: LOOKS.gift, r: 72, d: 14, sp: 0.0005, a: 4.2 },
+    { look: ISLANDS.fuel, r: 118, d: 22, sp: 0.00028, a: 0.6 },
+    { look: ISLANDS.gift, r: 140, d: 18, sp: 0.0002, a: 2.6 },
+    { look: ISLANDS.bridge, r: 128, d: 20, sp: 0.00024, a: 4.4 },
   ];
   const stop = loop((_, t) => {
-    ctx.clearRect(0, 0, 160, 160);
-    // orbit rings (dotted)
-    for (const b of bodies) {
-      ctx.fillStyle = 'rgba(59,42,79,0.25)';
-      for (let i = 0; i < 90; i += 2) {
-        const a = (i / 90) * Math.PI * 2;
-        ctx.fillRect(Math.round(80 + Math.cos(a) * b.r), Math.round(80 + Math.sin(a) * b.r * 0.42), 1, 1);
-      }
-    }
-    // sun with a soft pulse
-    const pr = 13 + Math.round(Math.sin(t / 400));
-    ctx.fillStyle = 'rgba(255,182,39,0.25)';
+    ctx.clearRect(0, 0, SZ, SZ);
+    const cx = SZ / 2, cy = SZ * 0.5;
+    ctx.strokeStyle = 'rgba(61,50,86,0.14)';
+    ctx.setLineDash([2, 6]);
+    ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.arc(80, 80, pr + 6, 0, Math.PI * 2);
-    ctx.fill();
-    const behind: typeof bodies = [], front: typeof bodies = [];
-    for (const b of bodies) (Math.sin(b.a + t * b.sp) < 0 ? behind : front).push(b);
-    const draw = (b: (typeof bodies)[number]) => {
+    ctx.ellipse(cx, cy + 10, 138, 52, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    const pos = bodies.map((b) => {
       const a = b.a + t * b.sp;
-      drawPlanet(ctx, Math.round(80 + Math.cos(a) * b.r), Math.round(80 + Math.sin(a) * b.r * 0.42), b.d, b.look, t / 2000);
-    };
-    behind.forEach(draw);
-    drawPlanet(ctx, 80, 80, 26, LOOKS.sun);
-    front.forEach(draw);
+      return { b, x: cx + Math.cos(a) * 138, y: cy + 10 + Math.sin(a) * 52, front: Math.sin(a) > 0 };
+    });
+    for (const p of pos) if (!p.front) drawIsland(ctx, p.x, p.y - 8, p.b.d, p.b.look, { t, prop: false });
+    drawSun(ctx, SZ * 0.78, SZ * 0.16, 16, t);
+    const bob = Math.sin(t / 900) * 4;
+    drawIsland(ctx, cx, cy + bob, 84, ISLANDS.birth, { t, prop: false, depth: 0.9 });
+    hero.style.transform = `translate(-50%, calc(-100% + ${bob}px))`;
+    for (const p of pos) if (p.front) drawIsland(ctx, p.x, p.y - 8, p.b.d, p.b.look, { t, prop: false });
   });
 
   const returning = hasProgress(app.progress);
@@ -53,16 +51,16 @@ export const titleScreen: Screen = (app, root) => {
     app.sky.warp();
     app.go(returning ? { name: 'map' } : { name: 'avatar', next: { name: 'map' } });
   });
-  const hero = h('button', { class: 'btn ghost', text: 'Choose hero', 'data-test': 'choose-hero' });
-  hero.addEventListener('click', () => { app.sfx.unlock(); app.sfx.tap(); app.go({ name: 'avatar' }); });
+  const heroBtn = h('button', { class: 'btn ghost', text: 'Choose hero', 'data-test': 'choose-hero' });
+  heroBtn.addEventListener('click', () => { app.sfx.unlock(); app.sfx.tap(); app.go({ name: 'avatar' }); });
 
   root.append(
     h('div', { style: { alignSelf: 'stretch', display: 'flex', justifyContent: 'flex-end' } }, app.controls()),
-    h('h1', { class: 'logo' }, 'STELLAR', h('br'), 'ORBIT', h('small', { text: 'a tiny trip through Stellar' })),
+    h('h1', { class: 'logo' }, 'Stellar', h('br'), h('span', { class: 'o', text: 'Orbit' }), h('small', { text: 'a tiny trip through Stellar' })),
     orbit,
     h('div', { class: 'title-actions' },
       play,
-      returning ? hero : null,
+      returning ? heroBtn : null,
       h('p', { class: 'footnote', text: returning ? `${totalStars(app.progress)} stars collected · real Stellar testnet` : 'Real Stellar testnet transactions. No wallet, no sign-up.' }),
       app.chainName === 'mock' ? h('p', { class: 'footnote', text: 'demo mode · simulated chain' }) : null,
     ),

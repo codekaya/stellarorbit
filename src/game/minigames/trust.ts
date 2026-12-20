@@ -9,11 +9,11 @@ import type { MiniFactory, MiniResult } from './types';
 const HITS = 6;
 
 function shieldSvg(): string {
-  return `<svg viewBox="0 0 12 14" width="48" height="56" shape-rendering="crispEdges" class="pixel" aria-hidden="true">
-<path fill="#3b2a4f" d="M1 0h10v1h1v7h-1v2h-1v1h-1v1h-1v1h-1v1h-2v-1h-1v-1h-1v-1h-1v-1h-1v-2h-1v-7h1z"/>
-<path fill="#5b8def" d="M1 1h10v7h-1v2h-1v1h-1v1h-1v1h-2v-1h-1v-1h-1v-1h-1v-2h-1z"/>
-<path fill="#8fb4ff" d="M2 2h3v5h-1v-4h-2z"/>
-<path fill="#fff" d="M5 3h2v1h1v1h-2v1h1v1h1v1h-1v1h-2v-1h-1v-1h2v-1h-1v-1h-1v-1h1z"/>
+  return `<svg viewBox="0 0 48 56" width="44" height="52" aria-hidden="true">
+<path d="M24 3 L44 10 V26 C44 40 35 49 24 53 C13 49 4 40 4 26 V10 Z" fill="#7fa3e8"/>
+<path d="M24 3 L44 10 V26 C44 40 35 49 24 53 Z" fill="#5f86d6"/>
+<path d="M24 9 L38 14 V26 C38 36 32 43 24 46 C16 43 10 36 10 26 V14 Z" fill="#dce8ff"/>
+<text x="24" y="33" text-anchor="middle" font-family="Fredoka, Nunito, sans-serif" font-weight="700" font-size="17" fill="#3d3256">$</text>
 </svg>`;
 }
 
@@ -88,13 +88,13 @@ export const trust: MiniFactory = (ctx) => {
     });
   };
 
-  const anvil = () => ({ x: Math.round(gc.W / 2), y: groundY(gc.H) - 6 });
+  const anvil = () => ({ x: gc.W / 2 + 4 * gc.unit, y: groundY(gc.H) - 6 * gc.unit });
   const strike = () => {
     if (phase !== 'forge') return;
     hits++;
     hammer = 1;
     const a = anvil();
-    parts.burst(a.x, a.y - 8, ['#ffb627', '#ff8a3d', '#fff1a8'], 12, 2);
+    parts.burst(a.x, a.y - 8 * gc.unit, ['#ffc94d', '#ff9b6b', '#fff1c4'], 12, 2);
     app.sfx.clang();
     const p = gc.toCss(a.x, a.y - 16);
     popText(stage, hits >= HITS ? (tx.state === 'done' ? 'FORGED!' : 'Cooling…') : 'CLANG!', p.x + (Math.random() * 30 - 15), p.y);
@@ -123,31 +123,37 @@ export const trust: MiniFactory = (ctx) => {
       gc.drawChar(def.npc, gc.W * 0.5, gy + 2, false, gc.unit);
     } else {
       const a = anvil();
-      // anvil
-      c.fillStyle = '#3b2a4f';
-      c.fillRect(a.x - 13, a.y - 8, 26, 6);
-      c.fillRect(a.x - 6, a.y - 2, 12, 6);
-      c.fillRect(a.x - 10, a.y + 4, 20, 3);
-      c.fillStyle = '#7f8fa6';
-      c.fillRect(a.x - 12, a.y - 7, 24, 4);
-      c.fillStyle = '#c9d6ea';
-      c.fillRect(a.x - 12, a.y - 7, 24, 1);
+      const u = gc.unit;
+      // anvil: soft geometric block
+      c.fillStyle = '#8a86b8';
+      c.beginPath(); c.roundRect(a.x - 13 * u, a.y - 8 * u, 26 * u, 5 * u, 2 * u); c.fill();
+      c.fillStyle = '#6f6aa3';
+      c.beginPath(); c.roundRect(a.x - 6 * u, a.y - 3 * u, 12 * u, 6 * u, 1 * u); c.fill();
+      c.beginPath(); c.roundRect(a.x - 10 * u, a.y + 3 * u, 20 * u, 3 * u, 1.5 * u); c.fill();
+      c.fillStyle = '#b9b5e0';
+      c.beginPath(); c.roundRect(a.x - 13 * u, a.y - 8 * u, 26 * u, 1.6 * u, 0.8 * u); c.fill();
       // glowing shield on the anvil
-      const glow = res ? '#3fbf7f' : `rgba(255,182,39,${0.6 + 0.4 * Math.sin(t / 100)})`;
-      c.fillStyle = glow;
-      c.fillRect(a.x - 4, a.y - 14, 8, 6);
-      c.fillRect(a.x - 3, a.y - 8, 6, 1);
+      c.fillStyle = res ? '#5cc99a' : `rgba(255,201,77,${0.6 + 0.4 * Math.sin(t / 100)})`;
+      c.beginPath();
+      c.moveTo(a.x - 4 * u, a.y - 14 * u);
+      c.lineTo(a.x + 4 * u, a.y - 14 * u);
+      c.lineTo(a.x + 4 * u, a.y - 11 * u);
+      c.quadraticCurveTo(a.x + 3 * u, a.y - 8.5 * u, a.x, a.y - 8 * u);
+      c.quadraticCurveTo(a.x - 3 * u, a.y - 8.5 * u, a.x - 4 * u, a.y - 11 * u);
+      c.closePath();
+      c.fill();
       // knight with hammer
       hammer *= 0.8;
-      const kx = a.x - 20;
-      gc.drawChar(def.npc, kx, gy + 2, false, 1);
-      c.fillStyle = '#3b2a4f';
+      const kx = a.x - 21 * u;
+      gc.drawChar(def.npc, kx, gy + 2, false, u);
       const ang = hammer > 0.2 ? 1 : 0;
-      c.fillRect(kx + 8, gy - 18 + ang * 6, 2, 10);
-      c.fillRect(kx + 5 + ang * 3, gy - 20 + ang * 8, 8, 4);
-      gc.drawChar(app.progress.avatar, a.x + 26, gy + 2, true, 1);
-      if (hits < HITS) gc.text('TAP TO HAMMER', a.x, a.y - 30 + (ctx.reduced ? 0 : Math.round(Math.sin(t / 150) * 2)), '#ff8a3d', 7);
-      else if (!res) gc.text('waiting for the ledger…', a.x, a.y - 30, '#3b2a4f', 6);
+      c.fillStyle = '#8f5a3c';
+      c.beginPath(); c.roundRect(kx + 8 * u, gy - (18 - ang * 6) * u, 1.6 * u, 10 * u, 0.8 * u); c.fill();
+      c.fillStyle = '#6f6aa3';
+      c.beginPath(); c.roundRect(kx + (5 + ang * 3) * u, gy - (20 - ang * 8) * u, 8 * u, 4 * u, 1.2 * u); c.fill();
+      gc.drawChar(app.progress.avatar, a.x + 26 * gc.unit, gy + 2, true, gc.unit);
+      if (hits < HITS) gc.text('Tap to hammer!', a.x, a.y - 30 * gc.unit + (ctx.reduced ? 0 : Math.sin(t / 150) * 1.5), '#ff7a59', 18);
+      else if (!res) gc.text('waiting for the ledger…', a.x, a.y - 30 * gc.unit, '#3d3256', 14);
     }
     parts.update(dt);
     parts.draw(c);
@@ -156,7 +162,7 @@ export const trust: MiniFactory = (ctx) => {
       phase = 'done';
       app.sfx.confirm();
       const a = anvil();
-      parts.burst(a.x, a.y - 12, ['#3fbf7f', '#fff', '#ffb627'], 40, 2.5);
+      parts.burst(a.x, a.y - 12, ['#5cc99a', '#ffffff', '#ffc94d'], 40, 2.5);
       ctx.setGoal('Shield equipped!');
       setTimeout(() => resolve({ ms: goalAt, skill: firstTry, txUrl: res?.explorerUrl ?? null }), ctx.e2e ? 100 : 1300);
     }

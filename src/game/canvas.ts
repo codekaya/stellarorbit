@@ -26,7 +26,7 @@ export class GameCanvas {
 
   constructor(private parent: HTMLElement, cls = 'game') {
     this.el = document.createElement('canvas');
-    this.el.className = `${cls} pixel`;
+    this.el.className = cls;
     parent.append(this.el);
     this.ctx = this.el.getContext('2d') as CanvasRenderingContext2D;
     this.fit();
@@ -45,10 +45,12 @@ export class GameCanvas {
     this.W = W;
     this.H = H;
     this.unit = Math.max(1, Math.round(H / 160));
-    this.el.width = W;
-    this.el.height = H;
+    const dpr = Math.min(2, devicePixelRatio || 1);
+    this.el.width = Math.round(W * this.scale * dpr);
+    this.el.height = Math.round(H * this.scale * dpr);
     this.el.style.width = `${W * this.scale}px`;
     this.el.style.height = `${H * this.scale}px`;
+    this.ctx.setTransform(this.scale * dpr, 0, 0, this.scale * dpr, 0, 0);
     this.ctx.imageSmoothingEnabled = false;
     this.onResize?.();
   }
@@ -81,15 +83,23 @@ export class GameCanvas {
     } else this.ctx.drawImage(img, X, Y, w, hh);
   }
 
-  text(s: string, x: number, y: number, color = '#3b2a4f', size = 8, align: CanvasTextAlign = 'center'): void {
+  /** Text with a soft white halo. size is in CSS px. */
+  text(s: string, x: number, y: number, color = '#3d3256', size = 15, align: CanvasTextAlign = 'center'): void {
     const { ctx } = this;
-    ctx.font = `${size}px 'Press Start 2P'`;
+    ctx.font = `700 ${size / this.scale}px Nunito, system-ui, sans-serif`;
     ctx.textAlign = align;
     ctx.textBaseline = 'middle';
-    ctx.fillStyle = color === '#3b2a4f' ? '#fff' : '#3b2a4f';
-    ctx.fillText(s, Math.round(x) + 1, Math.round(y) + 1);
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 4 / this.scale;
+    ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+    ctx.strokeText(s, x, y);
     ctx.fillStyle = color;
-    ctx.fillText(s, Math.round(x), Math.round(y));
+    ctx.fillText(s, x, y);
+  }
+
+  /** clears to transparent */
+  clear(): void {
+    this.ctx.clearRect(0, 0, this.W, this.H);
   }
 
   destroy(): void {
@@ -137,7 +147,9 @@ export class Particles {
     for (const p of this.list) {
       ctx.globalAlpha = Math.max(0, 1 - p.life / p.max);
       ctx.fillStyle = p.color;
-      ctx.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size);
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size * 0.75, 0, Math.PI * 2);
+      ctx.fill();
     }
     ctx.globalAlpha = 1;
   }

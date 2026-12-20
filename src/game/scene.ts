@@ -77,7 +77,7 @@ export const planetScreen: Screen<{ id: PlanetId }> = (app, root, { id }) => {
   hud.hidden = true;
   const stage = h('div', { class: 'stage', 'data-test': 'stage' });
   root.append(
-    topBar(app, `${def.n} · ${def.name.toUpperCase()}`, () => app.go({ name: 'map' })),
+    topBar(app, `${def.n} · ${def.name}`, () => app.go({ name: 'map' })),
     h('div', { class: 'scene' }, stage),
   );
   root.classList.add('planet-screen');

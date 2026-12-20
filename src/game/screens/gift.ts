@@ -12,7 +12,7 @@ export const giftScreen: Screen<{ fragment: string }> = (app, root, { fragment }
   const box = h('button', { class: 'btn big', text: 'Open the gift', 'data-test': 'open-gift' });
   const center = h('div', { style: { position: 'absolute', inset: '30% 0 auto', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '18px', zIndex: '5' } }, giftBox(), box);
   stage.append(h('div', { class: 'actors' }, sprite('57', 4, 'npc'), sprite(app.progress.avatar, 4, 'me')), center);
-  root.append(topBar(app, 'A GIFT FOR YOU', () => leave()), h('div', { class: 'scene' }, stage));
+  root.append(topBar(app, 'A gift for you', () => leave()), h('div', { class: 'scene' }, stage));
   const leave = () => {
     history.replaceState(null, '', location.pathname + location.search);
     app.go({ name: 'title' });

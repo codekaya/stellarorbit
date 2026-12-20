@@ -19,9 +19,9 @@ export const yearScreen: Screen = (app, root) => {
     grid.append(b);
   });
   root.append(
-    topBar(app, '2026 ON STELLAR', () => app.go({ name: 'map' })),
+    topBar(app, '2026 on Stellar', () => app.go({ name: 'map' })),
     h('div', { class: 'scroll' },
-      h('p', { style: { margin: '4px 0 14px', lineHeight: '1.9' } }, `What happened on Stellar this year, in ${YEAR_2026.length} short stories. Read one, answer one question, win a star. `, h('strong', { text: `${got}/${YEAR_2026.length} stars` })),
+      h('p', { class: 'intro-line' }, `What happened on Stellar this year, in ${YEAR_2026.length} short stories. Read one, answer one question, win a star. `, h('strong', { text: `${got}/${YEAR_2026.length} stars` })),
       grid),
   );
   (grid.querySelector('.mcard:not(.done)') as HTMLElement | null)?.focus();
@@ -46,7 +46,7 @@ export const milestoneScreen: Screen<{ id: string }> = (app, root, { id }) => {
     h('div', { class: 'sources' }, 'Sources: ', ...m.sources.flatMap((s, k) => [k ? ' · ' : '', h('a', { href: s, target: '_blank', rel: 'noopener', text: new URL(s).hostname.replace(/^www\./, '') })])),
     h('div', { class: 'row' }, quizBtn),
   )));
-  root.append(topBar(app, '2026 ON STELLAR', () => app.go({ name: 'year' })), stage);
+  root.append(topBar(app, '2026 on Stellar', () => app.go({ name: 'year' })), stage);
   quizBtn.addEventListener('click', async () => {
     app.sfx.tap();
     const ok = await quizPanel(stage, { ...m.quiz, why: `The answer: ${m.quiz.options[m.quiz.answer]}.` }, app, 'QUESTION');

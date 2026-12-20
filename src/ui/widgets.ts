@@ -3,30 +3,23 @@ import type { TxRunner } from '../game/tx';
 import { ERROR_TEXT } from '../game/tx';
 import { h, reducedMotion, shortKey, sleep } from './dom';
 
-const STAR_RECTS: [number, number, number, number][] = [
-  [4, 0, 1, 1], [3, 1, 3, 2], [0, 3, 9, 1], [1, 4, 7, 1], [2, 5, 5, 1], [2, 6, 2, 1], [5, 6, 2, 1], [1, 7, 2, 1], [6, 7, 2, 1],
-];
+const STAR_D = 'M12 2.6c.5 0 .9.3 1.1.7l2.3 4.7 5.1.8c1 .1 1.4 1.4.7 2.1l-3.7 3.6.9 5.1c.2 1-.9 1.7-1.8 1.3L12 18.5l-4.6 2.4c-.9.5-2-.3-1.8-1.3l.9-5.1-3.7-3.6c-.7-.7-.3-2 .7-2.1l5.1-.8 2.3-4.7c.2-.4.6-.7 1.1-.7z';
 
-/** Pixel star icon (outlined). */
+/** Rounded star icon. */
 export function starIcon(filled: boolean, cls = ''): SVGSVGElement {
   const ns = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(ns, 'svg');
-  svg.setAttribute('viewBox', '-1 -1 11 10');
-  svg.setAttribute('shape-rendering', 'crispEdges');
+  svg.setAttribute('viewBox', '0 0 24 24');
   svg.setAttribute('class', `pstar ${cls}`);
   svg.setAttribute('aria-hidden', 'true');
-  const d = (grow: number) => STAR_RECTS.map(([x, y, w, hh]) => `M${x - grow} ${y - grow}h${w + grow * 2}v${hh + grow * 2}h${-(w + grow * 2)}z`).join('');
-  const outline = document.createElementNS(ns, 'path');
-  outline.setAttribute('d', d(1));
-  outline.setAttribute('fill', '#3b2a4f');
-  const fill = document.createElementNS(ns, 'path');
-  fill.setAttribute('d', d(0));
-  fill.setAttribute('fill', filled ? '#ffb627' : '#f0dcc4');
-  svg.append(outline, fill);
+  const p = document.createElementNS(ns, 'path');
+  p.setAttribute('d', STAR_D);
+  p.setAttribute('fill', filled ? '#ffc94d' : 'rgba(61,50,86,0.12)');
+  svg.append(p);
   if (filled) {
     const hi = document.createElementNS(ns, 'path');
-    hi.setAttribute('d', 'M4 1h1v1h-1zM1 3h2v1h-2z');
-    hi.setAttribute('fill', '#fff1a8');
+    hi.setAttribute('d', 'M9.4 9.6l1.6-3.2c.2-.4.7-.3.7.1l-.3 3.3c0 .4-.4.6-.8.5l-1-.2c-.3-.1-.4-.3-.2-.5z');
+    hi.setAttribute('fill', '#fff3c4');
     svg.append(hi);
   }
   return svg;
@@ -109,15 +102,15 @@ export function overlay(parent: HTMLElement, ...children: (Node | string | null 
 
 /** 3-2-1-GO in the stage. */
 export async function countdown(stage: HTMLElement, sfx: Sfx, fast = false): Promise<void> {
-  const el = h('div', { class: 'overlay', style: { background: 'rgba(4,4,16,.35)' } });
-  const big = h('div', { style: { fontSize: '48px', color: 'var(--gold)', textShadow: '4px 4px 0 #000' } });
+  const el = h('div', { class: 'overlay', style: { background: 'rgba(255,226,214,.25)' } });
+  const big = h('div', { class: 'countdown' });
   el.append(big);
   stage.append(el);
   for (const s of ['3', '2', '1']) {
     big.textContent = s;
     big.style.animation = 'none';
     void big.offsetWidth;
-    big.style.animation = 'popIn .3s steps(4)';
+    big.style.animation = 'popIn .35s cubic-bezier(.3,.7,.4,1.5)';
     sfx.rune(0);
     await sleep(fast ? 30 : 520);
   }
@@ -137,7 +130,7 @@ export function txBar(stage: HTMLElement, runner: TxRunner, pending: string, don
   const render = () => {
     bar.hidden = runner.state === 'idle';
     bar.className = `txbar ${runner.state}`;
-    if (runner.state === 'pending') msg.textContent = `${pending} (Stellar testnet)`;
+    if (runner.state === 'pending') msg.textContent = `${pending} · Stellar testnet`;
     if (runner.state === 'done') {
       const hsh = getHash();
       msg.textContent = hsh ? `✓ ${done} tx ${shortKey(hsh, 5)}` : `✓ ${done}`;

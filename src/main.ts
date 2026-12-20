@@ -39,7 +39,7 @@ async function boot(): Promise<void> {
   const sfx = new Sfx(progress.muted);
   const { chain, name } = await makeChain();
   if (isE2E()) (window as unknown as { __soChain: Chain }).__soChain = chain;
-  await document.fonts?.load("10px 'Press Start 2P'").catch(() => undefined);
+  await Promise.all([document.fonts?.load("700 16px Nunito"), document.fonts?.load("600 16px Fredoka")]).catch(() => undefined);
 
   let cleanup: (() => void) | void;
   let screenEl: HTMLElement | null = null;
@@ -134,11 +134,11 @@ function settings(app: App): void {
 }
 
 function speakerSvg(on: boolean): string {
-  return `<svg viewBox="0 0 9 8" width="18" height="16" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 2h2v-1h1v-1h1v8h-1v-1h-1v-1h-2z"/>${on ? '<path fill="currentColor" d="M5 3h1v2h-1zM7 1h1v1h1v4h-1v1h-1v-1h1v-4h-1z"/>' : '<path fill="currentColor" d="M5 2h1v1h1v-1h1v1h-1v1h1v1h-1v-1h-1v1h-1v-1h1v-1h-1z"/>'}</svg>`;
+  return `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/>${on ? '<path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>' : '<path d="M16 9.5l5 5M21 9.5l-5 5"/>'}</svg>`;
 }
 
 function gearSvg(): string {
-  return '<svg viewBox="0 0 8 8" width="16" height="16" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M3 0h2v1h1v-1h1v1h-1v1h1v1h1v2h-1v1h-1v1h1v1h-1v-1h-1v1h-2v-1h-1v1h-1v-1h1v-1h-1v-1h-1v-2h1v-1h1v-1h-1v-1h1v1h1zM3 3v2h2v-2z"/></svg>';
+  return '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg>';
 }
 
 void boot();

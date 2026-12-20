@@ -46,5 +46,5 @@ export const avatarScreen: Screen<{ next?: Route }> = (app, root, { next }) => {
   const go = h('button', { class: 'btn big', text: next ? 'Launch!' : 'Done', 'data-test': 'avatar-done', style: { alignSelf: 'center', minWidth: '220px', marginTop: '8px' } });
   go.addEventListener('click', () => { app.sfx.select(); app.sky.warp(); app.go(next ?? { name: 'map' }); });
   renderHero();
-  root.append(topBar(app, 'CHOOSE HERO', () => app.go({ name: 'title' })), heroSlot, grid, go);
+  root.append(topBar(app, 'Choose your hero', () => app.go({ name: 'title' })), heroSlot, grid, go);
 };

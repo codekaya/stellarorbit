@@ -15,9 +15,9 @@ export const dojoScreen: Screen = (app, root) => {
   const p = app.progress;
   let alive = true;
   const scroll = h('div', { class: 'scroll' });
-  const stage = h('div', { class: 'stage', style: { flex: 'none', height: '170px', marginBottom: '12px', background: 'linear-gradient(#ffd9c7, #ffeedd)' } });
+  const stage = h('div', { class: 'stage', style: { flex: 'none', height: '190px', marginBottom: '14px', background: 'linear-gradient(#ffeee6, #ffd9cf)' } });
   stage.append(h('div', { class: 'actors', style: { bottom: '12px' } }, sprite(DOJO.npc, 4, 'npc'), sprite(p.avatar, 4, 'me')));
-  root.append(topBar(app, '6 · DOJO', () => app.go({ name: 'map' })), h('div', { style: { position: 'relative' } }, stage), scroll);
+  root.append(topBar(app, '6 · Dojo', () => app.go({ name: 'map' })), h('div', { style: { position: 'relative' } }, stage), scroll);
 
   let tab: PlanetId = 'birth';
   const tabs = h('div', { class: 'tabs', role: 'tablist' });
@@ -132,7 +132,7 @@ export const dojoScreen: Screen = (app, root) => {
 
 /** Renders a 600x315 share card PNG. */
 async function makeCard(avatar: string, stars: number, best: Partial<Record<PlanetId, number>>): Promise<Blob> {
-  await document.fonts.load("16px 'Press Start 2P'");
+  await document.fonts.load("600 22px Fredoka");
   const c = document.createElement('canvas');
   c.width = 600;
   c.height = 315;
@@ -154,16 +154,16 @@ async function makeCard(avatar: string, stars: number, best: Partial<Record<Plan
   const s = Math.floor(150 / ci.h);
   x.drawImage(img, 70 - (ci.w * s) / 2 + 40, 250 - ci.h * s, ci.w * s, ci.h * s);
   x.fillStyle = '#3b2a4f';
-  x.font = "22px 'Press Start 2P'";
+  x.font = "600 34px Fredoka";
   x.fillText('STELLAR ORBIT', 210, 60);
-  x.font = "12px 'Press Start 2P'";
+  x.font = "800 18px Nunito";
   x.fillStyle = '#ff8a3d';
   x.fillText(`${stars} STARS COLLECTED`, 210, 92);
   x.fillStyle = '#3b2a4f';
   PLANETS.forEach((id, i) => {
     x.fillText(`${PLANET_DEFS[id].name.toUpperCase().padEnd(7, ' ')} ${best[id] !== undefined ? fmtTime(best[id] as number) : '--'}`, 210, 130 + i * 26);
   });
-  x.font = "9px 'Press Start 2P'";
+  x.font = "700 14px Nunito";
   x.fillStyle = '#8a7a9c';
   x.fillText('learn Stellar by playing · testnet', 210, 290);
   return new Promise((r) => c.toBlob((b) => r(b as Blob), 'image/png'));

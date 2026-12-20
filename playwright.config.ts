@@ -6,7 +6,7 @@ export default defineConfig({
   fullyParallel: true,
   reporter: 'list',
   use: { baseURL: 'http://localhost:5174/stellarorbit/', testIdAttribute: 'data-test' },
-  webServer: { command: 'npx vite --port 5174 --strictPort', url: 'http://localhost:5174/stellarorbit/', reuseExistingServer: true },
+  webServer: { command: 'npx vite --port 5174 --strictPort --bypass-lock', url: 'http://localhost:5174/stellarorbit/', reuseExistingServer: true },
   projects: [
     { name: 'mobile', use: { viewport: { width: 390, height: 844 }, hasTouch: true } },
     { name: 'desktop', use: { viewport: { width: 1440, height: 900 } } },

@@ -88,7 +88,7 @@ export const bridge: MiniFactory = (ctx) => {
     route.push(c);
     app.sfx.hit();
     const p = pos.get(c);
-    if (p) parts.burst(p.x, p.y, ['#a0522d', '#d2864a'], 8, 1.2);
+    if (p) parts.burst(p.x, p.y, ['#c98a5a', '#ead0b0'], 8, 1.2);
     if (c === TO) {
       chosen = quotes.find((q) => fullRoute(q).join('>') === route.join('>')) ?? null;
       showChoice();
@@ -162,29 +162,53 @@ export const bridge: MiniFactory = (ctx) => {
   const drawPlank = (a: { x: number; y: number }, b: { x: number; y: number }, tier: number, built: boolean, t: number) => {
     const c = gc.ctx;
     const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy);
-    const n = Math.floor(len / 4);
-    const w = tier === 3 ? 5 : tier === 2 ? 3 : 2;
+    const n = Math.floor(len / 5);
+    const w = tier === 3 ? 7 : tier === 2 ? 5 : 3.5;
+    const ang = Math.atan2(dy, dx);
+    // rope
+    c.strokeStyle = 'rgba(143,90,60,0.5)';
+    c.lineWidth = 0.7;
+    for (const side of [-1, 1]) {
+      c.beginPath();
+      c.moveTo(a.x + Math.sin(ang) * side * w * 0.5, a.y - Math.cos(ang) * side * w * 0.5);
+      c.quadraticCurveTo((a.x + b.x) / 2, (a.y + b.y) / 2 + 3, b.x + Math.sin(ang) * side * w * 0.5, b.y - Math.cos(ang) * side * w * 0.5);
+      c.stroke();
+    }
     for (let i = 1; i < n; i++) {
       if (tier === 1 && i % 3 === 0) continue; // missing planks
-      const x = a.x + (dx * i) / n, y = a.y + (dy * i) / n + Math.sin(t / 400 + i) * (built ? 0 : 0.6);
-      c.fillStyle = '#3b2a4f';
-      c.fillRect(Math.round(x) - 1, Math.round(y) - Math.ceil(w / 2) - 1, 4, w + 2);
-      c.fillStyle = built ? '#ffb627' : tier === 3 ? '#c27a3e' : tier === 2 ? '#d29a63' : '#e3c39a';
-      c.fillRect(Math.round(x), Math.round(y) - Math.ceil(w / 2), 2, w);
+      const f = i / n;
+      const sag = Math.sin(f * Math.PI) * 3 + (built ? 0 : Math.sin(t / 500 + i) * 0.4);
+      const x = a.x + dx * f, y = a.y + dy * f + sag;
+      c.save();
+      c.translate(x, y);
+      c.rotate(ang);
+      c.fillStyle = built ? '#ffc94d' : tier === 3 ? '#c98a5a' : tier === 2 ? '#dcab7f' : '#ead0b0';
+      c.beginPath();
+      c.roundRect(-1.6, -w / 2, 3.2, w, 1);
+      c.fill();
+      c.restore();
     }
   };
 
   const stop = loop((dt, t) => {
     const { W, H } = gc;
     const c = gc.ctx;
-    // sea
-    c.fillStyle = '#9fd8ef';
+    // calm sea (Islanders-like)
+    const sea = c.createLinearGradient(0, 0, 0, H);
+    sea.addColorStop(0, '#bfeaf0');
+    sea.addColorStop(1, '#8fd3e0');
+    c.fillStyle = sea;
     c.fillRect(0, 0, W, H);
-    for (let y = 2; y < H; y += 6) {
-      for (let x = ((y * 7) % 12) - 12; x < W; x += 12) {
-        const o = ctx.reduced ? 0 : Math.round(Math.sin(t / 500 + y) * 2);
-        c.fillStyle = (y / 6) % 2 ? '#c4ecf8' : '#7cc4e4';
-        c.fillRect(x + o, y, 4, 1);
+    c.strokeStyle = 'rgba(255,255,255,0.55)';
+    c.lineWidth = 0.8;
+    c.lineCap = 'round';
+    for (let y = 8; y < H; y += 14) {
+      for (let x = ((y * 7) % 40) - 40; x < W; x += 40) {
+        const o = ctx.reduced ? 0 : Math.sin(t / 900 + y) * 3;
+        c.beginPath();
+        c.moveTo(x + o, y);
+        c.quadraticCurveTo(x + o + 4, y - 2, x + o + 8, y);
+        c.stroke();
       }
     }
     // planks per quote route
@@ -202,7 +226,7 @@ export const bridge: MiniFactory = (ctx) => {
       const pa = pos.get(a), pb = pos.get(b);
       if (pa && pb) drawPlank(pa, pb, tier, builtSet.has(k), t);
     }
-    if (!quotes.length) gc.text('surveying the sea…', W / 2, H * 0.85, '#3b2a4f', 6);
+    if (!quotes.length) gc.text('surveying the sea…', W / 2, H * 0.85, '#3d3256', 14);
     // avatar
     if (walking) {
       const cap = res ? 1 : 0.82;
@@ -210,7 +234,7 @@ export const bridge: MiniFactory = (ctx) => {
       const p = pointAt(walkS);
       const hop = ctx.reduced ? 0 : Math.abs(Math.sin(t / 90)) * 2;
       gc.drawChar(app.progress.avatar, p.x, p.y - 2 - hop, false, 1);
-      if (!res && walkS >= 0.82) gc.text('the DEX is matching offers…', W / 2, H * 0.12, '#3b2a4f', 6);
+      if (!res && walkS >= 0.82) gc.text('the exchange is matching offers…', W / 2, H * 0.14, '#3d3256', 14);
       if (res && walkS >= 1 && !finished) finish();
     } else {
       const p = pos.get(FROM);
@@ -226,7 +250,7 @@ export const bridge: MiniFactory = (ctx) => {
     finished = true;
     const g = pos.get(TO);
     if (g) {
-      parts.burst(g.x, g.y - 10, ['#ffb627', '#3fbf7f', '#fff'], 40, 2.4);
+      parts.burst(g.x, g.y - 10, ['#ffc94d', '#5cc99a', '#ffffff'], 40, 2.4);
       const css = gc.toCss(g.x, g.y - 30);
       popText(stage, `+${Number(chosen?.destAmount ?? 0).toFixed(2)} USDC`, css.x, css.y, 'good');
     }
