@@ -1,6 +1,6 @@
 import {
   Account, Asset, Contract, Horizon, Keypair, NotFoundError, Operation, StrKey,
-  TransactionBuilder, TransactionFailedError, nativeToScVal, rpc, scValToNative, type xdr,
+  TransactionBuilder, TransactionFailedError, type Transaction, nativeToScVal, rpc, scValToNative, type xdr,
 } from '@stellar/stellar-sdk';
 import { contractId, horizonUrl, issuers, networkPassphrase, rpcUrl } from './config';
 import {
@@ -115,13 +115,29 @@ async function routes(from: string, to: string, amount: string) {
   return mapQuotes(from, to, paths.records);
 }
 
+function savedPlayer(): Keypair | null {
+  const saved = localStorage.getItem(secretKey);
+  return saved && StrKey.isValidEd25519SecretSeed(saved) ? Keypair.fromSecret(saved) : null;
+}
+
+async function sendSoroban(tx: Transaction, key: Keypair) {
+  // require_auth() uses source-account credentials. The envelope signature authorizes both.
+  tx.sign(key);
+  const sent = await soroban.sendTransaction(tx);
+  if (sent.status === 'TRY_AGAIN_LATER') throw fail('network');
+  if (sent.status === 'ERROR') throw new Error(sent.errorResult?.result.type);
+  const done = await soroban.pollTransaction(sent.hash, { attempts: 30, sleepStrategy: () => 1000 });
+  if (done.status === 'NOT_FOUND') throw fail('network');
+  if (done.status !== 'SUCCESS') throw new Error(done.resultXdr.result.type);
+  return result(sent.hash);
+}
+
 export class StellarChain implements Chain {
   private key: Keypair | null = null;
 
   constructor() {
     try {
-      const saved = localStorage.getItem(secretKey);
-      if (saved && StrKey.isValidEd25519SecretSeed(saved)) this.key = Keypair.fromSecret(saved);
+      this.key = savedPlayer();
     } catch {
       // Storage may be disabled. Report that during onboarding.
     }
@@ -137,8 +153,8 @@ export class StellarChain implements Chain {
   async ensureAccount() {
     if (this.key) return { publicKey: this.key.publicKey(), created: false };
     try {
-      const saved = localStorage.getItem(secretKey);
-      const key = saved ? Keypair.fromSecret(saved) : Keypair.random();
+      const saved = savedPlayer();
+      const key = saved ?? Keypair.random();
       if (!saved) localStorage.setItem(secretKey, key.secret());
       this.key = key;
       return { publicKey: key.publicKey(), created: !saved };
@@ -153,9 +169,13 @@ export class StellarChain implements Chain {
       if (!await lookup(address)) {
         const response = await fetch('https://friendbot.stellar.org/?addr=' + address, { signal: AbortSignal.timeout(60000) });
         if (response.status === 429 || response.status >= 500) throw fail('friendbot');
-        // A concurrent tab may already have funded this account.
-        if (!response.ok && !await lookup(address)) throw fail('friendbot');
-        await response.text();
+        if (response.ok) {
+          const body = await response.json().catch(() => null);
+          if (typeof body?.hash === 'string' && /^[a-f0-9]{64}$/i.test(body.hash)) return result(body.hash);
+        } else if (!await lookup(address)) {
+          // A concurrent tab may already have funded this account.
+          throw fail('friendbot');
+        }
       }
       const { records } = await horizon.operations().forAccount(address).order('asc').limit(1).call();
       if (!records[0]) throw fail('network');
@@ -245,16 +265,14 @@ export class StellarChain implements Chain {
       }
       const merge = Operation.accountMerge({ source, destination });
       let recipient = await lookup(destination);
-      // Two accounts need 1 XLM each, plus the two operation fees, until the merge.
-      const native = account.balances.find(b => b.asset_type === 'native');
-      if (!recipient && Number(native?.balance) < 2.0002) {
+      if (!recipient) {
+        // Creating the player from the gift would permanently forfeit their Friendbot funding.
+        // Leave the gift unspent on failure so the player can retry.
         await this.fundWithFriendbot();
         recipient = await horizon.loadAccount(destination);
       }
       try {
-        if (recipient) return await submit(recipient, [player, gift], merge);
-        // A new player can open a gift before FUEL. Create and merge atomically.
-        return await submit(account, [gift], Operation.createAccount({ destination, startingBalance: '1' }), merge);
+        return await submit(recipient, [player, gift], merge);
       } catch (error) {
         // Another recipient may have merged it between the initial lookup and submission.
         if (error instanceof TransactionFailedError && !await lookup(source)) throw fail('gift_claimed');
@@ -277,25 +295,27 @@ export class StellarChain implements Chain {
 
   submitScore(planet: PlanetId, ms: number) {
     return guarded(async () => {
-      if (!Number.isInteger(ms) || ms < 0 || ms > 0xffffffff) throw fail('contract');
+      if (!Number.isFinite(ms) || ms < 0 || Math.round(ms) > 0xffffffff) throw fail('contract');
       const key = this.player();
-      const account = await soroban.getAccount(key.publicKey());
-      const raw = new TransactionBuilder(account, options)
-        .addOperation(board.call('submit', nativeToScVal(key.publicKey(), { type: 'address' }),
-          nativeToScVal(planet, { type: 'symbol' }), nativeToScVal(ms, { type: 'u32' })))
-        .setTimeout(90).build();
-      const simulation = await soroban.simulateTransaction(raw);
-      if (!rpc.Api.isSimulationSuccess(simulation)) throw fail('contract');
-      const tx = rpc.assembleTransaction(raw, simulation).build();
-      // require_auth() uses source-account credentials. The envelope signature authorizes both.
-      tx.sign(key);
-      const sent = await soroban.sendTransaction(tx);
-      if (sent.status === 'TRY_AGAIN_LATER') throw fail('network');
-      if (sent.status === 'ERROR') throw new Error(sent.errorResult?.result.type);
-      const done = await soroban.pollTransaction(sent.hash, { attempts: 30, sleepStrategy: () => 1000 });
-      if (done.status === 'NOT_FOUND') throw fail('network');
-      if (done.status !== 'SUCCESS') throw new Error(done.resultXdr.result.type);
-      return result(sent.hash);
+      const op = board.call('submit', nativeToScVal(key.publicKey(), { type: 'address' }),
+        nativeToScVal(planet, { type: 'symbol' }), nativeToScVal(Math.round(ms), { type: 'u32' }));
+      const build = async () => new TransactionBuilder(await soroban.getAccount(key.publicKey()), options)
+        .addOperation(op).setTimeout(90).build();
+
+      let raw = await build();
+      let simulation = await soroban.simulateTransaction(raw);
+      if (rpc.Api.isSimulationRestore(simulation)) {
+        // Restore has its own fee and sequence number. Simulate it, confirm it, then
+        // rebuild the score submission with a fresh sequence and footprint.
+        const restore = new TransactionBuilder(await soroban.getAccount(key.publicKey()), options)
+          .setSorobanData(simulation.restorePreamble.transactionData.build())
+          .addOperation(Operation.restoreFootprint({})).setTimeout(90).build();
+        await sendSoroban(await soroban.prepareTransaction(restore), key);
+        raw = await build();
+        simulation = await soroban.simulateTransaction(raw);
+      }
+      if (!rpc.Api.isSimulationSuccess(simulation) || rpc.Api.isSimulationRestore(simulation)) throw fail('contract');
+      return sendSoroban(rpc.assembleTransaction(raw, simulation).build(), key);
     }, 'contract');
   }
 
