@@ -2,7 +2,10 @@ import { ChainError, type Chain, type ChainErrorKind, type TxResult } from '../c
 import { award, starsFor } from '../game/progress';
 import type { Lesson, MinigameResult, Progress, Resume } from '../game/types';
 import type { World } from '../world/api';
-import { mount, type GameContext } from './minigames/donen-yol';
+import type { GameContext } from './minigames/donen-yol';
+import { games } from './minigames';
+import { chainAction } from './actions';
+import { proofCard } from './proof';
 import './lesson.css';
 
 export function begin(p: Progress, lesson: Lesson, direct = false): Resume {
@@ -37,6 +40,12 @@ export async function runAction(p: Progress, r: Resume, action: Action, save: ()
   running.set(r, work);
   try { await work; } finally { running.delete(r); }
 }
+
+const pendingText: Partial<Record<NonNullable<Lesson['chainAction']>, string>> = {
+  ensureAccount: 'Preparing your keys…',
+  fundWithFriendbot: 'Friendbot is filling your pocket…',
+  addTrustline: 'Opening a trustline…',
+};
 
 const errors: Record<ChainErrorKind, string> = {
   network: 'The gate is out of reach. Check your connection and allow browser storage.',
@@ -110,6 +119,10 @@ export function runLesson(el: HTMLElement, p: Progress, lesson: Lesson, ctx: Run
         chain ??= await ctx.getChain();
         if (signal.aborted) return;
         if (r.step === 'minigame') {
+          const load = games[lesson.minigame.id];
+          if (!load) throw new Error('Unknown game ' + lesson.minigame.id);
+          const { mount } = await load();
+          if (signal.aborted) return;
           const result = await mount(el, lesson.minigame, { ...ctx, chain });
           if (signal.aborted) return;
           gameOver(r, lesson, result);
@@ -119,29 +132,22 @@ export function runLesson(el: HTMLElement, p: Progress, lesson: Lesson, ctx: Run
           const wait = document.createElement('div');
           wait.className = 'pending panel';
           wait.setAttribute('role','status');
-          wait.textContent = 'Preparing your keys…';
+          wait.textContent = pendingText[lesson.chainAction!] ?? 'Writing to the ledger…';
           el.append(wait);
-          await runAction(p, r, async () => {
-            if (lesson.chainAction !== 'ensureAccount') throw new Error('Unknown chain action');
-            await chain.ensureAccount();
-          }, save);
+          const action = chainAction(lesson.chainAction!);
+          await runAction(p, r, () => action(chain, r.result!), save);
           if (signal.aborted) return;
         }
         if (r.step === 'proof') {
           world.setPaused(false);
           el.dataset.step = r.step;
-          const address = chain.publicKey();
-          if (!address) {
+          if (lesson.chainAction === 'ensureAccount' && !chain.publicKey()) {
             r.step = 'chain';
             save();
             throw new ChainError('network', 'No browser key');
           }
-          const box = card(ctx.mock ? 'Mock · Public key' : 'Testnet · Public key', 'Your Stellar address');
-          const code = document.createElement('code');
-          code.textContent = address;
-          box.append(code);
-          box.insertAdjacentHTML('beforeend', `<p>${lesson.proof}</p>
-            <a href="${lesson.sources[0]}" target="_blank" rel="noopener noreferrer">Stellar docs ↗</a>`);
+          const box = card('', '');
+          proofCard(box, lesson, r, chain, ctx.mock);
           box.append(button('Take quiz', () => next('quiz')));
         }
       } catch (error) {

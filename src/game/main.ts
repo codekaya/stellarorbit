@@ -1,5 +1,5 @@
 import type { Chain } from '../chain/types';
-import type { View } from './types';
+import type { LessonId, View } from './types';
 import { LESSON_META, setUnlockAll } from './chapters';
 import { FakeWorld } from './fake-world';
 import { load, save } from './progress';
@@ -60,7 +60,9 @@ async function display(direct = false) {
   const { signal } = controller;
   if (testing) delete window.__so;
   if (el.querySelector('[data-step=stars]') && p.resume?.step === 'stars') p.resume = null;
-  let view = accessible(parseRoute(location.hash) ?? {screen:'title'}, p);
+  const parsed = parseRoute(location.hash) ?? {screen:'title'};
+  // A direct `?lesson=` link opens its game even before the map unlocks it.
+  let view = direct ? parsed : accessible(parsed, p);
   if ((view.screen === 'lesson' && !lessons[view.id]) ||
       ['settings','dojo','timeline'].includes(view.screen)) view = {screen:'galaxy'};
   if (location.hash && route(view) !== location.hash) history.replaceState(null, '', route(view));
@@ -107,7 +109,8 @@ async function display(direct = false) {
   }
 }
 
-const direct = !location.hash && params.get('lesson') === 'c1-keys';
-if (direct) history.replaceState(null, '', route({screen:'lesson',id:'c1-keys'}));
+const directId = params.get('lesson') as LessonId | null;
+const direct = !location.hash && !!directId && Object.hasOwn(lessons, directId);
+if (direct) history.replaceState(null, '', route({screen:'lesson',id:directId!}));
 window.addEventListener('hashchange', () => void display());
 void display(direct);
