@@ -24,3 +24,16 @@ export function giftShare(box: HTMLElement, link: string | undefined) {
   const share = block.querySelector<HTMLButtonElement>('.share');
   if (share) share.onclick = () => { void navigator.share({ title: 'A Stellar gift for you', url: link }).catch(() => {}); };
 }
+
+// The c1-contracts proof card names the board and time that were submitted.
+import { fastestBoard } from './actions';
+import type { Progress } from '../game/types';
+
+export function boardNote(box: HTMLElement, p: Progress) {
+  const best = fastestBoard(p);
+  if (!best) return;
+  const note = document.createElement('p');
+  note.className = 'gift-note';
+  note.textContent = `Your best ${(best.ms / 1000).toFixed(1)} s from ${best.title} is now on its Soroban leaderboard.`;
+  box.querySelector('h1')?.after(note);
+}

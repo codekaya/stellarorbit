@@ -9,5 +9,6 @@ export const games: Partial<Record<MinigameId, () => Promise<{ mount: Mount }>>>
   'rezerv-butce': () => import('./rezerv-butce'),
   'kur-koprusu': () => import('./kur-koprusu'),
   'sise-mesaj': () => import('./sise-mesaj'),
+  'kontrat-tamiri': () => import('./kontrat-tamiri'),
   'yeter-cogunluk': () => import('./yeter-cogunluk'),
 };

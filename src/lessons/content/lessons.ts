@@ -155,3 +155,33 @@ export const gifts: Lesson = {
   timelineEventIds: [],
 };
 lessons[gifts.id] = gifts;
+
+export const contracts: Lesson = {
+  id: 'c1-contracts',
+  ...LESSON_META['c1-contracts'],
+  dialogue: [
+    'Quill. I keep the scores. Well, a contract keeps them, I just sweep up after it.',
+    'Soroban is Stellar’s smart-contract platform. Contracts are usually Rust, compiled to WebAssembly.',
+    'This game’s leaderboard is one of them, and someone scrambled its blocks overnight.',
+    'Put them back in order. Mallory will try to post fake times, so test it like she would.',
+    'Fix it, and your fastest Chapter 1 time goes on the real testnet board.',
+  ],
+  minigame: {
+    id: 'kontrat-tamiri', variant: 'base', rounds: 3, goodScore: 2300, params: {},
+    prompt: 'Order the contract blocks so honest scores are saved and attacks bounce off.',
+  },
+  chainAction: 'submitScore',
+  proof: 'Your score went through the same checks you just repaired: your signature first, then only a better time is saved.',
+  quiz: {
+    q: 'What is Soroban?',
+    options: ['A wallet app', 'Stellar’s smart-contract platform', 'A validator in Lisbon'],
+    answer: 1,
+    why: 'Soroban runs smart contracts on Stellar. They are usually written in Rust and compiled to WebAssembly.',
+  },
+  sources: [
+    'https://developers.stellar.org/docs/build/smart-contracts/overview',
+    'https://dorahacks.io/hackathon/stellar-hacks-full-orbit',
+  ],
+  timelineEventIds: ['12-10-full-orbit'],
+};
+lessons[contracts.id] = contracts;
