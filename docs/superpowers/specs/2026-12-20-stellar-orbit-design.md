@@ -1,3 +1,5 @@
+> Superseded by v2 for structure and visuals: `2026-12-20-stellar-orbit-v2-design.md`. The Chain contract and the testnet / no-backend rules below still apply.
+
 # Stellar Orbit — design (approved by Yusuf 2026-12-20)
 
 ## Intent

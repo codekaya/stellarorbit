@@ -1,30 +1,28 @@
 # STATE
 
 ## Şu an
-- Plan: `docs/superpowers/plans/2026-12-20-stellar-orbit.md`. 2026 içeriği: `docs/content/stellar-2026.md` (14 doğrulanmış kart; "%253 büyüme" kullanılmaz).
-- T1 (`t1-chain`) bitti ve main'e birleşti: agy review'dan geçti (`docs/reviews/t1-chain-agy.md`; 2 hata + 3 not düzeltildi), canlı testnet akışı geçti.
-- T2 (`t2-game`, worktree `../stellarorbit-t2`): oynanabilir tam akış + pastel stil denemesi var. Yusuf stili beğenmedi ("seçtiğim referanslara benzememiş"); Yusuf'un verdiği karakterleri kullanmak zorunda değiliz.
-- Canlı önizleme: https://vps.tail151d86.ts.net:8445/stellarorbit/?chain=mock (vite dev, t2 worktree, port 5180; tailscale serve 8445).
+- v2 tasarım: `docs/superpowers/specs/2026-12-20-stellar-orbit-v2-design.md`. Plan: `docs/superpowers/plans/2026-12-20-stellar-orbit-v2.md`. Görevler: `docs/tasks/w1-world3d.md`, `docs/tasks/w2-lessons.md`.
+- İçerik: `docs/content/stellar-2026.md` (14 kart) + `docs/content/stellar-2026-timeline.md` (73 olay).
+- T1 (`t1-chain`) main'de, testnet'te çalışıyor. `t2-game` görseli reddedildi; yalnız progress/sfx/tx/e2e mantığı taşınabilir.
 
-## Kararlar
-- Yörünge (Orbit) konsepti.
-- Arka uç yok: Vite + TS statik site, GitHub Pages.
-- Anahtar tarayıcıda; passkey 29 Aralık sürümüne (Full Orbit).
-- Oyun dili İngilizce. Repo public.
-- Ünlü/telifli karakterler kullanılmaz.
-- Köprü XLM'den başlar (oyuncuya TRY vermek ihraççı sırrı gerektirirdi; sır tarayıcıya girmez).
-- Raven MCP OAuth ile bağlandı (token scratchpad'de, repoda değil).
-- Tasarım referansı: Unpacking, Monument Valley 2, Islanders; ağır piksel istenmedi.
+## Kararlar (Yusuf, 2026-12-20)
+- Müfredat onaylı: 4 bölüm, 25 ders + Final (Meridian Lisbon), 73 olaylık 2026 zaman çizelgesi.
+- Görsel: Monument Valley 2, gerçek 3D derinlik (three.js, ortografik izometrik kamera, düz pastel). Piksel yok; arkadaşın karakterleri kullanılmıyor.
+- Mini oyunlar: ilk set çocukça bulundu; 17 yetişkin seviyesi şablonun hepsi seçildi (30-90 sn, 2-3 tur, kaybetme + skor, tıkla-geç yok). Ders eşlemesi spec'te.
+- Kodu Codex (GPT-6.3 Astra) yazar; her plan ve kod değişikliğini agy review eder (yedek Claude).
+- UI vekil çıtası: fits:true ve puan ≥ 8.
+- Çalışma geri bildirimle: her görevde DUR-BEKLE kontrol noktaları; ajan onay mesajı olmadan sonrakine geçmez.
+- Eski kararlar geçerli: arka uç yok, testnet, anahtar tarayıcıda, İngilizce, repo public, telifli karakter yok, köprü XLM'den başlar.
 
 ## Sıradaki
-1. Yeni görsel yön: superpowers brainstorming görsel arkadaşıyla (mockup) Yusuf'la belirlenecek.
-2. Onaydan sonra T2 yeni yöne çevrilecek.
-3. T2 agy review + vekil (fits:true, puan ≥8) → birleşme.
-4. GitHub Pages yayını.
-5. README + video senaryosu + iki teslim metni.
-6. Teslim: 05:59 TR (02:59 UTC, 2026-12-21).
+1. agy plan review (spec + plan + iki görev dosyası).
+2. W0 sözleşme (orkestratör, main): types/chapters/api, main.ts, index.html iskeleti, fontlar, bağımlılıklar, playwright config; AGENTS.md tasarım çıtasını v2'ye güncelle.
+3. W1 + W2 paralel (Codex, ayrı worktree), kontrol noktası kontrol noktası.
+4. W3 entegrasyon + GitHub Pages + README + teslim (Build Your Bridge 2026-12-21 02:59 UTC).
 
 ## Açık sorunlar
+- Final süresi Soroban'a yazılacaksa `PlanetId` (donmuş) genişlemeli; karar orkestratörde.
+- AGENTS.md hâlâ piksel karakter kuralını yazıyor (W0'da düzeltilecek).
 - Yusuf'un Passport'ta GitHub bağlantısı ve takımı yok (teslim için şart).
 - Full Orbit çift teslim kuralı doğrulanmadı.
 - İlk commit geçmişinde araştırma notları duruyor; geçmiş yeniden yazımı Yusuf'a soruldu.
