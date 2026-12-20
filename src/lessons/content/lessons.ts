@@ -85,10 +85,40 @@ export const ledgers: Lesson = {
   timelineEventIds: ['07-16-tier1-validators'],
 };
 
+export const assets: Lesson = {
+  id: 'c1-assets',
+  ...LESSON_META['c1-assets'],
+  dialogue: [
+    'Anyone can issue a token on Stellar: a dollar, a bond, a game coin. Even one called USDC.',
+    'So a token is two things: its code and its issuer. The issuer is the account that created it.',
+    'You only hold a token after you add a trustline, a line that says: I trust this issuer.',
+    'Real USDC matters. Since May 19, Circle\'s CCTP moves it between Stellar and 20+ other chains.',
+    'Today ships bring "USDC" to my port. Check each issuer against the board. Let only the real one in.',
+  ],
+  minigame: {
+    id: 'gumruk', variant: 'base', rounds: 3, goodScore: 2500, params: {},
+    prompt: 'Let in only the real Orbit Dollar. Check issuer, domain and stellar.toml.',
+  },
+  chainAction: 'addTrustline',
+  proof: 'You added a trustline to the issuer you checked. Your account can now hold that token, and no look-alike.',
+  quiz: {
+    q: 'Two tokens are both called USDC. What tells them apart?',
+    options: ['Their colour', 'Their issuer', 'Their price'],
+    answer: 1,
+    why: 'An asset is a code plus an issuer. Same code, different issuer: a different token.',
+  },
+  sources: [
+    'https://developers.stellar.org/docs/learn/fundamentals/stellar-data-structures/assets',
+    'https://stellar.org/blog/foundation-news/circle-cctp-is-live-on-stellar',
+  ],
+  timelineEventIds: ['05-19-cctp'],
+};
+
 export const lessons: Partial<Record<LessonId, Lesson>> = {
   [keys.id]: keys,
   [lumens.id]: lumens,
   [ledgers.id]: ledgers,
+  [assets.id]: assets,
 };
 
 export const dex: Lesson = {

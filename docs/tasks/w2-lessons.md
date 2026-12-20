@@ -69,12 +69,21 @@ At each checkpoint: run that checkpoint's gate line (not the full `Kabul`, excep
 Branch `w2-lessons` pushed. Update `## Durum` with screenshot paths, test counts and known gaps. Report with `hc send t8g 'w2: …'`.
 
 ## Durum
-Checkpoint 1 hazır, onay bekliyor (Claude devraldı, Codex WIP 7cd9fa5 üstüne).
+Checkpoint 1 onaylandı (orkestratör onayı; agy review düzeltmeleri yapıldı). Claude devraldı, Codex WIP 7cd9fa5 üstüne.
 - Oynanış: `http://127.0.0.1:5181/stellarorbit/?lesson=c1-keys&chain=mock` doğrudan mini oyunu açar; tam ders: `?chain=mock#/lesson/c1-keys` (diyalog → donen-yol 3 tur → ensureAccount → kanıt → quiz → yıldız).
 - Testler: 49 geçti, 1 atlandı (canlı). Yeni: `src/game/progress.test.ts`, `src/lessons/runner.test.ts`, `src/lessons/minigames/path.test.ts`.
 - Playwright ile 390 ve 1440'ta uçtan uca oynandı (halkalar çözüldü, seçim kartları yanıtlandı), konsol hatası yok; kusursuz bot oyunu ~30-37 sn.
 - Ekran görüntüleri: `/tmp/stellarorbit-shots/w2/<mobile|desktop>-c1-keys-<dialogue|game-r1|game-choice|game-fail|game-r1-win|game-r3|proof|quiz|stars>.png`.
 - Bilinen boşluklar: sfx boş (no-op), testnet akışı tarayıcıda denenmedi (yalnız mock), e2e ve reload-resume CP3'te.
+
+Checkpoint 2 (Claude'un payı) hazır.
+- Yapıldı ve push edildi: `rezerv-butce` (c1-lumens, fundWithFriendbot), `yeter-cogunluk` base (c1-ledgers, canlı Horizon ledger zili, mock 5 sn, 12 sn sonra "(offline)" yedek; çevrimdışı sentetik numaralar kanıta yazılmaz), `gumruk` base (c1-assets, trustOptions'tan gerçek seçenekle addTrustline). Üçünün ders içeriği `src/lessons/content/lessons.ts`'de.
+- Ortak altyapı: `src/lessons/minigames/index.ts` (oyun kaydı), `src/lessons/actions.ts` (zincir eylemleri), `src/lessons/proof.ts` (tx / ledger / açık anahtar kanıt kartı, tüm kaynaklar), `src/lessons/minigames/frame.ts` (ortak oyun çerçevesi), `src/lessons/minigames/coach.ts` + `coach.css` (Yusuf isteği: 3 adımlı canlı çizimli "How to play" + 10 sn hareketsizlik / yanlış hamlede tek satır ipucu; Dönen Yol dahil tüm oyunlarda; somut tur hedefleri).
+- agy CP1 review (ana repoda `docs/reviews/w2-agy.md`) Ö1-Ö5 + 3 küçük not düzeltildi; ilerleme anahtarı `so.v2.progress` (mock: `so.v2.progress.mock`, orkestratör onayladı). Mobil oyun başlıkları uzunluğa göre küçülüyor.
+- Doğrulama: typecheck + 72 test (1 canlı atlandı) + build geçti; Playwright ile 390 ve 1440'ta oynandı, konsol hatası yok.
+- Ekran görüntüleri: `/tmp/stellarorbit-shots/w2/<mobile|desktop>-<c1-lumens|c1-ledgers|c1-assets>-<howto|game-r1|game-r3|game-fail|proof|quiz|stars|dialogue>.png` ve `*-hint.png`.
+- Oynanış: `http://127.0.0.1:5181/stellarorbit/?lesson=<id>&chain=mock` doğrudan oyunu açar.
+- Bilinen boşluklar: rezerv-butce r2'de plan "4 yeni parça + 1 eski teklif" olarak yorumlandı (spec "5 parça, 4 sığar"); sfx hâlâ boş; testnet akışı tarayıcıda denenmedi; kur-koprusu, sise-mesaj, kontrat-tamiri paralel ajanda (w2b-games).
 
 ## Sorular
 -
