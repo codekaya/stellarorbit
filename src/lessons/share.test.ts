@@ -30,6 +30,8 @@ describe('Share on X', () => {
       'og:image:width" content="1200', 'og:image:height" content="630', 'twitter:card" content="summary_large_image']) {
       expect(html).toContain(tag);
     }
+    // An icon in the page itself: no request to /favicon.ico, which 404s on GitHub Pages.
+    expect(html).toMatch(/<link rel="icon" href="data:image\/svg\+xml,/);
     const png = readFileSync('public/og.png');
     expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
   });

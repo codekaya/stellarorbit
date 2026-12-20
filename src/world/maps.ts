@@ -103,7 +103,9 @@ export function mapView(el: HTMLElement, camera: OrthographicCamera, chapter: Ch
   // change size (resize, focus, fonts arriving), never on every move frame.
   function measure() {
     labels.forEach((button,i) => {
-      const expanded = current === i || button === document.activeElement;
+      // Only keyboard focus opens a compact label: a tap that grew it would move it
+      // out from under the finger before the click lands.
+      const expanded = current === i || (button === document.activeElement && button.matches(':focus-visible'));
       button.classList.toggle('compact',!!chapter && (portrait || short) && !expanded);
     });
     sizes = [...labels,...(timeline ? [timeline] : [])]
@@ -133,13 +135,17 @@ export function mapView(el: HTMLElement, camera: OrthographicCamera, chapter: Ch
         else y += (festival ? 3.1 : 2.67)*camera.zoom + size.h/2;
         if (festival && timeline) {
           // Short screens put the Timeline tag beside the festival tag.
-          if (short) {
+          if (short || (portrait && h < 720)) {
             x -= sizes[5].w/2 + 4;
             place(timeline,x+size.w/2+sizes[5].w/2+8,y);
           } else place(timeline,x,y+size.h/2+sizes[5].h/2+6);
         }
       }
       const edge = size.w/2+6;
+      // Portrait galaxy: each chapter tag keeps to its own half, so the two in a row never meet.
+      if (!chapter && portrait && i < 4) {
+        x = x < w/2 ? Math.min(x, w/2 - 4 - size.w/2) : Math.max(x, w/2 + 4 + size.w/2);
+      }
       place(button,Math.min(w-edge,Math.max(edge,x)),y);
     });
   }
@@ -199,8 +205,11 @@ export function mapView(el: HTMLElement, camera: OrthographicCamera, chapter: Ch
     const halfH = Math.max(-box.min.y,box.max.y) + .25;
     const pad = chapter ? (portrait ? 0 : 124) : (portrait ? 32 : 82);
     const free = height - Math.min(height*.28,portrait && chapter ? 177 : 195);
-    let zoom = Math.min((width-pad)/(2*halfW),free/(2*halfH));
-    let pan = 0;
+    // Portrait galaxy: the Dojo and Settings buttons sit under the lower labels, so
+    // the islands are fitted above a strip kept for them.
+    const foot = !chapter && portrait ? 72 : 0;
+    let zoom = Math.min((width-pad)/(2*halfW),(free-foot)/(2*halfH));
+    let pan = -foot/2/zoom;
     if (chapter && !portrait) {
       // Desktop zigzag: labels sit above the upper row and below the lower
       // row, so fit the content band between the header and the bottom edge.
