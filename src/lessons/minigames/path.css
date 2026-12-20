@@ -73,7 +73,8 @@
 }
 .walk span { font-size: 22px }
 .walk:disabled { background: #ece1d4; color: #79645c; opacity: 1; box-shadow: none }
-.answers button { display: flex; gap: 8px; align-items: center; padding: 10px 12px }
+.answers { width: 100% }
+.answers button { display: flex; gap: 8px; align-items: center; justify-content: center; padding: 10px 16px; white-space: nowrap }
 .answers small { font-size: 13px; font-weight: 900; color: #92533d }
 @media (max-width: 640px) {
   .path-game { padding: max(36px,env(safe-area-inset-top)) 0 max(24px,env(safe-area-inset-bottom)) }
@@ -87,7 +88,7 @@
   .turns [data-select] { width: clamp(36px,11vw,44px); height: clamp(36px,11vw,44px); min-height: 0 }
   .gesture { font-size: 14px }
   .answers { gap: 8px }
-  .answers button { font-size: 15px; padding: 8px 10px; min-height: 58px; flex: 1 }
+  .answers button { font-size: 15px; padding: 8px 10px; min-height: 52px; flex: 1 1 0; white-space: normal }
   .answers small { display: none }
 }
 @media (max-height: 740px) {

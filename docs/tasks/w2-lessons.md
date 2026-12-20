@@ -69,7 +69,12 @@ At each checkpoint: run that checkpoint's gate line (not the full `Kabul`, excep
 Branch `w2-lessons` pushed. Update `## Durum` with screenshot paths, test counts and known gaps. Report with `hc send t8g 'w2: …'`.
 
 ## Durum
-bekliyor (W0 `w0-contracts` merged to `main` first)
+Checkpoint 1 hazır, onay bekliyor (Claude devraldı, Codex WIP 7cd9fa5 üstüne).
+- Oynanış: `http://127.0.0.1:5181/stellarorbit/?lesson=c1-keys&chain=mock` doğrudan mini oyunu açar; tam ders: `?chain=mock#/lesson/c1-keys` (diyalog → donen-yol 3 tur → ensureAccount → kanıt → quiz → yıldız).
+- Testler: 49 geçti, 1 atlandı (canlı). Yeni: `src/game/progress.test.ts`, `src/lessons/runner.test.ts`, `src/lessons/minigames/path.test.ts`.
+- Playwright ile 390 ve 1440'ta uçtan uca oynandı (halkalar çözüldü, seçim kartları yanıtlandı), konsol hatası yok; kusursuz bot oyunu ~30-37 sn.
+- Ekran görüntüleri: `/tmp/stellarorbit-shots/w2/<mobile|desktop>-c1-keys-<dialogue|game-r1|game-choice|game-fail|game-r1-win|game-r3|proof|quiz|stars>.png`.
+- Bilinen boşluklar: sfx boş (no-op), testnet akışı tarayıcıda denenmedi (yalnız mock), e2e ve reload-resume CP3'te.
 
 ## Sorular
 -
