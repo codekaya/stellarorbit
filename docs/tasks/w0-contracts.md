@@ -40,7 +40,11 @@ One checkpoint, at the end: run the `Kabul` checks, commit, push the branch, `hc
 Branch `w0-contracts` pushed. Update `## Durum` with the test counts, the pinned versions of `three`, `@types/three`, `@playwright/test`, and any open point. Report with `hc send t8g 'w0: …'`.
 
 ## Durum
-bekliyor (agy plan review applied; ready to start)
+- CP1 hazır. Tip kontrolü ve derleme geçti. Vitest'te 28 test geçti (7 chapters, 8 mock), 1 canlı testnet testi `LIVE=1` gerektirdiği için atlandı.
+- `three` 0.187.0, `@types/three` 0.187.0 ve `@playwright/test` 1.66.1 sabitlendi. Fontsource Variable Latin woff2 ve OFL lisansları alındı (Fraunces 5.3.2, Nunito 5.3.1).
+- Chromium'da geliştirme ve üretim önizlemesi, 390×844 ve 1440×900, JS kapalı, normal ve demo açılışları geçti (12/12). Gerçek yenilemede MockChain bakiyesi, fonlama ve hediye kaydı doğrulandı.
+- `npx playwright test --list` yapılandırmayı okudu, test bulunmadığı için 1 döndü. `--pass-with-no-tests` ile çıkış 0. E2E testleri W2'de. Donmuş zincir dosyaları main ile aynı.
+- Orkestratörün agy incelemesi ve onayı bekleniyor.
 
 ## Sorular
 -
