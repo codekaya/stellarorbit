@@ -1,4 +1,5 @@
 // The gift link on the c1-gifts proof card, with copy and share.
+import { giftShareText, shareButton } from './share';
 const esc = (s: string) => s.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
 
 export function giftShare(box: HTMLElement, link: string | undefined) {
@@ -11,6 +12,8 @@ export function giftShare(box: HTMLElement, link: string | undefined) {
       ${'share' in navigator ? '<button class="share">Share…</button>' : ''}</div>
     <p class="copied" role="status"></p>`;
   box.querySelector('h1')?.after(block);
+  // Sharing on X tells people about the game; the gift link itself never goes in the post.
+  block.querySelector('.gift-actions')!.append(shareButton(giftShareText));
   const status = block.querySelector('.copied')!;
   block.querySelector<HTMLButtonElement>('.copy')!.onclick = async () => {
     try {

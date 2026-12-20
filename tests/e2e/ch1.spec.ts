@@ -46,11 +46,24 @@ async function playLesson(page: Page, id: string) {
     await expect(card(page).locator('a.explorer')).toHaveAttribute('href', /stellar\.expert/);
   }
   await expect(card(page).locator('.sources a').first()).toBeVisible();
+  if (lesson.chainAction === 'createGift') {
+    // The X post links the game, never the gift link on the same card.
+    const href = await card(page).locator('.gift-link .share-x').getAttribute('href');
+    expect(new URL(href!).searchParams.get('url')).toMatch(/\/stellarorbit\/$/);
+    expect(decodeURIComponent(href!)).not.toContain('gift=');
+  }
   await card(page).getByRole('button', { name: 'Take quiz' }).click();
   await card(page).locator('.quiz-options button').nth(lesson.quiz.answer).click();
   await expect(card(page)).toContainText('Correct:');
   await card(page).getByRole('button', { name: 'See stars' }).click();
   await expect(card(page).locator('.stars')).toHaveAttribute('aria-label', /[23] stars/);
+  const share = card(page).getByRole('link', { name: 'Share on X' });
+  await expect(share).toHaveAttribute('target', '_blank');
+  const intent = new URL((await share.getAttribute('href'))!);
+  expect(intent.origin + intent.pathname).toBe('https://twitter.com/intent/tweet');
+  expect(intent.searchParams.get('text')).toContain(lesson.title);
+  expect(intent.searchParams.get('text')).not.toContain('real transaction');   // mock: no testnet claim
+  expect(intent.searchParams.get('url')).toMatch(/^https?:\/\/[^#?]+\/stellarorbit\/$/);
   await card(page).getByRole('button', { name: 'Back to map' }).click();
   await expect(page).toHaveURL(/#\/chapter\/ch1$/);
 }
@@ -124,6 +137,7 @@ test('Dojo sends a best time and Settings keeps motion and resets progress', asy
     localStorage.setItem(k, JSON.stringify({ v: 2, stars: { 'c1-keys': 3 }, submitted: {}, txs: {}, events: [], read: [],
       resume: null, view: { screen: 'galaxy' }, muted: false, motion: 'system', ...p, bestMs: { 'c1-keys': 21000 } }));
   }, PROGRESS);
+  await page.reload();   // the app reads progress once, on load
   await page.goto(`${APP}#/dojo`);
   await page.getByRole('button', { name: 'Submit best' }).click();
   await expect(page.locator('.board-list .me')).toBeVisible();

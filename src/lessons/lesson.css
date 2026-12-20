@@ -57,3 +57,13 @@
 .lesson-card .gift-actions { display: flex; gap: 10px; justify-content: center }
 .lesson-card .gift-note { font-weight: 800 }
 .lesson-card .copied { min-height: 1.4em; font-size: 15px; color: #2c6a5f }
+
+/* Share on X: a quiet secondary action, dark like the X mark. */
+.share-x {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; padding: 0 18px; border-radius: 14px;
+  background: #33475b; color: #fff8ee; font: 800 15px var(--font-body); text-decoration: none;
+}
+.share-x svg { width: 16px; height: 16px; fill: currentColor }
+@media (hover: hover) { .share-x:hover { background: #263749 } }
+.share-x:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px }

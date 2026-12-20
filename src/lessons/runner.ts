@@ -7,6 +7,7 @@ import { games } from './minigames';
 import { chainAction } from './actions';
 import { proofCard } from './proof';
 import { boardNote, giftShare } from './gift-share';
+import { shareButton, shareText } from './share';
 import './lesson.css';
 
 export function begin(p: Progress, lesson: Lesson, direct = false): Resume {
@@ -194,7 +195,9 @@ export function runLesson(el: HTMLElement, p: Progress, lesson: Lesson, ctx: Run
       <p>One star for finishing, one for a first-try answer and one for ${lesson.minigame.goodScore} points.</p>`);
     const done = () => { p.resume = null; save(); };
     box.append(button('Back to map', () => { done(); back(); }),
-      button('Play again', () => { done(); runLesson(el,p,lesson,{...ctx, direct:false}); }, false));
+      button('Play again', () => { done(); runLesson(el,p,lesson,{...ctx, direct:false}); }, false),
+      // Claims a real transaction only when one was written on testnet.
+      shareButton(shareText(lesson, !!r.tx && !ctx.mock)));
     world.celebrate('star');
   }
 
