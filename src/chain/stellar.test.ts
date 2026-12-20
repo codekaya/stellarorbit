@@ -1,4 +1,4 @@
-import { Asset, Horizon, Keypair, Operation, TransactionBuilder } from '@stellar/stellar-sdk';
+import { Asset, Horizon, Keypair, NotFoundError, Operation, TransactionBuilder } from '@stellar/stellar-sdk';
 import { afterEach, expect, it, vi } from 'vitest';
 import { env } from 'node:process';
 import { horizonUrl, issuers, networkPassphrase } from './config';
@@ -14,7 +14,20 @@ function browser() {
   vi.stubGlobal('location', { origin: 'https://example.org', pathname: '/stellarorbit/' });
 }
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+it.each([429, 503])('recognizes Friendbot HTTP %i without replacing the browser key', async status => {
+  browser();
+  const chain = new StellarChain();
+  const { publicKey } = await chain.ensureAccount();
+  vi.spyOn(Horizon.Server.prototype, 'loadAccount').mockRejectedValue(new NotFoundError('missing', {}));
+  vi.stubGlobal('fetch', async () => new Response(null, { status }));
+  await expect(chain.fundWithFriendbot()).rejects.toMatchObject({ kind: 'friendbot' });
+  expect(chain.publicKey()).toBe(publicKey);
+});
 
 it('resumes the browser key without allocating a new account', async () => {
   browser();
@@ -123,4 +136,13 @@ it.skipIf(env.LIVE !== '1')('plays every planet on Stellar testnet', async () =>
   await chain.pathPay((await chain.quotePaths('XLM', 'TRY', '10'))[0]);
   const via = (await chain.quotePaths('TRY', 'USDC', '10')).find(q => q.path.join() === 'XLM')!;
   log('TRY/XLM/USDC', await chain.pathPay(via));
+
+  const unopened = await chain.createGift('25');
+  browser();
+  const friend = new StellarChain();
+  await friend.ensureAccount();
+  log('first visit', await friend.claimGift(new URL(unopened.link).hash));
+  const received = (await friend.balances()).find(b => b.code === 'XLM');
+  expect(Number(received?.amount)).toBeCloseTo(25, 3);
+  await expect(chain.claimGift(unopened.link)).rejects.toMatchObject({ kind: 'gift_claimed' });
 }, 240000);

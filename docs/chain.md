@@ -1,0 +1,22 @@
+# Stellar Orbit on Stellar testnet
+
+The browser signs transactions locally with a testnet key in `localStorage` under `so.secret`. Clearing site data removes access to that account. The game has no recovery service. Use a separate browser profile for mock development, since the mock also uses that storage key. Never reuse these keys or gift links with real funds.
+
+## Testnet setup
+
+The checked-in public configuration already points at the deployed testnet project. Players and client developers do not need the operator keys. Only run setup to provision a new environment, replenish the market maker, or recover from a testnet reset.
+
+1. Use Node.js 24 and run `npm ci`. The setup script runs with Node's native TypeScript support.
+2. Run `npm run setup:testnet` from the repository root. The first run creates six random testnet keys in `~/.config/stellarorbit/.env` with mode 600. Keep that file private and outside the checkout. The roles are ISSUER, DECOY1 through DECOY3, MAKER and DEPLOYER. The script prints public addresses, issuer metadata and route checks. Copy the public `issuers` array into `src/chain/config.ts` when provisioning a new environment.
+3. For the contract use Rust 1.100.1, the `wasm32v1-none` target and the official Stellar CLI 30.1.0. With rustup installed, run `rustup target add wasm32v1-none`. Check the CLI version with `stellar version`. Run `cargo test --locked --manifest-path contracts/leaderboard/Cargo.toml`.
+4. Run `npm run deploy:contract` once per deployment. It builds with the locked dependencies and passes the deployer to Stellar CLI via the process environment. Set `contractId` in the same public config to the returned contract address. Every deployment starts a new leaderboard.
+5. Check `npm run typecheck && npm test && npm run build`. Run `LIVE=1 npm test -- stellar` for transactions with disposable player keys. Add `--disableConsoleIntercept` to see the public explorer links as the test runs. No operator credentials are needed for that test.
+
+**Maintenance and rotation.** Rerunning setup reuses the saved keys, funds missing accounts, restores issuer domains, replenishes issued assets and updates offers by ID. If Friendbot is busy, wait and rerun. After a testnet reset, rerun setup and redeploy. To rotate the full set, move the existing private file to a protected location outside the repository, rerun setup and deployment and replace both public values. A new issuer creates distinct assets. Returning players must add the new trustline, and scores from the previous contract do not migrate. Keep any old keys private while retiring old offers. Never put operator secrets in client variables, logs, screenshots or commits.
+
+## Game transactions
+
+- The project issues TRY, BRL and USDC for the game. Three other test issuers each issue a different USDC. Their home domains are illustrative labels for the lesson. Only the exact project issuer counts toward the bridge balance.
+- [Six initial offers](https://stellar.expert/explorer/testnet/tx/88e14cae2d8159039c73893496dbcddbf45c779642094d660be3fb052d455b21) (expand “17 more operations”) · [Market maker on Stellar Expert](https://stellar.expert/explorer/testnet/account/GB3TCCDXBHGQ4IWTOSSRRXEOT7SVFHNU2H65NSRBRFBSDSRJDD7H7UWY) · [Current offers on Horizon](https://horizon-testnet.stellar.org/accounts/GB3TCCDXBHGQ4IWTOSSRRXEOT7SVFHNU2H65NSRBRFBSDSRJDD7H7UWY/offers). The player sends XLM to their own USDC trustline using strict send. The minimum received rounds 98% of the quote up to the next stroop. Intermediate currencies need no player trustlines. If Horizon omits TRY → XLM → USDC, the client quotes each direct leg in sequence and executes both in one path payment.
+- Gifts hold test XLM in a fresh account. Anyone with the URL fragment can claim it. The sender should share privately. An existing player signs and pays for the merge. A new player can create their account and merge a large enough gift in a single transaction. For gifts below 2.0002 XLM, a new player needs Friendbot first. A second claim is recognized from the merge history while Horizon retains it.
+- [Leaderboard](https://stellar.expert/explorer/testnet/contract/CA3CB3QVF2LPVO6F72CSKMTOIVJASF47QFH4JLDHV2EIRFEIDU4UZ673) uses the player's source-account signature for authorization and fees. Reading the top ten only simulates the call. The contract stores the lowest submitted time for each player and planet. It authenticates the submitter but cannot verify gameplay time measured in the browser.

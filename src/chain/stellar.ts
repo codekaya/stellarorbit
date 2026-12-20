@@ -1,6 +1,6 @@
 import {
   Account, Asset, Contract, Horizon, Keypair, NotFoundError, Operation, StrKey,
-  TransactionBuilder, nativeToScVal, rpc, scValToNative, type xdr,
+  TransactionBuilder, TransactionFailedError, nativeToScVal, rpc, scValToNative, type xdr,
 } from '@stellar/stellar-sdk';
 import { contractId, horizonUrl, issuers, networkPassphrase, rpcUrl } from './config';
 import {
@@ -216,7 +216,7 @@ export class StellarChain implements Chain {
 
   createGift(amount: string) {
     return guarded(async () => {
-      if (Number(amount) < 1) throw fail('insufficient');
+      if (!Number.isFinite(Number(amount)) || Number(amount) < 1) throw fail('insufficient');
       const gift = Keypair.random();
       const base = location.origin + location.pathname;
       const tx = await this.classic(Operation.createAccount({
@@ -244,10 +244,22 @@ export class StellarChain implements Chain {
         }
       }
       const merge = Operation.accountMerge({ source, destination });
-      const recipient = await lookup(destination);
-      if (recipient) return submit(recipient, [player, gift], merge);
-      // A new player can open a gift before FUEL. Create and merge atomically.
-      return submit(account, [gift], Operation.createAccount({ destination, startingBalance: '1' }), merge);
+      let recipient = await lookup(destination);
+      // Two accounts need 1 XLM each, plus the two operation fees, until the merge.
+      const native = account.balances.find(b => b.asset_type === 'native');
+      if (!recipient && Number(native?.balance) < 2.0002) {
+        await this.fundWithFriendbot();
+        recipient = await horizon.loadAccount(destination);
+      }
+      try {
+        if (recipient) return await submit(recipient, [player, gift], merge);
+        // A new player can open a gift before FUEL. Create and merge atomically.
+        return await submit(account, [gift], Operation.createAccount({ destination, startingBalance: '1' }), merge);
+      } catch (error) {
+        // Another recipient may have merged it between the initial lookup and submission.
+        if (error instanceof TransactionFailedError && !await lookup(source)) throw fail('gift_claimed');
+        throw error;
+      }
     });
   }
 

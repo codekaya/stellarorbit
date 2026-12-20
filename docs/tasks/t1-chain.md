@@ -47,7 +47,21 @@ Real Stellar **testnet** implementation of the `Chain` interface (`src/chain/typ
 Branch `t1-chain` pushed. Update `## Durum` below with: what was done, contract id, issuer public keys, explorer links of a sample live run, known gaps. Report with the `hc send` line given in your prompt.
 
 ## Durum
-bekliyor
+T1 tamamlandı. StellarChain ve kurulum betikleri hazır. Testnet'te altı teklif, dört USDC ihraççısı ve [Soroban kontratı](https://stellar.expert/explorer/testnet/contract/CA3CB3QVF2LPVO6F72CSKMTOIVJASF47QFH4JLDHV2EIRFEIDU4UZ673) doğrulandı.
+
+- Kontrat `CA3CB3QVF2LPVO6F72CSKMTOIVJASF47QFH4JLDHV2EIRFEIDU4UZ673` · [dağıtım işlemi](https://stellar.expert/explorer/testnet/tx/75edb4150c8a4ad583918966befcde21922f590a73ef99ba98efc14307367fbe)
+- Proje (stellarorbit.github.io) `GBLMAGZTKIMMQBXUWJZSQO2WOCGVA2QHHPEOPYHCI4SODE37EPXLGPND`
+- Taklit 1 (stellarorbit-github.io) `GCT4S73GXO7P6NEK7IVXON5NYD24JFF23ACHTAGKFK6J7ONQAX554BEW`
+- Taklit 2 (stellar0rbit.github.io) `GD7GZE76HKTDMTMMHVNSVBISK4JSVLTIOIEVAOWCMODQUJYEGEPTFG35`
+- Taklit 3 (free-usdc-airdrop.xyz) `GCKTCA5PP26XXPLDSYCNGO6HLU5ZCN4XDSJJBLVRPLXYJYAV5MP7YMWW`
+
+[Kurulum işleminde altı teklif](https://stellar.expert/explorer/testnet/tx/88e14cae2d8159039c73893496dbcddbf45c779642094d660be3fb052d455b21) için “17 more operations” satırını açın. [Horizon açık teklifler](https://horizon-testnet.stellar.org/accounts/GB3TCCDXBHGQ4IWTOSSRRXEOT7SVFHNU2H65NSRBRFBSDSRJDD7H7UWY/offers). Yeniden kurulum miktarları tamamladı, ikinci tekrarda işlem üretmedi. 10 XLM ile TRY üzerinden 1.1086474, BRL üzerinden 1.0726736, doğrudan 1.0526315 USDC teklif edildi.
+
+**Canlı örnek** (20 Aralık 2026) — [fund](https://stellar.expert/explorer/testnet/tx/11e40c9ec9323723bc90db9766c81c7359d24215eaf5adb8263acf3bca5c0f75) · [trust](https://stellar.expert/explorer/testnet/tx/c1839c1b291dc4ab8d31e3c5703008b23895556c6651f53bbb9a870264bd29fa) · [bridge](https://stellar.expert/explorer/testnet/tx/4283b75db8ac6095880aca8f7592c796778732d56cd9fcf1d67f4598cac293a1) · [gift](https://stellar.expert/explorer/testnet/tx/67aed0b450f30ce39f62290d7b30faf12a2d7c145477979761715536f1851130) · [claim](https://stellar.expert/explorer/testnet/tx/d41bfc007f35156e42d3e80e7822b51098b264524783df68e917f264e58e5e1b) · [submit](https://stellar.expert/explorer/testnet/tx/aed300f06a38c7c3e366b27ac3c8eaa31ee81cd3161829d5b867b6562d8f4fba) · [TRY/XLM/USDC](https://stellar.expert/explorer/testnet/tx/242ff1a0ae6e011fc502c0c0827f2f070a4bc0db74dd59962aafec200824d86d) · [first visit](https://stellar.expert/explorer/testnet/tx/6059cd31fbc91f2147050fcceb48dce065ccc409d92894276568e18a6fb4fe05)
+
+**Kontroller** — Tip denetimi, 11 yerel JS testi, Vite derlemesi, 3 Rust testi, testnet akışı ve Chromium'da anahtar geri yükleme, fiyat ve skor okuma geçti. İlk girişte 25 XLM hediye ile hesap açılışı ve çifte talep hatası doğrulandı.
+
+**Sınırlar** — Stellar Expert “Active Offers” sekmesi Chromium'da hata veriyor, teklifleri işlem ayrıntılarında ve Horizon'da kontrol ettik. Horizon bazen TRY → XLM → USDC rotasını listeden eliyor. İstemci bu durumda iki doğrudan adımı ardışık fiyatlayıp ödemeyi tek işlemde yapıyor. Hediye yalnız XLM taşır. Kontrat oyuncu imzasını doğrular, süre tarayıcıdan gelir. Mock ve testnet aynı anahtar adını kullandığından ayrı tarayıcı profili kullanın.
 
 ## Sorular
 -

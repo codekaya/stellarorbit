@@ -1,7 +1,7 @@
 # STATE
 
 ## Şu an
-İskelet kuruldu (Vite+TS, `Chain` sözleşmesi, MockChain). T1 testnet ihraççıları, SDEX ve Soroban sıralama kontratı kuruldu. Kontratın 3 testi geçti. StellarChain canlı akışı geçti (ek TRY→XLM→USDC dahil). Chromium fiyatları ve skorları okuyabiliyor. T1 son kontroller ve devir sürüyor.
+T1 tamamlandı. Testnet, altı SDEX teklifi ve Soroban sıralama kontratı hazır. Canlı oyun akışı, yeni oyuncuya hediye, TRY→XLM→USDC ve Chromium okuma testleri geçti. Kanıtlar `docs/tasks/t1-chain.md` içinde.
 
 ## Kararlar
 - Yörünge (Orbit) konsepti.
@@ -13,7 +13,7 @@
 - Köprü XLM'den başlar (oyuncuya TRY verilemez; issuer sırrı tarayıcıya girmez).
 
 ## Sıradaki
-1. T1 (impl-codex, `t1-chain`) ve T2 (impl-claude, `t2-game`) paralel. Plan: `docs/superpowers/plans/2026-12-20-stellar-orbit.md`.
+1. T1 (`t1-chain`) review için hazır. T2 (`t2-game`) paralel. Plan: `docs/superpowers/plans/2026-12-20-stellar-orbit.md`.
 2. T3 orchestrator: birleştir, testnet varsayılan, 2026 içeriği, Pages, README.
 3. Teslim: 05:59 TR (02:59 UTC, 2026-12-21).
 
