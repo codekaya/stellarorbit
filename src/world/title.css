@@ -39,12 +39,12 @@
   transition:width .3s;
 }
 .play:hover::before, .play:hover::after { width:76px; }
-.settings {
+.title-actions .settings {
   width:48px;
   top:max(2%,env(safe-area-inset-top));
   right:2%;
 }
-.settings svg { width:23px; }
+.title-actions .settings svg { width:23px; }
 @media (max-height: 550px) {
   .subtitle { top:9%; font-size:11px; }
   .play { bottom:1%; }

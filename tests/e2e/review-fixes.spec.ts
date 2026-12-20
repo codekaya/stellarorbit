@@ -147,6 +147,7 @@ test('w3-1: Play stays put when pressed and its left half starts the game', asyn
 test('w3-2: a gift link keeps Reduce motion and wakes a paused world', async ({ page }) => {
   await fresh(page, base({ motion: 'reduce' }));
   await page.goto(`${APP}#/dojo`);
+  await page.reload();   // progress is read once, on load
   await expect(page.locator('.sheet-host')).toBeVisible(SLOW);
   await page.evaluate(() => { location.hash = `#gift=S${'GIFTC'.repeat(11)}`; });
   await expect(page.locator('.gift-host')).toBeVisible(SLOW);
@@ -160,6 +161,7 @@ test('w3-3: moving from lesson to lesson refocuses the world on the new island',
   await expect(page.locator('.how-panel')).toBeVisible(SLOW);
   type Info = { focus?: string; builds: number };
   const info = () => page.evaluate(() => (window as unknown as { __soWorldInfo?: () => Info }).__soWorldInfo?.());
+  test.skip(!(await info()), 'needs the dev build world info hook');
   await expect.poll(async () => (await info())?.focus, SLOW).toBe('c1-keys');
   const before = (await info())!.builds;
   await page.evaluate(() => { location.hash = '#/lesson/c1-lumens'; });
@@ -176,5 +178,75 @@ test('w3-4: Dojo and Settings take the world out of the tab order', async ({ pag
     await expect(page.locator('#world')).toHaveAttribute('aria-hidden', 'true');
     expect(await page.locator('#world').evaluate(w => (w as HTMLElement).inert)).toBe(true);
     await expect(page.locator('#world .map-label:visible')).toHaveCount(0);
+  }
+});
+
+// Live QA (Yusuf): the name tag under an island opens the lesson like the island does.
+test('live-1: clicking or tapping a map label opens what it names', async ({ page, isMobile }) => {
+  await fresh(page, base({ stars: { 'c1-keys': 3 } }));
+  await page.goto(`${APP}#/chapter/ch1`);
+  await page.reload();   // progress is read once, on load
+  const tag = page.locator('.map-label[data-id="c1-lumens"]');
+  await expect(tag).toHaveAttribute('data-state', 'current', SLOW);
+  await expect(tag).toBeVisible(SLOW);
+  await page.waitForTimeout(1500);   // the camera settles
+  if (isMobile) await tag.tap(); else await tag.click();
+  await expect(page).toHaveURL(/#\/lesson\/c1-lumens$/, SLOW);
+  await expect(page.locator('main.lesson')).toBeVisible(SLOW);
+
+  // A finished lesson's tag is compact on phones; tapping it must not grow it away from the finger.
+  await page.goto(`${APP}#/chapter/ch1`);
+  const done = page.locator('.map-label[data-id="c1-keys"]');
+  await expect(done).toBeVisible(SLOW);
+  await page.waitForTimeout(1500);
+  if (isMobile) await done.tap(); else await done.click();
+  await expect(page).toHaveURL(/#\/lesson\/c1-keys$/, SLOW);
+
+  await page.goto(`${APP}#/galaxy`);
+  const ch1 = page.locator('.map-label[data-id="ch1"]');
+  await expect(ch1).toBeVisible(SLOW);
+  await page.waitForTimeout(1500);
+  if (isMobile) await ch1.tap(); else await ch1.click();
+  await expect(page).toHaveURL(/#\/chapter\/ch1$/, SLOW);
+
+  await page.goto(`${APP}#/galaxy`);
+  const timeline = page.locator('.map-label[data-kind="timeline"]');
+  await expect(timeline).toBeVisible(SLOW);
+  await timeline.press('Enter');
+  await expect(page).toHaveURL(/#\/timeline$/, SLOW);
+});
+
+test('live-2: the Settings card is full width, nothing spills out of it', async ({ page }) => {
+  await fresh(page);
+  await page.goto(`${APP}#/settings`);
+  const card = page.locator('.sheet.settings');
+  await expect(card).toBeVisible(SLOW);
+  const box = (await card.boundingBox())!;
+  expect(box.width).toBeGreaterThan(Math.min(320, page.viewportSize()!.width - 40));
+  for (const row of await card.locator('.setting').all()) {
+    const r = (await row.boundingBox())!;
+    expect(r.x).toBeGreaterThanOrEqual(box.x - 1);
+    expect(r.x + r.width).toBeLessThanOrEqual(box.x + box.width + 1);
+  }
+});
+
+// Live QA (Yusuf): on a tall phone the Dojo and Settings buttons sat on the lower chapter tags.
+test('live-3: galaxy tags, Dojo and Settings never overlap on phones', async ({ page }) => {
+  await fresh(page);
+  for (const size of [{ width: 390, height: 844 }, { width: 540, height: 960 }, { width: 360, height: 640 }]) {
+    await page.setViewportSize(size);
+    await page.goto(`${APP}#/galaxy`);
+    await page.reload();
+    await expect(page.locator('.shell-links')).toBeVisible(SLOW);
+    await expect(page.locator('.map-label')).toHaveCount(6, SLOW);
+    await page.waitForTimeout(1500);   // the camera settles
+    const boxes = await page.locator('.map-label, .shell-links button').evaluateAll(els => els.map(e => {
+      const r = e.getBoundingClientRect();
+      return { name: e.textContent!.trim().slice(0, 20), l: r.left, t: r.top, r: r.right, b: r.bottom };
+    }));
+    for (const [i, a] of boxes.entries()) for (const b of boxes.slice(i + 1)) {
+      const overlap = a.l < b.r - 1 && b.l < a.r - 1 && a.t < b.b - 1 && b.t < a.b - 1;
+      expect(overlap, `${size.width}x${size.height}: "${a.name}" on "${b.name}"`).toBe(false);
+    }
   }
 });
