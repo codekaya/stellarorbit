@@ -72,7 +72,21 @@ At each checkpoint: run that checkpoint's gate line, commit, push, `hc send t8g 
 Branch `w1-world3d` pushed. Update `## Durum` with screenshot paths, budget numbers per screen and known gaps. Report with `hc send t8g 'w1: …'`.
 
 ## Durum
-bekliyor (W0 `w0-contracts` merged to `main` first)
+- CP1 approved by Yusuf.
+- CP2 ready (Claude took over from Codex after its limit; built on WIP commit 425b164). Galaxy (4 archipelagos + Meridian Lisbon festival + timeline ring) and Chapter maps (stair-linked islands, desktop zigzag, portrait S-curve), done/current/locked looks (locked islands hazed 60% toward fog), frustum fit, DOM labels as keyboard buttons (mobile chapter: full title only on current/focused, others number+stars badge), canvas picking. Chapter labels show stars as n/max, hidden when locked.
+- Gate: typecheck, build, 44 unit tests, 14 Playwright checks in tests/world/maps.spec.ts (label overlap, Tab+Enter pick, touch pick, budget) passed, run against the 127.0.0.1:5180 preview.
+- Budget (calls/triangles): title 27/7,138; galaxy 34/10,972; chapter-ch1 28/11,644 (mobile) 28/10,636 (desktop); ch2 27/9,892; ch3 27/10,420; ch4 27/9,728.
+- Screenshots: /tmp/stellarorbit-shots/w1/{mobile,desktop}-{title,galaxy,chapter-ch1..ch4}.png
+- Vekil round 1 on chapter-ch1: fits:true, score 8, review 20261220-2029-stellarorbit-w1-r1.
+- CP2 known gaps fixed: desktop labels of upper islands 02/06 now sit above the towers; the desktop chapter map is centred in the band below the header; chapter islands got bolder per-chapter accent colours, dark roofs on every tower, extra stripe bands and a floor inlay.
+- Note: index.html/theme.css boot-title renamed to "Stellar Atlas" in 425b164 (orchestrator-approved rename).
+- agy review (`/home/kaya/projects/stellarorbit/docs/reviews/w1-agy.md`) fixed: Ö1 title sky CSS moved into `src/world/maps.css` (loaded by the renderer, not only the demo); Ö2 resize while paused is deferred so the last frame stays, a move interrupted by pause is finished and drawn once; Ö3 label size reads/class writes only on resize, focus and `document.fonts.ready`, cached during moves; Ö4 landscape phone (844×390) layouts for galaxy, chapter and timeline, no overlaps; small note 2 empty-container guards; small note 3 `createWorld()` now returns the full `World`. Small note 1 (frozen `src/theme.css` `.boot-title` change) left for the orchestrator to decide.
+- CP3 ready: standalone `focusLesson` (builds the chapter or galaxy scene with a synthetic progress when no map was shown; island framed in the upper/left part, the rest of the map hazed, keeper NPC from LESSON_META with hat + accessory and a turning beacon gem, wanderer hop-walks to the keeper); `showTimeline` (12 month islets on a clock-face ring, December at the top, four building types and a colour per month, lit months glow, two-line tags with event count or "Play to unlock", keyboard buttons picking `{kind:'month'}`); `showGift` (parcel drifts down beside the wanderer on the hero island); `celebrate` (instanced gem burst, one draw call); `setMotion`/`setPaused`; DOM fallback `src/world/fallback.ts` and context-loss swap after 2 s in `src/world/index.ts`.
+- Gate: typecheck, build, 44 unit tests, 32 Playwright checks in tests/world (maps.spec.ts + cp3.spec.ts: label overlap incl. 844×390, Tab+Enter pick on maps and timeline, focusLesson on a fresh page, pause stops frames and survives a resize, context loss → fallback usable, budget) passed.
+- Budget (calls/triangles): lesson-c1-keys 27/7,656 (desktop) 26/7,388 (mobile); lesson-final 35/10,276 (desktop) 29/8,124 (mobile); timeline 42/9,594; gift 29/8,454; galaxy 36/11,286; chapter-ch1 30/10,902. FPS with 4× CPU throttle on the GPU-less VPS (software GL): title 7.5, galaxy 6.5, chapter-ch1 8, timeline 7.5 (reported, not gated).
+- Screenshots: /tmp/stellarorbit-shots/w1/{mobile,desktop}-{title,galaxy,chapter-ch1..ch4,lesson-c1-keys,lesson-final,timeline,gift}.png
+- Vekil: lesson-c1-keys round 2 fits:true score 8 (review 20261220-2110-stellarorbit-w1-r2). Timeline did NOT pass in 3 rounds: round 3 fits:false score 7 (review 20261220-2110-stellarorbit-w1-r3); open points: card inner-space measure on the two-line month tags (0.56 desktop / 0.64 phone, limit 0.25), on 390 px the Dec/Nov and Jun/Jul tags crowd neighbouring islets, desktop month islets read small, lock order looks random with sample progress.
+- Known gaps: the demo lesson panel is a stand-in for W2's dialogue panel; fps measured only on software GL.
 
 ## Sorular
 -

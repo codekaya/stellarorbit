@@ -69,7 +69,40 @@ At each checkpoint: run that checkpoint's gate line (not the full `Kabul`, excep
 Branch `w2-lessons` pushed. Update `## Durum` with screenshot paths, test counts and known gaps. Report with `hc send t8g 'w2: …'`.
 
 ## Durum
-bekliyor (W0 `w0-contracts` merged to `main` first)
+Checkpoint 1 onaylandı (orkestratör onayı; agy review düzeltmeleri yapıldı). Claude devraldı, Codex WIP 7cd9fa5 üstüne.
+- Oynanış: `http://127.0.0.1:5181/stellarorbit/?lesson=c1-keys&chain=mock` doğrudan mini oyunu açar; tam ders: `?chain=mock#/lesson/c1-keys` (diyalog → donen-yol 3 tur → ensureAccount → kanıt → quiz → yıldız).
+- Testler: 49 geçti, 1 atlandı (canlı). Yeni: `src/game/progress.test.ts`, `src/lessons/runner.test.ts`, `src/lessons/minigames/path.test.ts`.
+- Playwright ile 390 ve 1440'ta uçtan uca oynandı (halkalar çözüldü, seçim kartları yanıtlandı), konsol hatası yok; kusursuz bot oyunu ~30-37 sn.
+- Ekran görüntüleri: `/tmp/stellarorbit-shots/w2/<mobile|desktop>-c1-keys-<dialogue|game-r1|game-choice|game-fail|game-r1-win|game-r3|proof|quiz|stars>.png`.
+- Bilinen boşluklar: sfx boş (no-op), testnet akışı tarayıcıda denenmedi (yalnız mock), e2e ve reload-resume CP3'te.
+
+Checkpoint 2 (Claude'un payı) hazır.
+- Yapıldı ve push edildi: `rezerv-butce` (c1-lumens, fundWithFriendbot), `yeter-cogunluk` base (c1-ledgers, canlı Horizon ledger zili, mock 5 sn, 12 sn sonra "(offline)" yedek; çevrimdışı sentetik numaralar kanıta yazılmaz), `gumruk` base (c1-assets, trustOptions'tan gerçek seçenekle addTrustline). Üçünün ders içeriği `src/lessons/content/lessons.ts`'de.
+- Ortak altyapı: `src/lessons/minigames/index.ts` (oyun kaydı), `src/lessons/actions.ts` (zincir eylemleri), `src/lessons/proof.ts` (tx / ledger / açık anahtar kanıt kartı, tüm kaynaklar), `src/lessons/minigames/frame.ts` (ortak oyun çerçevesi), `src/lessons/minigames/coach.ts` + `coach.css` (Yusuf isteği: 3 adımlı canlı çizimli "How to play" + 10 sn hareketsizlik / yanlış hamlede tek satır ipucu; Dönen Yol dahil tüm oyunlarda; somut tur hedefleri).
+- agy CP1 review (ana repoda `docs/reviews/w2-agy.md`) Ö1-Ö5 + 3 küçük not düzeltildi; ilerleme anahtarı `so.v2.progress` (mock: `so.v2.progress.mock`, orkestratör onayladı). Mobil oyun başlıkları uzunluğa göre küçülüyor.
+- Doğrulama: typecheck + 72 test (1 canlı atlandı) + build geçti; Playwright ile 390 ve 1440'ta oynandı, konsol hatası yok.
+- Ekran görüntüleri: `/tmp/stellarorbit-shots/w2/<mobile|desktop>-<c1-lumens|c1-ledgers|c1-assets>-<howto|game-r1|game-r3|game-fail|proof|quiz|stars|dialogue>.png` ve `*-hint.png`.
+- Oynanış: `http://127.0.0.1:5181/stellarorbit/?lesson=<id>&chain=mock` doğrudan oyunu açar.
+- Bilinen boşluklar: rezerv-butce r2'de plan "4 yeni parça + 1 eski teklif" olarak yorumlandı (spec "5 parça, 4 sığar"); sfx hâlâ boş; testnet akışı tarayıcıda denenmedi; kur-koprusu, sise-mesaj, kontrat-tamiri paralel ajanda (w2b-games).
+
+Checkpoint 3 hazır.
+- Settings (`src/game/settings.ts`, `#/settings`, başlık ekranında ve galaksi altında bağlantı): ses aç/kapa, hareket System/Reduce/Full (kaydedilir, `body.still` + world.setMotion), tarayıcı anahtarını göster/kopyala, ilerlemeyi sıfırla (anahtar kalır), anahtarı unut; onaylar satır içinde.
+- Dojo (`src/game/dojo.ts`, `#/dojo`): BOARD'daki beş Soroban tablosu sekmeli, iskelet yükleme, "You" satırı, en iyi süre tahtadakinden iyiyse "Submit best", tx bağlantısı, hata metinleri.
+- Gift (`src/game/gift.ts`): `#gift=` her şeyden önce okunur ve adres çubuğundan hemen silinir; world.showGift; açıldı / zaten açılmış / bozuk bağlantı / ağ hatası (tekrar dene).
+- Ses: `src/game/sfx.ts` yumuşak sentez sesler (tap, turn, pickup, win, loss), Settings'ten kapatılır; artık runner'a bağlı.
+- Ch1 e2e: `tests/e2e/ch1.spec.ts` (mock): mevcut tüm Ch1 dersleri sırayla (diyalog, How to play, kanıt, doğru quiz, yıldız), ders ortasında yenileme (adım ve tx hash korunur), gift açıldı/zaten açılmış/bozuk, Dojo gönderimi, Settings hareket kalıcılığı + sıfırlama. 390 ve 1440'ta 8/8, iki tekrarda 16/16. Henüz olmayan dersler (c1-dex, c1-gifts, c1-contracts) w2b birleşince kendiliğinden dahil olur.
+- e2e'nin yakaladığı hata düzeltildi: doğrudan bağlantıyla açılan kilitli ders yenilenince haritaya atıyordu; devam eden ders artık açık kalır.
+- Not: 5199 portunu w1 worktree'nin dev sunucusu tutuyor; `npm run e2e` mevcut sunucuyu yeniden kullandığından yanlış kodu test eder. Bu çalışmada geçici bir config ile 5181'e karşı koşuldu.
+- Doğrulama: typecheck 0, 72 test (1 canlı atlandı), build geçti.
+- Ekran görüntüleri: `/tmp/stellarorbit-shots/w2/<mobile|desktop>-<settings|dojo|galaxy-links|gift|gift-claimed|gift-already>.png`.
+
+CP2 (w2b-games, Claude): kur-koprusu (c1-dex), sise-mesaj (c1-gifts), kontrat-tamiri (c1-contracts) hazır, Yusuf onayı bekliyor.
+- Oynanış: `?chain=mock&lesson=c1-dex`, `c1-gifts`, `c1-contracts` (önizleme https://vps.tail151d86.ts.net:8448/stellarorbit/).
+- Her oyunda ortak howTo (3 adım) + Coach ipucu (10 sn ya da yanlış hamle), somut tur hedefi.
+- Zincir: pathPay (r3 rotasının canlı teklifi, değiştirilmeden), createGift("5") + link kartı (kopyala/paylaş), submitScore (BOARD derslerinden en hızlı bestMs). Action imzasına `p: Progress` eklendi (gift linki ve pano seçimi için).
+- Testler: bridges.test.ts, bottle.test.ts, contract.test.ts, source-label.test.ts; toplam 99 geçti, 1 atlandı. Typecheck + build geçti.
+- Ekran görüntüleri: /tmp/stellarorbit-shots/w2/<mobile|desktop>-<c1-dex|c1-gifts|c1-contracts>-*.png (howto, r1, hint, fail, r2, r3, proof).
+- Bilinen boşluklar: testnet akışı tarayıcıda denenmedi (yalnız mock); mock'ta c1-dex pathPay için c1-assets USDC trustline gerekir.
 
 ## Sorular
 -

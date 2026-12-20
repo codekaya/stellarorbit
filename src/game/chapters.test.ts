@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { BOARD, CHAPTERS, LESSON_META, chapterState, lessonState, setUnlockAll } from './chapters';
+import { BOARD, CHAPTERS, LESSON_META, PLAYABLE, chapterState, lessonState, playable, setUnlockAll } from './chapters';
 import type { LessonId, Progress } from './types';
 
 const chapters = Object.values(CHAPTERS);
@@ -64,46 +64,33 @@ describe('unlocks', () => {
     expect(lessonState(p, 'c1-ledgers')).toBe('locked');
   });
 
-  it('opens the three independent chapters together after the last Ch1 star', () => {
-    const p = progress(CHAPTERS.ch1.lessons.slice(0, -1));
-    for (const c of chapters.slice(1)) {
+  it('keeps chapters without playable lessons, and the Final, as Coming soon', () => {
+    const p = progress(CHAPTERS.ch1.lessons);
+    expect(PLAYABLE).toEqual(['ch1']);
+    expect(chapterState(p, 'ch1')).toBe('done');
+    for (const c of chapters.filter(c => !playable(c.id))) {
       expect(chapterState(p, c.id)).toBe('locked');
       expect(lessonState(p, c.lessons[0])).toBe('locked');
     }
-    p.stars['c1-contracts'] = 1;
-    expect(chapterState(p, 'ch1')).toBe('done');
-    for (const c of chapters.slice(1)) {
-      expect(chapterState(p, c.id)).toBe('open');
-      expect(lessonState(p, c.lessons[0])).toBe('current');
-      expect(lessonState(p, c.lessons[1])).toBe('locked');
-      p.stars[c.lessons[0]] = 2;
-      expect(lessonState(p, c.lessons[1])).toBe('current');
-    }
-  });
-
-  it('preserves completed lessons and chapters after the override is turned off', () => {
-    const p = progress([...CHAPTERS.ch3.lessons, 'c2-anchors']);
     setUnlockAll(true);
-    expect(chapterState(p, 'ch2')).toBe('open');
-    expect(lessonState(p, 'c2-stablecoins')).toBe('current');
-    expect(lessonState(p, 'c2-anchors')).toBe('done');
-    expect(lessonState(p, 'c2-remittance')).toBe('open');
-    expect(lessonState(p, 'c1-lumens')).toBe('locked');
-    expect(lessonState(p, 'final')).toBe('current');
-    setUnlockAll(false);
-    expect(chapterState(p, 'ch2')).toBe('locked');
-    expect(lessonState(p, 'c2-anchors')).toBe('done');
-    expect(lessonState(p, 'c2-remittance')).toBe('locked');
-    expect(chapterState(p, 'ch3')).toBe('done');
-    expect(lessonState(p, 'final')).toBe('locked');
+    for (const c of chapters.filter(c => !playable(c.id))) expect(chapterState(p, c.id)).toBe('locked');
+    expect(lessonState(progress(lessons), 'final')).toBe('locked');
   });
 
-  it('requires all 25 lessons for the Final and keeps a completed Final done', () => {
-    for (const missing of lessons) {
-      expect(lessonState(progress(lessons.filter(id => id !== missing)), 'final')).toBe('locked');
-    }
+  it('unlock=all opens every lesson of the playable chapters and keeps finished ones done', () => {
+    const p = progress(['c1-ledgers']);
+    setUnlockAll(true);
+    expect(lessonState(p, 'c1-keys')).toBe('current');
+    expect(lessonState(p, 'c1-lumens')).toBe('open');
+    expect(lessonState(p, 'c1-ledgers')).toBe('done');
+    expect(lessonState(p, 'c1-contracts')).toBe('open');
+    setUnlockAll(false);
+    expect(lessonState(p, 'c1-lumens')).toBe('locked');
+    expect(lessonState(p, 'c1-ledgers')).toBe('done');
+  });
+
+  it('keeps a completed Final done', () => {
     const p = progress(lessons);
-    expect(lessonState(p, 'final')).toBe('current');
     p.stars.final = 1;
     expect(lessonState(p, 'final')).toBe('done');
     expect(lessonState(progress(['final']), 'final')).toBe('done');

@@ -182,7 +182,12 @@ export function setUnlockAll(on: boolean): void {
 const done = (p: Progress, id: LessonId) => (p.stars[id] ?? 0) >= 1;
 const completed = (p: Progress, id: ChapterId) => CHAPTERS[id].lessons.every(lesson => done(p, lesson));
 
+/** Chapters with playable lessons. The rest show as Coming soon; add a chapter here to open it. */
+export const PLAYABLE: readonly ChapterId[] = ['ch1'];
+export const playable = (id: ChapterId) => PLAYABLE.includes(id);
+
 export function chapterState(p: Progress, id: ChapterId): ChapterState {
+  if (!playable(id)) return 'locked';
   if (completed(p, id)) return 'done';
   return id === 'ch1' || unlockAll || completed(p, 'ch1') ? 'open' : 'locked';
 }
@@ -191,9 +196,10 @@ export function lessonState(p: Progress, id: LessonId): LessonState {
   if (done(p, id)) return 'done';
   const { chapter } = LESSON_META[id];
   if (chapter === 'final') {
+    if (!Object.values(CHAPTERS).every(c => playable(c.id))) return 'locked';
     return unlockAll || Object.values(CHAPTERS).every(c => completed(p, c.id)) ? 'current' : 'locked';
   }
   if (chapterState(p, chapter) === 'locked') return 'locked';
   if (CHAPTERS[chapter].lessons.find(lesson => !done(p, lesson)) === id) return 'current';
-  return unlockAll && chapter !== 'ch1' ? 'open' : 'locked';
+  return unlockAll ? 'open' : 'locked';
 }
