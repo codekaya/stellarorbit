@@ -104,17 +104,20 @@ function tube(fill: string, line: string, gold = 20, at = 13) {
   const glass = box(u, v, w, w, h, ['#fffaf2', '#fff1e4cc', '#f6e2d2cc']);
   const rim = box(u, v, w + 1.4, w + 1.4, 2, [ROOF, '#26343f', '#1b2631'], h);
   const goldBox = `<g class="${fill}">${box(u, v, w - 1.6, w - 1.6, gold, GOLDBOX)}</g>`;
-  const dash = `<polyline class="${line}" points="${P(u - a, v + a, at)} ${P(u + a, v + a, at)} ${P(u + a, v - a, at)}" fill="none" stroke="${TEAL}" stroke-width="1.6" stroke-dasharray="3 2"/>`;
+  const [tx, ty] = XY(u - a, v + a, at);
+  const dash = `<g class="${line}"><polyline points="${P(u - a, v + a, at)} ${P(u + a, v + a, at)} ${P(u + a, v - a, at)}" fill="none" stroke="${TEAL}" stroke-width="1.6" stroke-dasharray="3 2"/>
+    <rect x="${tx - 15}" y="${ty - 4.6}" width="13" height="8" rx="4" fill="${TEAL}"/><text x="${tx - 8.5}" y="${ty + 1.6}" text-anchor="middle" class="how-min">min</text></g>`;
   return box(u, v, w + 2, w + 2, 2, [ROOF, '#26343f', '#1b2631']) + glass + goldBox + dash + rim;
 }
 const stall = (u: number, v: number, tone: Tone = CORAL) => box(u, v, 10, 9, 6, CREAM) + box(u, v, 12, 11, 3, tone, 6);
 const reserve: Step[] = [
   { art: svg(island(36, tube('', 'how-line', 22, 12) + g('how-drop', stall(10, -6)))),
-    text: 'Build: the line rises' },
-  { art: svg(island(36, tube('how-shrink', '', 22, 14) + g('how-fall', stall(10, -6, MINT)))),
-    text: 'Below the line: it falls' },
+    text: 'Build: min goes up' },
+  { art: svg(island(36, tube('how-shrink', '', 22, 14) + g('how-fall how-alarm', stall(10, -6, ['#ff8f7a', '#e8553f', '#c9412f'])
+      + `<circle cx="${XY(10, -6, 16)[0]}" cy="${XY(10, -6, 16)[1]}" r="4.2" fill="#c9412f"/><text x="${XY(10, -6, 16)[0]}" y="${XY(10, -6, 16)[1] + 2.3}" text-anchor="middle" class="how-min">!</text>`))),
+    text: 'Under min: it falls' },
   { art: svg(island(36, tube('', 'how-down', 22, 12) + g('how-fade', stall(10, -6, STONE)))),
-    text: 'Remove: you get it back' },
+    text: 'Remove: refund' },
 ];
 
 // --- Five-Second Pages (yeter-cogunluk): towers, trust bridges, the bell.
@@ -132,13 +135,13 @@ const half = (dx: number, dy: number, cls: string, body: string) =>
   `<g class="${cls}"><g transform="translate(${dx} ${dy})">${island(22, body, undefined, 1.3)}</g></g>`;
 const quorum: Step[] = [
   { art: svg(island(36, tower(-12, 8, 12, CORAL, ROOF, 8) + tower(12, -8, 15, MINT, ROOF, 8) + bridge([-12, 8, 24], [12, -8, 27], 'how-draw'))),
-    text: 'Link the towers you trust' },
+    text: 'Link towers you trust' },
   { art: svg(half(-30, 4, 'how-split-a', tower(-7, 5, 10, CORAL, ROOF, 7) + tower(7, -5, 13, MINT, ROOF, 7) + bridge([-7, 5, 20], [7, -5, 23]))
       + half(30, -4, 'how-split-b', tower(-7, 5, 13, LILAC, ROOF, 7) + tower(7, -5, 10, CORAL, ROOF, 7) + bridge([-7, 5, 23], [7, -5, 20]))),
-    text: 'Two groups alone: it splits' },
+    text: 'Two groups: a split' },
   { art: svg(island(36, tower(-17, -2, 10, CORAL, ROOF, 7) + tower(-2, -18, 12, MINT, ROOF, 7) + tower(17, -4, 10, LILAC, ROOF, 7)
       + bell(4, 12) + bridge([-17, -2, 20], [4, 12, 18]) + bridge([-2, -18, 22], [4, 12, 18]) + bridge([17, -4, 20], [4, 12, 18]))),
-    text: 'One network: the bell rings' },
+    text: 'One network: it rings' },
 ];
 
 // --- Check the Issuer (gumruk): ships with a USDC crate, a reference board, the pier.
@@ -156,10 +159,10 @@ const customs: Step[] = [
     text: 'Same name, two makers' },
   { art: svg(island(36, water() + board(-14, 12, '#e0685a') + ship(8, -12, '#e0685a')
       + `<g class="how-rise"><circle cx="${XY(8, -12, 12)[0] - 3}" cy="${XY(8, -12, 12)[1]}" r="5" fill="#ffffff66" stroke="${INK}" stroke-width="1.5"/></g>`)),
-    text: 'Match it to the board' },
+    text: 'Match the board' },
   { art: svg(island(36, water() + g('how-split-a', ship(-12, -12, '#b9a8df', STONE)) + g('how-split-b', ship(12, -12, '#e0685a'))
       + box(14, 10, 14, 8, 2.5, CREAM))),
-    text: 'Right lets in, left turns away' },
+    text: 'Right: in. Left: out' },
 ];
 
 // --- Exchange Bridges (kur-koprusu): stops, bridges that turn, the gold route.
@@ -168,9 +171,9 @@ const coins = (u: number, v: number, n: number, gold = true, z = 0) =>
 const plank = (cls: string) => `<g class="${cls}"><rect x="-10" y="-2.8" width="20" height="5.6" rx=".8" fill="#fff2cf" stroke="${TEAL}" stroke-width="1.2"/></g>`;
 const bridges: Step[] = [
   { art: svg(island(36, coins(-15, 9, 3, false) + coins(0, 0, 7) + coins(15, -9, 4, false))),
-    text: 'Find the route that pays most' },
+    text: 'Pick the best route' },
   { art: svg(island(36, box(-15, 0, 6, 6, 8, CORAL) + box(15, 0, 6, 6, 8, MINT) + flat(0, 0, 8, plank('how-turn')))),
-    text: 'Tap a bridge to turn it' },
+    text: 'Tap to turn a bridge' },
   { art: svg(island(36, box(-18, 0, 6, 6, 6, CORAL) + box(0, 0, 6, 6, 6, CREAM) + box(18, 0, 6, 6, 6, MINT)
       + flat(0, 0, 6, `<path class="how-draw" pathLength="1" d="M-18 0H18" stroke="${GOLD}" stroke-width="3.6" stroke-linecap="round"/>`)
       + g('how-drop', coins(18, 0, 1, true, 7)))),
@@ -190,9 +193,9 @@ const days = (lit: number[]) => Array.from({ length: 7 }, (_, i) =>
   tile(-21 + i * 7, 16, 2.6, lit.includes(i) ? GOLD : '#f1d3bf', lit.includes(i) ? `class="how-after" style="animation-delay:${i * .12}s"` : '')).join('');
 const bottleSteps: Step[] = [
   { art: svg(island(36, bottle(2, -4) + cork(2, -4) + wanderer(-15, 10, 0, TEAL) + wanderer(16, 8, 0, '#b9a8df'))),
-    text: 'Who may open it, and when' },
+    text: 'Who opens it, when' },
   { art: svg(island(36, days([1, 2, 3]) + bottle(0, -8) + cork(0, -8))),
-    text: 'Mark the days on the label' },
+    text: 'Mark the days' },
   { art: svg(island(36, bottle(8, -4) + g('how-fade', cork(8, -4)) + g('how-rise', wanderer(-12, 6, 0, TEAL)))),
     text: 'Test every visit' },
 ];
@@ -202,9 +205,9 @@ const block = (z: number, tone: Tone) => box(0, 0, 26, 13, 6, tone, z);
 const contract: Step[] = [
   { art: svg(island(36, `<g class="how-before">${block(0, MINT) + block(6.6, CORAL) + block(13.2, LILAC)}</g>`
       + `<g class="how-after">${block(0, MINT) + block(6.6, LILAC) + block(13.2, CORAL)}</g>`)),
-    text: 'Put the blocks in order' },
+    text: 'Order the blocks' },
   { art: svg(island(36, block(0, MINT) + `<g class="how-before">${block(6.6, CORAL)}</g><g class="how-after">${block(6.6, STONE)}</g>` + block(13.2, LILAC))),
-    text: 'Switch off the bad block' },
+    text: 'Switch off the bad one' },
   { art: svg(island(36, box(0, 0, 14, 14, 6, STONE) + g('how-grow', `<g transform="translate(0 -6)">${tower(0, 0, 12, CREAM, ROOF, 10)}</g>`)
       + `<g class="how-fall"><circle cx="${XY(-18, 10, 22)[0]}" cy="${XY(-18, 10, 22)[1]}" r="3" fill="#9d89c9"/></g>`)),
     text: 'Stop every attack' },

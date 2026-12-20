@@ -33,8 +33,9 @@
   display: grid;
   place-items: center;
   padding: 96px 16px 24px;
-  background: rgb(253 236 222 / 72%);
-  backdrop-filter: blur(3px);
+  /* Light veil: the 3D world stays visible behind the cream panel. */
+  background: rgb(253 236 222 / 38%);
+  backdrop-filter: blur(1.5px);
   overflow: auto;
 }
 .how-panel {
@@ -110,3 +111,14 @@
 .how-art .how-swing { transform-origin: 0 0; animation: how-swing 1.4s ease-in-out infinite alternate }
 @keyframes how-swing { from { rotate: -16deg } to { rotate: 16deg } }
 .how-panel p { font-weight: 700 }
+
+.how-art .how-min { font: 800 6px var(--font-body); fill: #fff8ee }
+.how-art .how-alarm { filter: drop-shadow(0 0 3px #ff6b55aa) }
+@media (max-width: 640px) {
+  .how-to { padding: 76px 10px 12px }
+  .how-panel { padding: 14px 14px 16px; gap: 10px }
+  .how-panel h2 { font-size: 22px }
+  .how-panel ol { gap: 8px; width: 100% }
+  .how-panel li { gap: 12px; width: 100% }
+  .how-panel p { white-space: nowrap; font-size: 15px }
+}
