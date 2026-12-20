@@ -1,5 +1,5 @@
 import {
-  Group, Raycaster, Vector2, Vector3, type Object3D, type OrthographicCamera,
+  Color, Group, Mesh, Raycaster, Vector2, Vector3, type Object3D, type OrthographicCamera,
 } from 'three';
 import {
   CHAPTERS, FINAL_PALETTE, HOME_PALETTE, LESSON_META, chapterState, lessonState,
@@ -10,7 +10,7 @@ import { WANDERER, figure } from './character';
 import { calendar, halo, island } from './islands';
 import { label, place, type Label } from './labels';
 import { centre, locations, projectedBox, stairs } from './layout';
-import { turn } from './stone';
+import { Masonry, turn } from './stone';
 
 function entries(chapter: ChapterId | null, progress: Progress) {
   if (chapter) {
@@ -90,6 +90,7 @@ export function mapView(el: HTMLElement, camera: OrthographicCamera, chapter: Ch
   const view: Frame = { ...home };
   let focused = -1;
   let keeper: ReturnType<typeof figure> | undefined;
+  let beacon: Mesh | undefined;
   let walk = { at: 0, ...spots(101) };
   const base = camera.position.clone();
   const up = new Vector3(0,1,0).applyQuaternion(camera.quaternion);
@@ -162,9 +163,11 @@ export function mapView(el: HTMLElement, camera: OrthographicCamera, chapter: Ch
   function closeUp(i: number): Frame {
     if (!coords.length) return home;
     const size = items[i].model.scale.x;
-    const zoom = Math.min(w*.7/(4.9*size), h*(portrait ? .44 : .54)/(6.6*size));
+    const zoom = Math.min(w*(portrait ? .7 : .5)/(4.9*size), h*(portrait ? .42 : .6)/(6.6*size));
     const [u,v] = coords[i];
-    return { x:u, y:v + .7*size - (h/2 - h*(portrait ? .4 : .43))/zoom, zoom };
+    // Desktop: the island sits left of centre, the dialogue panel on the right.
+    const across = portrait ? 0 : (w/2 - w*.36)/zoom;
+    return { x:u + across, y:v + .7*size - (h/2 - h*(portrait ? .38 : .47))/zoom, zoom };
   }
 
   const target = () => focused >= 0 ? closeUp(focused) : home;
@@ -240,6 +243,25 @@ export function mapView(el: HTMLElement, camera: OrthographicCamera, chapter: Ch
     layer.classList.add('focused');
     light?.removeFromParent();
     const model = items[i].model;
+    // The rest of the map sinks into the haze, so the lesson island leads.
+    const haze = new Color(palette.fog);
+    const tint = new Color();
+    group.traverse(node => {
+      if (!(node instanceof Mesh) || false) return;
+      let owner: Object3D = node;
+      while (owner.parent && owner.parent !== group) {
+        if (owner === wanderer.group) return;
+        owner = owner.parent;
+      }
+      if (owner === model) return;
+      const colours = node.geometry.getAttribute('color');
+      if (!colours) return;
+      for (let j=0; j<colours.count; j++) {
+        tint.fromBufferAttribute(colours,j).lerp(haze,.68);
+        colours.setXYZ(j,tint.r,tint.g,tint.b);
+      }
+      colours.needsUpdate = true;
+    });
     const npc = LESSON_META[id].npc;
     keeper?.group.removeFromParent();
     keeper = figure({ ...npc, roof: palette.roof });
@@ -247,6 +269,13 @@ export function mapView(el: HTMLElement, camera: OrthographicCamera, chapter: Ch
     keeper.group.position.copy(walk.keeper);
     keeper.group.rotation.y = Math.atan2(walk.arrive.x-walk.keeper.x,walk.arrive.z-walk.keeper.z);
     keeper.group.scale.setScalar(1.35);
+    // A slowly turning gem over the keeper: the lesson waits here.
+    const sign = new Masonry();
+    sign.gem('#ffd46b', 0, 0, 0, .09, .16);
+    sign.gem('#fff3b0', 0, 0, 0, .13, .04);
+    beacon = sign.finish();
+    beacon.position.y = 1.05;
+    keeper.group.add(beacon);
     wanderer.group.scale.setScalar(1.35);
     model.add(keeper.group);
     model.add(wanderer.group);
@@ -277,6 +306,10 @@ export function mapView(el: HTMLElement, camera: OrthographicCamera, chapter: Ch
     }
     if (t && focused < 0) wanderer.body.rotation.z = .045*Math.sin(2*t);
     if (keeper) keeper.body.rotation.z = .04*Math.sin(1.7*t+1);
+    if (beacon) {
+      beacon.rotation.y = t*turn/3;
+      beacon.position.y = 1.05 + .06*Math.sin(t*2.4);
+    }
     stroll(now,!t);
   }
 

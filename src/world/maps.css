@@ -113,19 +113,36 @@
 
 .map-labels.focused { visibility:hidden; }
 .map-label[data-kind="month"] {
-  min-width:52px;
-  padding:6px 12px;
-  font:600 15px/1 var(--font-display);
-  letter-spacing:.04em;
+  min-height:0;
+  display:inline-grid;
+  grid-template-columns:auto auto;
+  justify-content:center;
+  align-items:center;
+  width:max-content;
+  min-width:0;
+  gap:2px 4px;
+  padding:4px 10px;
+  font:600 16px/1.05 var(--font-display);
 }
-.map-label[data-kind="month"][data-state="dim"] { background:#fff7edb8; color:color-mix(in srgb, var(--roof) 72%, transparent); }
-.map-label[data-kind="month"][data-state="lit"]::before {
+/* Small tags, full-size touch targets. */
+.map-label[data-kind="month"]::after { content:''; position:absolute; inset:-7px -4px; }
+.map-label[data-kind="month"] .map-name { grid-column:1/-1; }
+.map-label[data-kind="month"][data-state="lit"] .map-score { grid-column:1/-1; }
+.map-label[data-kind="month"] .map-score { font:700 11px/1 var(--font-body); letter-spacing:.02em; }
+.map-label[data-kind="month"] .map-lock { transform:scale(.7); margin-top:3px; }
+.map-label[data-kind="month"][data-state="locked"] { background:#fff7edc7; }
+.map-label[data-kind="month"][data-state="locked"] .map-score { display:inline; color:color-mix(in srgb, var(--roof) 70%, transparent); }
+.map-label[data-kind="month"][data-state="lit"] { background:#fffdf6; box-shadow:0 0 0 1.5px #f2b544, 0 4px 16px #f6c25a40; }
+.map-label[data-kind="month"][data-state="lit"] .map-score::before {
   content:'';
-  width:7px;
-  height:7px;
+  display:inline-block;
+  width:6px;
+  height:6px;
+  margin-right:4px;
   border-radius:50%;
   background:#f2b544;
-  box-shadow:0 0 8px #ffd66b;
+  box-shadow:0 0 6px #ffd66b;
+  vertical-align:1px;
 }
 .flat-world {
   position:absolute;
@@ -146,3 +163,9 @@
   background:linear-gradient(var(--island) 0 52%, var(--stripe-1) 52% 64%, var(--stripe-2) 64% 78%, var(--stripe-3) 78%);
 }
 .flat-world[data-kind="months"] .map-label { min-width:72px; min-height:64px; }
+@media (min-width: 1000px) and (min-height: 600px) {
+  .map-label[data-kind="month"] { font-size:19px; padding:5px 13px; }
+  .map-label[data-kind="month"] .map-score { font-size:12px; }
+}
+.portrait .map-label[data-kind="month"] { font-size:15px; padding:3px 8px; }
+.portrait .map-label[data-kind="month"] .map-score { font-size:10px; }

@@ -25,7 +25,7 @@ const chapters = Object.values(CHAPTERS);
 function sample(chapter: ChapterId): Progress {
   const [a,b] = CHAPTERS[chapter].lessons;
   const progress: Progress = {
-    v:2, stars:{[a]:3,[b]:2}, bestMs:{}, submitted:{}, txs:{}, events:['01-22','04-18','08-01'],
+    v:2, stars:{[a]:3,[b]:2}, bestMs:{}, submitted:{}, txs:{}, events:['01-22','03-q1-kenanga','04-16-alchemy','04-18','05-04-ascend','08-01','09-23-scf-45','10-25-meridian'],
     read:[], resume:null, view:{screen:'title'}, muted:false, motion:'system',
   };
   if (chapter !== 'ch1') for (const id of CHAPTERS.ch1.lessons) progress.stars[id]=3;
@@ -61,10 +61,13 @@ async function start() {
       const owner = meta.chapter === 'final' ? null : CHAPTERS[meta.chapter];
       const number = owner ? String(owner.lessons.indexOf(id)+1).padStart(2,'0') : '';
       header(owner ? 'Lesson '+number+' · '+owner.title : 'Final', meta.title, owner ? 'chapter-'+owner.id : 'galaxy');
-      const line = document.createElement('p');
-      line.className = 'demo-keeper';
-      line.textContent = meta.npc.name + ' is waiting for you.';
-      ui.append(line);
+      // Stand-in for the game's dialogue panel (W2), so the framing can be judged.
+      const panel = document.createElement('section');
+      panel.className = 'demo-keeper';
+      panel.innerHTML = '<p class="who"></p><p class="line"></p><button class="begin">Begin</button>';
+      panel.querySelector('.who')!.textContent = meta.npc.name;
+      panel.querySelector('.line')!.textContent = 'Welcome to ' + meta.title + '. Walk with me, and I will show you how it works.';
+      ui.append(panel);
       void world.focusLesson(id);
       return;
     }

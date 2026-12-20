@@ -59,7 +59,7 @@ test('timeline months are keyboard buttons that pick their month', async ({page}
   await open(page,'timeline');
   const months = page.locator('.map-label[data-kind="month"]');
   await expect(months).toHaveCount(12);
-  await expect(page.locator('.map-label[data-state="lit"]')).toHaveCount(3);
+  await expect(page.locator('.map-label[data-state="lit"]')).toHaveCount(7);
   await page.evaluate(() => {
     const root = document.querySelector('#world')!;
     root.addEventListener('world-pick', event => root.setAttribute('data-pick',JSON.stringify((event as CustomEvent).detail)));
