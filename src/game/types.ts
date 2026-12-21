@@ -27,7 +27,7 @@ export interface Minigame {
   id: MinigameId;                   // template
   variant: string;                  // 'base' or the variant name from the spec mapping
   prompt: string;                   // one-line goal shown above the game
-  rounds: 2 | 3;                    // escalating rounds
+  rounds: number;                   // levels; 5 to 6 under docs/game-standard.md (old games: 3)
   goodScore: number;                // score needed for the skill star
   params: Record<string, unknown>;  // validated by the template module (src/lessons/minigames/<id>.ts)
 }
