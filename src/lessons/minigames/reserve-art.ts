@@ -1,5 +1,5 @@
 import { wanderer } from './island';
-import { BASE, type Kind, type Round, type State, XLM } from './reserve';
+import { BASE_RESERVE, old, sites, type Kind, type Site } from './reserve';
 
 // Isometric 3 × 2 tile grid. Tile i runs east, row j runs south.
 const SX = 92, SY = 53;
@@ -77,97 +77,110 @@ function slab() {
   const faces = bands.slice().reverse().map(([d, colour]) =>
     `<path d="M${pt(W[0], W[1] + d)}L${pt(S[0], S[1] + d)}L${pt(E[0], E[1] + d)}L${pt(E[0], E[1] + d + 18)}L${pt(S[0], S[1] + d + 18)}L${pt(W[0], W[1] + d + 18)}Z" fill="${colour}"/>`).join('');
   const shade = `<path d="M${pt(S[0], S[1])}L${pt(E[0], E[1])}L${pt(E[0], E[1] + 92)}L${pt(S[0], S[1] + 92)}Z" fill="#552738" opacity=".16"/>`;
-  const rock = `<path d="M${pt(W[0] + 40, W[1] + 90)}L${pt(S[0] - 60, S[1] + 150)}L${pt(S[0] - 10, S[1] + 96)}L${pt(S[0] + 40, S[1] + 182)}L${pt(S[0] + 92, S[1] + 92)}L${pt(E[0] - 50, E[1] + 128)}L${pt(E[0] - 20, E[1] + 90)}Z" fill="#a45b67"/>
-    <path d="M${pt(S[0] + 40, S[1] + 182)}L${pt(S[0] + 40, S[1] + 92)}L${pt(S[0] + 92, S[1] + 92)}Z" fill="#76475b"/>`;
   const top = `<path d="M${pt(...N)}L${pt(...E)}L${pt(...S)}L${pt(...W)}Z" fill="#ffefcd"/>
     <path d="M${pt(N[0], N[1] + 8)}L${pt(E[0] - 14, E[1])}L${pt(S[0], S[1] - 8)}L${pt(W[0] + 14, W[1])}Z" fill="#f7dcbc"/>`;
-  return rock + faces + shade + top;
+  return faces + shade + top;
 }
 
-export interface Gauge { top: number; low: number }
-export const gaugeX = 300, gaugeTop = -196, gaugeBottom = 176;
-
-export function gaugeRange(round: Round): Gauge {
-  return { low: BASE, top: round.pocket + XLM / 4 };
-}
-export function gaugeY(g: Gauge, v: number) {
-  return gaugeBottom - (Math.max(g.low, Math.min(g.top, v)) - g.low) / (g.top - g.low) * (gaugeBottom - gaugeTop);
-}
-
-export function lantern() {
-  // Wick's lantern: the glass column is the pocket, the stone foot is the 1 XLM base.
-  const w = 34, x = gaugeX;
-  return `<g class="lantern">
-    <path d="M${x - 64} ${gaugeBottom + 66}L${x} ${gaugeBottom + 100}L${x + 64} ${gaugeBottom + 66}L${x} ${gaugeBottom + 32}Z" fill="#fff0d4"/>
-    <path d="M${x - 64} ${gaugeBottom + 66}L${x} ${gaugeBottom + 100}V${gaugeBottom + 124}L${x - 64} ${gaugeBottom + 90}Z" fill="#e59a92"/>
-    <path d="M${x + 64} ${gaugeBottom + 66}L${x} ${gaugeBottom + 100}V${gaugeBottom + 124}L${x + 64} ${gaugeBottom + 90}Z" fill="#c4737a"/>
-    <path d="M${x} ${gaugeBottom + 124}L${x - 30} ${gaugeBottom + 104}L${x} ${gaugeBottom + 190}L${x + 30} ${gaugeBottom + 104}Z" fill="#a45b67"/>
-    ${box(x, gaugeBottom + 70, 46, 36, '#43566c', '#384a5e', '#2f4052')}
-    <text x="${x}" y="${gaugeBottom + 54}" class="base-label" text-anchor="middle">1 XLM</text>
-    <rect x="${x - w}" y="${gaugeTop}" width="${w * 2}" height="${gaugeBottom - gaugeTop + 4}" rx="10" fill="#fff8ea" opacity=".78"/>
-    <g class="fill"></g>
-    <rect x="${x - w}" y="${gaugeTop}" width="${w * 2}" height="${gaugeBottom - gaugeTop + 4}" rx="10" fill="none" stroke="#384a5e" stroke-width="5"/>
-    <path d="M${x - w + 10} ${gaugeTop + 14}V${gaugeBottom - 14}" stroke="#fffdf4" stroke-width="5" stroke-linecap="round" opacity=".7"/>
-    <path d="M${x - w - 12} ${gaugeTop + 2}L${x} ${gaugeTop - 44}L${x + w + 12} ${gaugeTop + 2}Z" fill="#384a5e"/>
-    <path d="M${x} ${gaugeTop - 44}L${x + w + 12} ${gaugeTop + 2}H${x}Z" fill="#2f4052"/>
-    <circle cx="${x}" cy="${gaugeTop - 52}" r="7" fill="none" stroke="#384a5e" stroke-width="4"/>
-    <g class="marks"></g>
-  </g>`;
+export const KEEL = 262;
+const SEA = 280, STEP = 79;
+export const height = (amount: number) => SEA - KEEL - Math.max(0, amount / BASE_RESERVE) * STEP;
+export const home = [-256, -4] as const;
+export type Position = readonly [number, number];
+export function destination(id: Site): Position {
+  const [x,y] = tileCenter(sites[id].tile);
+  return [x - 37, y + 23];
 }
 
-/** The locked reserve stacks from the base; the free XLM floats above the waterline. */
-export function gaugeFill(g: Gauge, s: State, preview?: { minimum: number; falls: boolean }) {
-  const x = gaugeX, w = 30;
-  const y = (v: number) => gaugeY(g, v);
-  let level = BASE;
-  const bands = s.items.filter((k): k is Kind => !!k).map(k => {
-    const from = level; level += XLM / 2;
-    return `<rect x="${x - w}" y="${y(level)}" width="${w * 2}" height="${y(from) - y(level)}" fill="${palette[k].colour}"/>
-      <path d="M${x - w} ${y(level)}h${w * 2}" stroke="#fff8ea" stroke-width="3"/>`;
+function keel() {
+  const lock = (x: number) => `<g transform="translate(${x} 223)">
+    <path d="M-40-26L-28-38H28L40-26V25L22 39H-22L-40 25Z" fill="#33475b" stroke="#283c4f" stroke-width="3"/>
+    <path d="M-40-26L-28-38H28L40-26Z" fill="#59748a"/>
+    <path d="M-8-7v-5a8 8 0 0 1 16 0v5" stroke="#ffca72" stroke-width="4" fill="none"/>
+    <rect x="-12" y="-8" width="24" height="13" rx="3" fill="#ffca72"/>
+    <text y="31" font-size="27" fill="#fff6e8">0.5</text></g>`;
+  return `<g class="keel">${lock(-49)}${lock(39)}</g>`;
+}
+
+// Small wind-bent trees and a pennant frame the route without occupying a site.
+function scenery() {
+  const tree = (x: number, y: number, k: number) => `<g transform="translate(${x} ${y}) scale(${k})">
+    <ellipse rx="23" ry="8" cx="8" fill="#ae7356" opacity=".22"/>
+    <path d="M0 0V-29" stroke="#825355" stroke-width="6"/>
+    <path d="M-20-20L4-81L20-20L0-13Z" fill="#68aba2"/>
+    <path d="M4-81L20-20L0-13Z" fill="#397879"/></g>`;
+  return `${tree(-177,-61,.79)}${tree(-202,-49,.53)}${tree(74,76,.56)}
+    <g transform="translate(22 111)">
+      <ellipse cx="9" rx="17" ry="6" fill="#a16650" opacity=".22"/>
+      <path d="M0 0V-69" stroke="#79525a" stroke-width="5"/>
+      <path d="M1-67Q18-75 40-57L1-43Z" fill="#e36654"/>
+      <circle cy="-70" r="5" fill="#ffbb5e"/>
+    </g>`;
+}
+
+function clouds(front: boolean) {
+  const y = SEA + (front ? 39 : 0);
+  const scallops = Array.from({length: 35}, (_, i) => {
+    const x = (i - 17) * 114 + (front ? 36 : 0);
+    const r = 62 + Math.round(12 * Math.cos(i * 3.8));
+    return `<ellipse cx="${x}" cy="${y + 40}" rx="${r+24}" ry="${r * .66}"/>`;
   }).join('');
-  const min = level;
-  const over = s.balance < min;
-  const free = over ? '' : `<rect x="${x - w}" y="${y(s.balance)}" width="${w * 2}" height="${y(min) - y(s.balance)}" fill="#ffc96d"/>
-    <path d="M${x - w} ${y(s.balance)}h${w * 2}" stroke="#fff3c4" stroke-width="4"/>`;
-  let ghost = '';
-  if (preview && preview.minimum !== min) {
-    const [a, b] = [Math.min(min, preview.minimum), Math.max(min, preview.minimum)];
-    ghost = `<rect class="ghost ${preview.falls ? 'falls' : ''}" x="${x - w}" y="${y(b)}" width="${w * 2}" height="${y(a) - y(b)}"/>`;
-  }
-  return `<g clip-path="url(#glass)">${bands}${free}${ghost}</g>`;
+  return `<g class="${front ? 'foam' : 'cloud-sea'}" fill="${front ? '#ffe4d5' : '#fff6e7'}">
+    ${scallops}<rect x="-2200" y="${y+38}" width="4400" height="330"/></g>`;
 }
 
-export function gaugeMarks(g: Gauge, s: State, minimum: number, preview?: { minimum: number; falls: boolean }) {
-  const x = gaugeX, y = gaugeY(g, minimum), by = gaugeY(g, s.balance);
-  const fmt = (v: number) => (v / XLM).toFixed(v % (XLM / 2) ? 5 : 1);
-  const next = preview && preview.minimum !== minimum ? `<g class="next ${preview.falls ? 'falls' : ''}">
-      <path d="M${x - 50} ${gaugeY(g, preview.minimum)}H${x + 50}" stroke-dasharray="3 6"/>
-    </g>` : '';
-  return `<g class="waterline"><path d="M${x - 58} ${y}H${x + 58}" stroke-dasharray="10 7"/>
-      <rect x="${x - 152}" y="${y - 15}" width="88" height="30" rx="15"/>
-      <text x="${x - 108}" y="${y + 6}" text-anchor="middle">min ${fmt(minimum)}</text></g>
-    <g class="balance-mark"><path d="M${x + 38} ${by}h14"/><text x="${x + 58}" y="${by + 6}">${(s.balance / XLM).toFixed(5)}</text></g>
-    ${next}`;
+function ruler() {
+  return `<g class="height-rule">
+    <path d="M254 ${SEA-3*STEP-12}V${SEA}" stroke="#81574e" stroke-width="3"/>
+    ${[0,1,2,3].map(step => `<g transform="translate(254 ${SEA-step*STEP})">
+      <path d="M-8 0H12" stroke="#81574e" stroke-width="4" stroke-linecap="round"/>
+      <text x="43" y="8" fill="#674151" font-size="25">${step / 2}</text></g>`).join('')}
+    <text x="278" y="${SEA-3*STEP-27}" font-size="23" fill="#674151">XLM</text>
+    <g class="altitude"><path d="M246 0L216 -12V12Z" fill="#34766e"/>
+      <path d="M87 0H210" stroke="#34766e" stroke-width="3" stroke-dasharray="6 7"/></g>
+    </g>`;
 }
 
-export function scene(round: Round) {
-  const tiles = round.tiles.map((t, i) => {
-    const [cx, cy] = tileCenter(i);
-    return `<g class="tile" data-tile="${i}">
-      <path class="pad" d="${diamond(cx, cy, 80)}"/>
-      <path class="cursor" d="${diamond(cx, cy, 84)}"/>
-      ${t.need ? `<g class="plan">${itemArt(t.need, cx, cy)}</g>` : ''}
-      <g class="item"></g>
+export function cargo(built: Site[]) {
+  return [...built].sort((a,b) => sites[a].tile - sites[b].tile).map(id => {
+    const {tile, kind} = sites[id], [x, y] = tileCenter(tile);
+    return `<g data-cargo="${id}" class="cargo">
+      ${box(x, y, 61, 20, '#fff3d4', '#d99980', '#b56968')}
+      ${itemArt(kind, x, y-20, old(id))}
+      ${old(id) ? `<rect x="${x-32}" y="${y-135}" width="64" height="30" rx="15" fill="#76545d"/>
+        <text x="${x}" y="${y-113}" font-size="22" fill="#fff5da">old</text>` : ''}
     </g>`;
   }).join('');
-  return `<svg class="island reserve" viewBox="-350 -262 740 560" role="img" aria-label="An island with six building tiles and a lantern that shows your balance and the minimum balance">
-    <defs><clipPath id="glass"><rect x="${gaugeX - 30}" y="${gaugeTop + 4}" width="60" height="${gaugeBottom - gaugeTop - 4}" rx="7"/></clipPath>
-      <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="4" height="8" fill="currentColor"/></pattern></defs>
-    <g class="sea">${slab()}</g>
-    <g class="tiles">${tiles}</g>
-    <g class="walker" transform="translate(-268 -6) scale(.82)">${wanderer}</g>
-    ${lantern()}
-    <g class="busy-lane" aria-hidden="true">${[0, 1, 2, 3, 4].map(k =>
-      `<path class="tx" style="animation-delay:-${k * .55}s" d="M-12-8L14 0L-12 8L-6 0Z"/>`).join('')}</g>
+}
+
+export function scene() {
+  return `<svg class="island reserve" viewBox="-345 -385 690 720" role="img"
+    aria-label="Wick's island floats above the clouds. Two fixed 0.5 XLM stones form its keel.">
+    <defs>
+      <g id="floating-platform">${slab()}</g>
+      <g id="floating-keel">${keel()}</g>
+    </defs>
+    ${clouds(false)}
+    <ellipse cx="-44" cy="${SEA+16}" rx="198" ry="17" fill="#c68e92" opacity=".24"/>
+    <g class="raft">
+      <use href="#floating-platform"/>
+      <use href="#floating-keel"/>
+      <path d="M-256 -4L-86 -70L98 36L6 89L-178 -17Z" fill="none" stroke="#e9b88c"
+        stroke-width="8" stroke-linecap="round" stroke-dasharray="2 17"/>
+      ${scenery()}
+      <g class="cargo-layer"></g>
+      <g class="wick">${wanderer}</g>
+    </g>
+    ${clouds(true)}
+    ${ruler()}
+    <g class="projection" visibility="hidden">
+      <use href="#floating-platform" opacity=".24"/>
+      <path d="M-292 -17L-86 -136L212 36L6 155L-292 -17V75L6 247L212 128V36M6 155V247"
+        fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round" stroke-dasharray="11 8"/>
+      <path d="M78 ${KEEL}H241" stroke="currentColor" stroke-width="5" stroke-dasharray="9 7"/>
+      <path d="M254 ${KEEL}l-20 -13v26Z" fill="currentColor"/>
+      <g class="ghost-cargo"></g>
+    </g>
+    <g class="fee-puff"></g>
   </svg>`;
 }

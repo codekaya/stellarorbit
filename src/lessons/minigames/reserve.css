@@ -1,84 +1,83 @@
-.reserve-game .stage .island { cursor: default; touch-action: manipulation }
-.reserve .tile { cursor: pointer }
-.reserve .pad { fill: #fbe6c9; stroke: #e7c39c; stroke-width: 2 }
-.reserve .tile:hover .pad { fill: #fff1da }
-.reserve .tile.open .pad { fill: #fff4e2; stroke: #f0a95c; stroke-width: 3; stroke-dasharray: 8 6 }
-.reserve .cursor { fill: none; stroke: transparent; stroke-width: 6 }
-.reserve .cursor-on .cursor { stroke: #ffc35e }
-.reserve .plan { opacity: .26; filter: saturate(.4) }
-.reserve .built .plan { display: none }
-.reserve .done .pad { fill: #e5f1e2; stroke: #8cc2a8 }
-.reserve .stale .item { opacity: .9 }
-.reserve .old-tag rect { fill: #6d5560 }
-.reserve .old-tag text { fill: #fff6ea; font: 800 17px var(--font-body); letter-spacing: .08em }
-.reserve .item.drop { animation: reserve-drop .34s cubic-bezier(.3,1.4,.5,1) }
-@keyframes reserve-drop { from { transform: translateY(-26px); opacity: 0 } }
-.reserve .base-label { fill: #fff3df; font: 800 15px var(--font-body); letter-spacing: .12em }
-.reserve .ghost { fill: url(#hatch); color: #47807a; opacity: .55 }
-.reserve .ghost.falls { color: #dc4f45; opacity: .75 }
-.reserve .waterline path { stroke: #2f6f73; stroke-width: 4 }
-.reserve .waterline rect { fill: #2f6f73 }
-.reserve .waterline text { fill: #fffaf0; font: 800 16px var(--font-body); font-variant-numeric: tabular-nums }
-.reserve .balance-mark path { stroke: #b0682f; stroke-width: 3 }
-.reserve .balance-mark text { fill: #8c4d2a; font: 800 17px var(--font-body); font-variant-numeric: tabular-nums }
-.reserve .next path { stroke: #2f6f73; stroke-width: 4 }
-.reserve .next.falls path { stroke: #d6483f }
-.reserve .busy-lane { opacity: 0; transition: opacity .3s }
-.reserve .busy-lane .tx { fill: #eb6a55; offset-path: path('M-380 -180C-160 -250 120 -250 420 -190'); animation: reserve-lane 2.6s linear infinite }
-.surging .reserve .busy-lane { opacity: 1 }
-@keyframes reserve-lane { from { offset-distance: 0% } to { offset-distance: 100% } }
-.reserve.collapse .item, .reserve.collapse .walker { animation: reserve-fall .9s cubic-bezier(.5,0,.9,.4) forwards }
-.reserve.collapse .tile:nth-child(2n) .item { animation-delay: .08s }
-.reserve.collapse .sea, .reserve.collapse .tiles { animation: reserve-shake .5s ease-in-out }
-@keyframes reserve-fall { to { transform: translateY(260px) rotate(14deg); opacity: 0 } }
-@keyframes reserve-shake { 25% { transform: translate(-6px, 3px) } 75% { transform: translate(6px, -2px) } }
-.reserve.won .lantern { filter: drop-shadow(0 0 18px #ffd36e) }
-
-.reserve-game .controls { gap: 10px; padding: 14px 20px }
-.palette { display: flex; gap: 8px; justify-content: center; width: 100% }
-.palette button {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 14px 6px 8px;
-  min-height: 52px;
-  background: #fae7d6;
+.reserve-game .stage .reserve { cursor: default; touch-action: manipulation; text-anchor: middle; font-weight: 850 }
+.reserve-game .stage { overflow: hidden; padding-bottom: 60px }
+.reserve-game:not(.intro) { background: linear-gradient(#fde9dc55, #fde9dcd4 40%, #f8d3c9b8 72%, #f8d3c944) }
+.reserve.sinking .altitude { visibility: hidden }
+.reserve-game .prompt { min-height: 2.6em; display: grid; align-items: center; margin: 6px auto 8px }
+.reserve .raft .cargo { cursor: pointer }
+.reserve .raft .cargo:hover, .reserve .leaving { filter: drop-shadow(0 0 7px #ffae65) }
+.reserve .leaving { opacity: .48 }
+.reserve .wick, .reserve .projection, .reserve .fee-puff, .reserve .foam, .reserve .height-rule { pointer-events: none }
+.reserve .projection { color: #236967 }
+.reserve .projection.risk { color: #b74336 }
+.reserve .ghost-cargo { opacity: .7 }
+.reserve.sinking .raft { opacity: .55; transition: opacity .65s }
+.reserve-game .station { min-height: 214px; align-items: start; z-index: 1 }
+.reserve-game .controls { position: relative; gap: 12px; padding: 14px; align-self: stretch; align-content: center }
+.reserve-game .wishes { width: 100%; display: flex; justify-content: center; gap: 7px }
+.reserve-game .wishes button {
+  position: relative; display: grid; justify-items: center; min-width: 0;
+  flex: 1; background: #fae7d6; color: #33475b; line-height: 1.15;
+  padding: 5px 1px 7px; border-radius: 15px; font-size: 15px;
 }
-.palette button svg { width: 40px; height: 40px; flex: none }
-.palette .remove svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
-.palette small { position: absolute; top: 3px; right: 7px; font-size: 11px; font-weight: 900; color: #a0624b }
-.palette button[aria-pressed=true], .palette button[aria-pressed=true]:hover { background: #3a5667; color: #fffaf4 }
-.palette [aria-pressed=true] small { color: #ffd39b }
-.palette .remove { background: transparent; box-shadow: inset 0 0 0 2px #ecd3c0 }
-.hint { min-height: 2.6em; color: #81574e; font-size: 14.5px; line-height: 1.3; text-wrap: balance; display: grid; place-items: center }
-.reserve-game .controls h2 + p { max-width: 460px }
-.reserve-game .station { min-height: 190px }
+.reserve-game .wishes button:only-child { flex: 0 1 190px; grid-template-columns: auto auto; align-items: center; justify-content: center; column-gap: 12px }
+.reserve-game .wishes button:only-child svg { grid-row: span 2 }
+.reserve-game .wishes svg { height: 41px; width: 45px }
+.reserve-game .wishes small { font-size: 13px; font-weight: 650 }
+.reserve-game .wishes .standing { background: #ceebdd; box-shadow: inset 0 -3px #7fbcaf }
+.reserve-game .standing::after {
+  content: '−'; position: absolute; top: 3px; right: 4px; background: #416a69;
+  width: 17px; line-height: 17px; border-radius: 50%; color: #fffaf4; font-weight: 900;
+}
+.reserve-game .wishes button[aria-pressed=true] { color: #fff6eb; background: #3a5667; box-shadow: none }
+.reserve-game .flight { width: 100%; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px 18px; font-variant-numeric: tabular-nums }
+.reserve-game .spare, .reserve-game .bid { font-size: 15px; font-weight: 700; border-radius: 6px }
+.reserve-game .spare b { font-size: 18px; font-weight: 900 }
+.reserve-game .flight small { color: #79524c; font-size: 13px }
+.reserve-game .bid { position: relative }
+.reserve-game .bid.busy { color: #b53725 }
+.reserve-game .bid::after { content: ''; position: absolute; height: 3px; background: currentColor; left: 0; top: 100%; width: var(--window); border-radius: 2px }
+.reserve-game .confirm { width: min(100%, 340px); font-size: 16px; padding: 10px 4px; min-height: 46px; font-variant-numeric: tabular-nums }
+.reserve-game .confirm:disabled { background: #f2e5d7; color: #725453; opacity: 1; box-shadow: none }
+.reserve-game .confirm.risk { background: #b3453b; color: white }
+.reserve-game .spotlight { outline: 3px solid #e9a743; outline-offset: 3px }
+.reserve-game .reserve-caption {
+  position: absolute; bottom: calc(100% + 13px); max-width: 100%; width: max-content;
+  padding: 9px 16px; border-radius: 17px; color: #33475b; background: #fffaef;
+  box-shadow: var(--panel-shadow); font-size: 15px; font-weight: 750; line-height: 1.3;
+  text-wrap: balance; pointer-events: none;
+}
+.reserve-caption::after { content: ''; position: absolute; top: 100%; left: var(--tip); transform: translateX(-50%); border: 9px solid transparent; border-top-color: #fffaef }
+.reserve-strip { display: grid; gap: 6px; justify-items: center }
+.reserve-strip p { max-width: 45ch; line-height: 1.3 }
 @media (max-width: 640px) {
-  .reserve-game .controls { padding: 12px 10px; gap: 8px }
-  .palette { gap: 6px }
-  .palette button { flex: 1 1 0; flex-direction: column; gap: 0; padding: 4px 2px; font-size: 13px; min-height: 60px }
-  .palette button svg { width: 30px; height: 30px }
-  .palette small { display: none }
-  .hint { font-size: 13.5px }
-  .reserve-game .station { min-height: 228px }
-  .reserve .waterline text, .reserve .waterline rect, .reserve .balance-mark { display: none }
-  .reserve .waterline path { stroke-width: 6 }
+  .reserve-game .controls { padding: 11px 9px; gap: 10px }
+  .reserve-game .wishes { gap: 4px }
+  .reserve-game .wishes button { font-size: 13px; border-radius: 12px }
+  .reserve-game .wishes small { font-size: 11.5px }
+  .reserve-game .wishes svg { height: 34px; width: 36px }
+  .reserve-game .spare, .reserve-game .bid { font-size: 13px }
+  .reserve-game .spare b { font-size: 15px }
+  .reserve-game .flight { gap: 7px 10px }
+  .reserve-game .reserve-caption { font-size: 14px }
+  .reserve-game .prompt { margin-top: 16px; min-height: 3.8em; max-width: 355px }
+  .reserve-game .confirm { font-size: 14.5px }
 }
-@media (max-height: 740px) { .reserve-game .station { min-height: 196px } }
-
-.reserve-game .cue { outline: 3px solid #e9a743; outline-offset: 3px }
-.reserve .target .plan { opacity: .8; filter: none }
-.reserve .target .pad { fill: #fff3c8; stroke-width: 6 }
-.reserve .target .cursor { stroke: #397879 }
-.reserve-game .readout { width: 100%; justify-content: space-evenly; gap: 6px }
-.reserve-game .readout > span { display: grid; border-radius: 6px }
-.reserve-game .readout .fee { min-width: 9ch; padding: 0 }
-.reserve-game .units { color: #81574e; font-size: 13px }
-.reserve-game .units b { display: inline-block; font-variant-numeric: tabular-nums }
-.reserve-game .hint { max-width: 46ch }
+@media (max-width: 365px) {
+  .reserve-game .wishes button { font-size: 11px }
+  .reserve-game .wishes small { font-size: 10px }
+}
 @media (prefers-reduced-motion: no-preference) {
-  body:not(.still) .reserve-game .palette .cue,
-  body:not(.still) .reserve .target .cursor { animation: reserve-guide 1.4s ease-in-out infinite alternate }
-  @keyframes reserve-guide { to { outline-offset: 0; stroke-width: 12 } }
+  body:not(.still) .reserve-game .spotlight { animation: reserve-glow 1.3s ease-in-out infinite alternate }
+  body:not(.still) .reserve .foam { animation: reserve-drift 9s ease-in-out infinite alternate }
+  body:not(.still) .reserve .wick .traveler { animation: float 2.8s ease-in-out infinite }
+  @keyframes reserve-glow { to { outline-offset: 1px } }
+  @keyframes reserve-drift { to { translate: 25px 3px } }
+}
+.reserve-game .confirm { display: grid; place-items: center }
+.reserve-game .meters-first .flight { grid-row: 1 }
+.reserve-game .wishes button[aria-pressed=true]:enabled:hover { background: #3a5667 }
+.reserve-game .confirm.risk:enabled:hover { background: #a53d33 }
+.reserve-game .wishes button[aria-pressed=false]:enabled:not(.standing)::after {
+  content: '+'; position: absolute; top: 3px; right: 4px; background: #ffca7b;
+  width: 17px; line-height: 17px; border-radius: 50%; color: #633d36; font-weight: 900;
 }

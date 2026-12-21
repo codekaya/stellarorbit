@@ -97,27 +97,21 @@ const twoKeys: Step[] = [
     text: 'Hang G, lock S away' },
 ];
 
-// --- Fuel & Reserve (rezerv-butce): the lantern tube and items on the island.
-/** Glass tube: gold balance, dashed minimum line on its front faces. */
-function tube(fill: string, line: string, gold = 20, at = 13) {
-  const u = -12, v = 8, w = 9, h = 28, a = w / 2;
-  const glass = box(u, v, w, w, h, ['#fffaf2', '#fff1e4cc', '#f6e2d2cc']);
-  const rim = box(u, v, w + 1.4, w + 1.4, 2, [ROOF, '#26343f', '#1b2631'], h);
-  const goldBox = `<g class="${fill}">${box(u, v, w - 1.6, w - 1.6, gold, GOLDBOX)}</g>`;
-  const [tx, ty] = XY(u - a, v + a, at);
-  const dash = `<g class="${line}"><polyline points="${P(u - a, v + a, at)} ${P(u + a, v + a, at)} ${P(u + a, v - a, at)}" fill="none" stroke="${TEAL}" stroke-width="1.6" stroke-dasharray="3 2"/>
-    <rect x="${tx - 15}" y="${ty - 4.6}" width="13" height="8" rx="4" fill="${TEAL}"/><text x="${tx - 8.5}" y="${ty + 1.6}" text-anchor="middle" class="how-min">min</text></g>`;
-  return box(u, v, w + 2, w + 2, 2, [ROOF, '#26343f', '#1b2631']) + glass + goldBox + dash + rim;
-}
-const stall = (u: number, v: number, tone: Tone = CORAL) => box(u, v, 10, 9, 6, CREAM) + box(u, v, 12, 11, 3, tone, 6);
+// --- Fuel & Reserve. A reserve moves the island relative to the cloud line.
+const mooring = box(-3, -11, 5, 5, 17, MINT) + box(12, -11, 5, 5, 17, MINT)
+  + '<path d="M87 30Q93 44 100 37" stroke="#326e70" stroke-width="1.6" fill="none"/>';
+const stall = box(8, -5, 16, 13, 9, CREAM) + box(8, -5, 18, 15, 3, CORAL, 9);
+const clouds = '<path fill="#fff5e4" d="M0 98Q20 78 40 104Q62 92 76 108Q94 88 122 104Q142 80 160 97V120H0Z"/>';
+const liftArrow = (up: boolean) => `<g transform="translate(134 54) scale(1 ${up ? -1 : 1})">
+  <path d="M0-15V15M-7 7L0 15L7 7" fill="none" stroke="${up ? TEAL : '#c45746'}" stroke-linecap="round" stroke-width="5"/></g>`;
 const reserve: Step[] = [
-  { art: svg(island(36, tube('', 'how-line', 22, 12) + g('how-drop', stall(10, -6)))),
-    text: 'Pick an item, tap its shape' },
-  { art: svg(island(36, tube('how-shrink', '', 22, 14) + g('how-fall how-alarm', stall(10, -6, ['#ff8f7a', '#e8553f', '#c9412f'])
-      + `<circle cx="${XY(10, -6, 16)[0]}" cy="${XY(10, -6, 16)[1]}" r="4.2" fill="#c9412f"/><text x="${XY(10, -6, 16)[0]}" y="${XY(10, -6, 16)[1] + 2.3}" text-anchor="middle" class="how-min">!</text>`))),
-    text: 'Keep balance above min' },
-  { art: svg(island(36, tube('', 'how-down', 22, 12) + g('how-fade', stall(10, -6, STONE)))),
-    text: 'Remove to free reserve' },
+  { art: svg(island(36, flat(0,0,0,'<path class="how-draw" pathLength="1" d="M-17 10L0-10" stroke="#ffc96d" stroke-width="5"/>')
+      + mooring + wanderer(-16, 9)) + clouds),
+    text: 'Pick Gate for a USDC trustline' },
+  { art: svg(g('how-down', island(26, g('how-drop', box(0,0,22,22,10,STONE) + mooring))) + liftArrow(false) + clouds),
+    text: 'Build to lock 0.5 XLM' },
+  { art: svg(g('how-line', island(28, wanderer(-13,10) + g('how-fade',stall))) + liftArrow(true) + clouds),
+    text: 'Remove to free 0.5 XLM' },
 ];
 
 // --- Five-Second Pages (yeter-cogunluk): towers, trust bridges, the bell.

@@ -1,103 +1,90 @@
 import { describe, expect, it } from 'vitest';
-import { act, busy, complete, failure, FEE, initial, minimum, points, preview, rounds, slack, SURGE_FEE, untilFlip, XLM, type Op, type State } from './reserve';
+import {
+  ACCOUNT_MINIMUM, BASE_RESERVE, failures, FEE, levels, minimum, network,
+  preview, spare, start, SURGE_FEE, XLM, type Site,
+} from './reserve';
 
-// Play a list of actions; stop at the first collapse.
-function play(n: number, ops: Op[], fees: number[] = []) {
-  let s: State = initial(rounds[n]);
-  for (const [i, op] of ops.entries()) {
-    const r = act(s, op, fees[i] ?? FEE);
-    s = r.state;
-    if (r.outcome !== 'ok') return { s, outcome: r.outcome };
+const plans: Site[][] = [
+  ['gate'],
+  ['market', 'gate'],
+  ['oldOffer', 'oldData', 'archive', 'gate'],
+  ['oldOffer', 'gate', 'archive', 'market'],
+  ['archive', 'market', 'archive', 'gate'],
+  ['oldData', 'oldOffer', 'gate', 'market', 'market', 'archive', 'market'],
+];
+
+function play(n: number, plan: Site[], busy = 0) {
+  const level = levels[n];
+  let s = start(level);
+  for (const [i,id] of plan.entries()) {
+    const move = preview(level, s, id, i < busy ? SURGE_FEE : FEE);
+    if (move.fail || move.won) return move;
+    s = move.state;
   }
-  return { s, outcome: 'ok' as const };
+  throw new Error('Unfinished plan');
 }
-const build = (n: number) => rounds[n].tiles.flatMap((t, i) => t.need ? [{ place: t.need, tile: i }] : []);
-const clear = (n: number) => rounds[n].tiles.flatMap((t, i) => t.old ? [{ remove: i }] : []);
 
-describe('rezerv-butce rules', () => {
-  it('uses the real reserve, base and fee', () => {
-    const s = initial(rounds[0]);
-    expect(minimum(s)).toBe(1 * XLM);
-    const { state } = act(s, { place: 'trustline', tile: 1 });
-    expect(minimum(state)).toBe(1.5 * XLM);
-    expect(state.balance).toBe(3 * XLM - 100);
-  });
-
-  it('round 1: the plan fits, one extra item does not because of fees', () => {
-    const { s, outcome } = play(0, build(0));
-    expect(outcome).toBe('ok');
-    expect(complete(rounds[0], s)).toBe(true);
-    expect(minimum(s)).toBe(2.5 * XLM);
-    expect(play(0, [...build(0), { place: 'offer', tile: 0 }]).outcome).toBe('collapse');
-  });
-
-  it('round 4: building all four with the old offer standing collapses', () => {
-    expect(play(3, build(3)).outcome).toBe('collapse');
-    const ok = play(3, [...clear(3), ...build(3)]);
-    expect(ok.outcome).toBe('ok');
-    expect(complete(rounds[3], ok.s)).toBe(true);
-  });
-
-  it('round 4: removing the old offer just before the last item also works', () => {
-    const ops = build(3);
-    expect(play(3, [...ops.slice(0, 3), ...clear(3), ops[3]]).outcome).toBe('ok');
-  });
-
-  it('round 6: one busy action fits the margin, two do not', () => {
-    const ops = [...clear(5), ...build(5)];
-    expect(ops).toHaveLength(6);
-    expect(play(5, ops).outcome).toBe('ok');
-    expect(play(5, ops, [SURGE_FEE]).outcome).toBe('ok');
-    expect(play(5, ops, [SURGE_FEE, SURGE_FEE]).outcome).toBe('collapse');
-  });
-
-  it('a tile holds one item and removing needs an item', () => {
-    const s = initial(rounds[3]);
-    expect(act(s, { place: 'data', tile: 1 }).outcome).toBe('invalid');
-    expect(act(s, { remove: 0 }).outcome).toBe('invalid');
-  });
-
-  it('preview warns before a collapse', () => {
-    const { s } = play(0, build(0));
-    expect(preview(s, { place: 'data', tile: 0 })).toMatchObject({ falls: true, minimum: 3 * XLM });
-  });
-
-  it('busy windows alternate after a calm start', () => {
-    const surge = rounds[5].surge!;
-    expect(busy(surge, 0)).toBe(false);
-    expect(busy(surge, surge.calm)).toBe(true);
-    expect(busy(surge, surge.calm + surge.busy)).toBe(false);
-    expect(untilFlip(surge, 100)).toBe(surge.calm - 100);
-  });
-
-  it('scores 1000 per round, XLM left and speed', () => {
-    const { s } = play(0, build(0));
-    expect(slack(s)).toBe(0.5 * XLM - 300);
-    expect(points(s, 0)).toBe(1000 + 499 + 200);
-    expect(points(s, 30_000)).toBe(1499);
-  });
-});
-
-describe('reserve lessons', () => {
-  rounds.forEach((round, index) => {
-    it(`level ${index + 1} has a playable plan with a short lesson`, () => {
-      const { s, outcome } = play(index, [...clear(index), ...build(index)]);
-      expect(outcome).toBe('ok');
-      expect(complete(round, s)).toBe(true);
-      expect(failure(round, s, 30000)).toBeNull();
-      expect(round.caption.length).toBeLessThanOrEqual(90);
-      expect(round.learned).toBeTruthy();
+describe('Floating Island', () => {
+  levels.forEach((level,i) => {
+    it(`level ${i+1} has a reachable route and a short caption`, () => {
+      const result = play(i,plans[i]);
+      expect(result.won).toBe(true);
+      expect(result.state.leg).toBe(level.legs.length);
+      expect(result.state.actions).toBe(plans[i].length);
+      expect(spare(result.state)).toBeGreaterThanOrEqual(0);
+      expect(level.caption.length).toBeLessThanOrEqual(90);
+      expect(level.learned).toBeTruthy();
     });
   });
-  it('protects the tutorial, explains an overloaded plan and extra fees', () => {
-    expect(failure(rounds[0], { ...initial(rounds[0]), balance: 0 }, 0)).toBeNull();
-    expect(failure(rounds[1], play(1, [{ place: 'data', tile: 1 }, ...build(1)]).s, 0)).toMatch(/below.*locks/);
-    expect(failure(rounds[2], play(2, [{ place: 'data', tile: 0 }]).s, 0)).toMatch(/plan needs.*fees/);
-    expect(failure(rounds[3], play(3, build(3)).s, 0)).toMatch(/below.*locks/);
+  it('only offers a safe first move and never spends for a preview', () => {
+    const l = levels[0], s = start(l);
+    expect(l.choices).toEqual(['gate']);
+    expect(minimum(s)).toBe(ACCOUNT_MINIMUM);
+    expect(ACCOUNT_MINIMUM).toBe(XLM);
+    expect(BASE_RESERVE).toBe(XLM/2);
+    const move = preview(l,s,'gate',FEE);
+    expect(move.visit).toBe('gate');
+    expect(move.won).toBe(true);
+    expect(move.state.balance).toBe(s.balance-100);
+    expect(minimum(move.state)).toBe(XLM*1.5);
+    expect(s).toEqual(start(l));
   });
-  it('explains busy fees and timeouts', () => {
-    expect(failure(rounds[4], play(4, build(4).slice(0, 1), [SURGE_FEE]).s, 0)).toMatch(/Busy fees/);
-    expect(failure(rounds[5], play(5, clear(5), [SURGE_FEE, SURGE_FEE]).s, 0)).toMatch(/Busy fees/);
-    expect(failure(rounds[5], initial(rounds[5]), 55000)).toMatch(/Time ran out/);
+  it('2: a third choice exceeds the minimum balance budget', () => {
+    expect(play(1,['archive','gate','market']).fail).toBe('reserve');
+  });
+  it('3: remove before building to pay one fee and free a half XLM', () => {
+    expect(play(2,['gate']).fail).toBe('reserve');
+    const l = levels[2], s = start(l);
+    const removed = preview(l,s,'oldOffer',FEE);
+    expect(spare(removed.state)).toBe(spare(s)+BASE_RESERVE-FEE);
+    expect(() => preview(l,removed.state,'oldOffer',FEE)).toThrow();
+  });
+  it('4: building first leaves no spare, even to remove the old offer', () => {
+    const blocked = play(3,['gate']);
+    expect(blocked.fail).toBe('fee');
+    expect(spare(blocked.state)).toBe(0);
+    const retry = preview(levels[3],blocked.state,'oldOffer',FEE);
+    expect(retry.fail).toBe('fee');
+    expect(retry.state).toBe(blocked.state);
+    const edge = {...start(levels[3]),balance:2.5*XLM};
+    expect(preview(levels[3],edge,'gate',FEE).fail).toBe('edge');
+  });
+  it('5: waiting out a busy spell preserves the plan', () => {
+    expect(network(levels[4],0).fee).toBe(SURGE_FEE);
+    expect(network(levels[4],3500).fee).toBe(FEE);
+    expect(network(levels[4],9000).fee).toBe(SURGE_FEE);
+    expect(play(4,plans[4],1).won).toBe(true);
+    expect(play(4,plans[4],2).fail).toBe('busy');
+  });
+  it('6: keep the gate, recycle the market, budget for all three stops', () => {
+    expect(play(5,plans[5],1).won).toBe(true);
+    expect(play(5,plans[5],2).fail).toBe('busy');
+    expect(play(5,['gate','market']).fail).toBe('reserve');
+  });
+  it('each failure names its reserve or fee rule', () => {
+    for (const line of Object.values(failures)) {
+      expect(line).toMatch(/0\.5 XLM|100 stroops|fee/i);
+      expect(line.length).toBeLessThanOrEqual(90);
+    }
   });
 });
