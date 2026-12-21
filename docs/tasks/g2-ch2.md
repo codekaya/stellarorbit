@@ -10,7 +10,7 @@ Content rules (on top of standard rule 2):
 - MetaMask: "SDF says about 30M accounts".
 
 ## Kapsam
-Branch `g2-ch2` from the integration branch `fo-base` (orchestrator-made: main + approved sample + shared coach caption/learned strip, lessons split into `src/lessons/content/ch1.ts`..`ch4.ts` + `final.ts`, `howSteps` keyed by `id:variant` with fallback `id`, non-persisted `?preview=all` flag that makes every chapter and the Final playable, `PLAYWRIGHT_BASE_URL` support).
+Branch `g2-ch2` from the integration branch `fo-base` (orchestrator-made: main + shared coach caption/learned strip (built by g2; Fuel & Reserve stays as live, no sample), lessons split into `src/lessons/content/ch1.ts`..`ch4.ts` + `final.ts`, `howSteps` keyed by `id:variant` with fallback `id`, non-persisted `?preview=all` flag that makes every chapter and the Final playable, `PLAYWRIGHT_BASE_URL` support).
 
 Order (report after each, then continue):
 1. `kasa-yarisi` base (c2-anchors) + lesson c2-anchors

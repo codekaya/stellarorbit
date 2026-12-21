@@ -5,8 +5,8 @@ Rework the seven Chapter 1 base games so they meet `docs/game-standard.md` (six 
 
 ## Kapsam
 Order (report after each, then continue):
-1. `rezerv-butce` (c1-lumens) — the sample game; Yusuf said "I did not understand how to solve it". Ideas to teach in levels: account minimum 1 XLM (2 base reserves of 0.5 XLM), 0.5 XLM per trustline/offer/data entry, the fee per operation (100 stroops), freeing reserve by removing an entry, surge pricing when the network is busy (surge fee numbers labelled "example numbers"), mastery.
-   After Yusuf approves the sample, first extract its caption/spotlight (anchored to a target, edge-safe at 390 px) and learned strip into shared `src/lessons/minigames/coach.ts` / `coach.css` (standard rule 7), then build the other games on them.
+1. `rezerv-butce` (c1-lumens) — the sample game; Yusuf said "I did not understand how to solve it". Ideas to teach in levels: account minimum 1 XLM (2 base reserves of 0.5 XLM), 0.5 XLM per trustline/offer/data entry, the fee per operation (100 stroops), freeing reserve by removing an entry, surge pricing when the network is busy (surge fee numbers labelled "example numbers"), mastery. Cancelled 2026-12-21: Yusuf keeps the live Fuel & Reserve; skip it.
+   The shared caption and learned strip come from fo-base (g2); merge fo-base when it lands.
 2. `gumruk` (c1-assets)
 3. `yeter-cogunluk` (c1-ledgers)
 4. `kur-koprusu` (c1-dex)
@@ -50,7 +50,7 @@ Show: commit + push, then hc send to the orchestrator with 3 screenshot paths (g
 Dev server for Yusuf: `npx vite --port 5183 --strictPort --host 127.0.0.1` (keep it running), seen at `https://vps.tail151d86.ts.net:8450/stellarorbit/?chain=mock&unlock=all#/lesson/<id>`. After each game: commit + push branch `g1-ch1-rework`, then `hc send t8g 'g1: <game> hazır — <teaching list in one line>'` and continue with the next game without waiting. Feedback from the orchestrator (hc) has priority over the order. If `git commit` is refused, say so in the hc message and continue.
 
 ## Durum
-Sample v1 (a2a3e6d) rejected by Yusuf 2026-12-21 (boring, not understandable). Sample v2 (Floating Island, section above) sent to g1.
+Fuel & Reserve cancelled (live version stays). Next: gumruk, then stop for Yusuf.
 
 ## Sorular
 None.

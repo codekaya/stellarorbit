@@ -4,7 +4,7 @@
 Make Chapter 4 and the Final playable to the depth standard (`docs/game-standard.md`), fill the 2026 Timeline with all 73 events and build its month screen. Spec: `docs/superpowers/specs/2026-12-20-stellar-orbit-v2-design.md` sections "Chapter 4", "Final", "Timeline events", "NPCs and lesson meta", "Minigames", "Lesson flow and stars" (Final stars by score, Final opens when all 25 lessons have a star, Timeline unlocks). Facts only from `docs/content/`; Adapter did NOT cause 5 s ledgers; Thruput is FutureNet only; Bell does not make normal transactions quantum-safe (they still use Ed25519); no dated 2026 passkey claim.
 
 ## Kapsam
-Branch `g4-ch4-final` from the integration branch `fo-base` (orchestrator-made: main + approved sample + shared coach caption/learned strip, lessons split into `src/lessons/content/ch1.ts`..`ch4.ts` + `final.ts`, `howSteps` keyed by `id:variant` with fallback `id`, non-persisted `?preview=all` flag that makes every chapter and the Final playable, `PLAYWRIGHT_BASE_URL` support).
+Branch `g4-ch4-final` from the integration branch `fo-base` (orchestrator-made: main + shared coach caption/learned strip (built by g2; Fuel & Reserve stays as live, no sample), lessons split into `src/lessons/content/ch1.ts`..`ch4.ts` + `final.ts`, `howSteps` keyed by `id:variant` with fallback `id`, non-persisted `?preview=all` flag that makes every chapter and the Final playable, `PLAYWRIGHT_BASE_URL` support).
 
 Order (report after each, then continue):
 1. `magara` (c4-privacy) + lesson

@@ -4,7 +4,7 @@
 Make Chapter 3 playable to the depth standard (`docs/game-standard.md`): templates `havuz`, `zaman-cizelgesi`, `kahin`, `saldiri` with their variants, and all six Chapter 3 lessons. Spec: `docs/superpowers/specs/2026-12-20-stellar-orbit-v2-design.md` sections "Chapter 3", "NPCs and lesson meta", "Minigames". Facts only from `docs/content/`; note the spec's content rules (no Reflector; February freeze was validators refusing transactions, never credited to Yardstick; no TVL number for Curve; Chainlink CCIP is not live; Securitize is a plan).
 
 ## Kapsam
-Branch `g3-ch3` from the integration branch `fo-base` (orchestrator-made: main + approved sample + shared coach caption/learned strip, lessons split into `src/lessons/content/ch1.ts`..`ch4.ts` + `final.ts`, `howSteps` keyed by `id:variant` with fallback `id`, non-persisted `?preview=all` flag that makes every chapter and the Final playable, `PLAYWRIGHT_BASE_URL` support).
+Branch `g3-ch3` from the integration branch `fo-base` (orchestrator-made: main + shared coach caption/learned strip (built by g2; Fuel & Reserve stays as live, no sample), lessons split into `src/lessons/content/ch1.ts`..`ch4.ts` + `final.ts`, `howSteps` keyed by `id:variant` with fallback `id`, non-persisted `?preview=all` flag that makes every chapter and the Final playable, `PLAYWRIGHT_BASE_URL` support).
 
 Order (report after each, then continue):
 1. `havuz` base (c3-funds) + lesson
