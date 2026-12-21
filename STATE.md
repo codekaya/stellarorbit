@@ -12,18 +12,26 @@
 ## Kararlar (Yusuf, 2026-12-20)
 - Müfredat: 4 bölüm, 25 ders + Final (Meridian Lisbon), 73 olaylık 2026 zaman çizelgesi.
 - Görsel: Monument Valley 2, gerçek 3D (three.js, ortografik izometrik, düz pastel). Piksel yok; arkadaşın karakterleri yok.
-- Mini oyunlar yetişkin seviyesi (30-90 sn, 2-3 tur, kaybetme + skor).
+- Mini oyunlar yetişkin seviyesi; 2026-12-21'den itibaren 5-6 seviye, oynarken öğretir (`docs/game-standard.md`).
 - Kodu Codex yazar; agy review eder (yedek Claude). UI vekil çıtası fits:true ve ≥ 8.
 - Canlıya çıkış onaylı ("iyi, canlıya al"). Build Your Bridge alanı: Payments & Remittances.
 - Eski kararlar: arka uç yok, testnet, anahtar tarayıcıda, İngilizce, repo public, telifli karakter yok.
 
-## Sıradaki (Full Orbit, teslim 2026-12-29 20:00 UTC)
-- Yusuf'un geri bildirimi (2026-12-21): Two Keys çok iyi; Bölüm 1'in diğer oyunları çok basit, oynarken anlaşılmıyor, öğretmiyor, hemen bitiyor. Tasarımlar güzel; iş oyunları daha eğlenceli ve öğretici yapmak. Standart: `docs/game-standard.md` (rehberli ilk seviye, seviye başına bir fikir, hata nedenini söyler, 5-6 seviye).
-- Görevler: `docs/tasks/g1-ch1-rework.md`, `g2-ch2.md`, `g3-ch3.md`, `g4-ch4-final.md`; worktree'ler `../stellarorbit-g1..g4`, Codex ajanları g1..g4; önizleme 8450-8453 (vite 5183-5186).
-- Şu an yalnız g1 çalışıyor: örnek oyun `rezerv-butce`. g2-g4 Yusuf örneği onaylayana kadar bekliyor (kod yazmıyor). Onaydan sonra hepsi devam; her oyun Yusuf'a gösterilir.
+## Sıradaki (Full Orbit, teslim 2026-12-29 20:00 UTC) — DEVİR NOTU 2026-12-21 ~11:30 TR
+- Yusuf'un istekleri (2026-12-21): Two Keys çok iyi; Bölüm 1'in diğer oyunları basit, oynarken anlaşılmıyor, öğretmiyor, hemen bitiyor. Tasarımlar güzel, dokunma; oyunlar daha EĞLENCELİ ve ÖĞRETİCİ olsun. "Hemen yap, gün gün bölme, kodu Codex yazsın." "Önemli olanı direkt sonuç olarak göster ki reddedersem boşuna uğraşılmasın": geniş işe başlamadan önce tek örnek göster.
+- Standart: `docs/game-standard.md` (agy review sonrası güncel). Görevler: `docs/tasks/g1-ch1-rework.md`, `g2-ch2.md`, `g3-ch3.md`, `g4-ch4-final.md`.
+- **Bekleyen onay:** Yusuf örnek oyunu oynuyor: `rezerv-butce` (Fuel & Reserve) 6 seviye, rehberli seviye 1; g1 dalı `a2a3e6d`. Önizleme: https://vps.tail151d86.ts.net:8450/stellarorbit/?chain=mock&unlock=all#/lesson/c1-lumens. Kararı gelince: iyi ise aşağıdaki sıra; değil ise yalnız bu oyunu düzelt.
+- Açık ajanlar (hc, hepsi impl-codex, `--outlive-parent`):
+  - **g1 = t97** (`../stellarorbit-g1`, dal `g1-ch1-rework`, vite 5183 → 8450): örnek hazır, DURDU, 'devam' bekliyor. agy bulguları ona henüz iletilmedi (Yusuf oynarken oyun değişmesin diye).
+  - **g2 = t98, g3 = t99, g4 = t9b** (`../stellarorbit-g2..g4`, dallar `g2-ch2`, `g3-ch3`, `g4-ch4-final`, main 254aece'den): DURDURULDU, kod yazmadı (doğrulandı: 0 değişiklik). Görev dosyaları sonradan değişti (4860271): `fo-base`'den dallanmalılar.
+  - fo-plan-review (agy) bitti, kapatıldı: `docs/reviews/full-orbit-plan-agy.md` (4 kritik, 5 önemli).
+- agy bulguları: hepsi belgelere işlendi (4860271): can bitince aynı seviye; öğrenme şeridi Continue ile; "oyun hissi" kuralı; içerik korkulukları; varyant sahipleri (g2: gumruk·stablecoins + donen-yol·wallets, g4: yeter-cogunluk·speed); Final yönlendirme + Zaman Çizelgesi ekranı + Final yıldızları g4'te; ekran görüntüsü oyun başına 3; e2e kendi portunda. **Kodda henüz yapılmadı:** `fo-base` hazırlığı.
+- Onaydan sonra sıra: (1) g1'e agy bulgularını ilet (base reserve ifadesi, can/şerit kuralları, zincir korumaları, Level N/M) + ortak caption/learnedStrip'i coach.ts'e çıkarsın; (2) orkestratör `fo-base` dalı: main + onaylı örnek + coach ortak bileşenleri + `src/lessons/content/ch1..ch4.ts, final.ts` bölme + howSteps `id:variant` + `?preview=all` bayrağı + PLAYWRIGHT_BASE_URL; (3) g2-g4 worktree'lerini fo-base'e taşı, 'devam' gönder; (4) her oyunun ilkini Yusuf'a göster; (5) sonunda agy kod review'u + vekil, sonra main/canlı (main'e push = Pages deploy).
+- Yerel, commit edilmemiş: g1-g4 `vite.config.ts`'e `server.allowedHosts: ['vps.tail151d86.ts.net']` eklendi (önizleme "host not allowed" veriyordu). fo-base'e commit edilmeli.
 - `Minigame.rounds` artık seviye sayısı (`number`).
 
 ## Açık sorunlar
-- Full Orbit çift teslim kuralı doğrulanmadı.
-- İlk commit geçmişinde araştırma notları duruyor; geçmiş yeniden yazımı Yusuf'a soruldu.
-- `npm run e2e` (reuseExistingServer) 5199'daki başka worktree sunucusunu yeniden kullanabilir; e2e gerçek 3D ile yavaş (SwiftShader, 30 sn beklemeler).
+- Full Orbit kuralları (çift teslim, eski kod) doğrulanmadı: DoraHacks sayfası otomatik okunamıyor (405); Yusuf sayfadan yapıştırmalı.
+- Yusuf'a açık sorular: fragmandaki kanıt kartı canlıdan yeniden çekilsin mi; ilk commit'teki araştırma notları için geçmiş yeniden yazımı.
+- Eski yardımcı sunucular açık: vite 5180 (w1), 5181 (w2), python 5190 (fragmanlar, 8449). Eski worktree'ler: t1, t2, w0, w1, w2, w2b.
+- `npm run e2e` (reuseExistingServer) 5199'daki başka worktree sunucusunu yeniden kullanabilir; e2e gerçek 3D ile yavaş (SwiftShader).
