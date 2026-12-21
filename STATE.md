@@ -1,7 +1,7 @@
 # STATE
 
 ## Şu an (2026-12-21 TR)
-- **Canlıda:** https://codekaya.github.io/stellarorbit/ (GitHub Pages). Canlı QA düzeltmeleri birleşti ve yayında (041d597): Settings kartı genişliği (yalnız üretimde CSS sırası), telefonda harita etiketi dokunması, dikey galakside Dojo/Settings çakışması, favicon 404, test seed'i. Orkestratör canlıda 1440/390 doğruladı: konsol hatası 0, 404 yok.
+- **Build Your Bridge teslim edildi** (Yusuf, 2026-12-21). **Canlıda:** https://codekaya.github.io/stellarorbit/ (GitHub Pages). Canlı QA düzeltmeleri birleşti ve yayında (041d597): Settings kartı genişliği (yalnız üretimde CSS sırası), telefonda harita etiketi dokunması, dikey galakside Dojo/Settings çakışması, favicon 404, test seed'i. Orkestratör canlıda 1440/390 doğruladı: konsol hatası 0, 404 yok.
 - Bölüm 1 (7 oyun) testnet'te oynanabilir; Bölüm 2-4 + Final "Coming soon" (`chapters.ts` `PLAYABLE=['ch1']`; Bölüm 2 eklenince tek satır). `?unlock=all` oynanabilir bölümlerin derslerini açar.
 - agy review'ları: W1, W2 CP1, Ch1 oyunları, W3 entegrasyonu (`docs/reviews/`); tüm kritik/önemli bulgular düzeltildi. Orkestratör doğruladı: typecheck 0, 124 vitest, build; e2e 64/64 (ajan).
 - Liderlik tablosu yeni testnet kontratında: `CCZ36GXBG5HVVZ7ZWAP55MAQJDVQQW5PVCDXLSUPI5NDBWCLG7H4ANKT` (eskisinde 0.0 sn test kaydı vardı). Ayrıntı `docs/chain.md`.
@@ -17,14 +17,13 @@
 - Canlıya çıkış onaylı ("iyi, canlıya al"). Build Your Bridge alanı: Payments & Remittances.
 - Eski kararlar: arka uç yok, testnet, anahtar tarayıcıda, İngilizce, repo public, telifli karakter yok.
 
-## Sıradaki (teslim: 2026-12-21 05:59 TR = 02:59 UTC)
-- Bitti: jüri README'si + teslim metinleri (`docs/submission.md`); demo script'i `docs/demo-script.md`; 30 sn fragmanlar `docs/private/video/` (yatay + dikey, 60fps). Not: fragmandaki kanıt kartı sahnesi mock'tan testnet etiketine düzenlendi (önceki gerçek tx hash'iyle); Yusuf'a canlıdan yeniden çekim önerildi.
-1. Yusuf: demo videosunu çeker.
-2. Yusuf: Passport formu (GitHub bağlantısı, solo takım), 2026-12-21 05:59 TR'den önce.
-3. Sonra Full Orbit (~12-29): Bölüm 2-4 + Final, Reflector + Passkey bonusu.
+## Sıradaki (Full Orbit, teslim 2026-12-29 20:00 UTC)
+- Yusuf'un geri bildirimi (2026-12-21): Two Keys çok iyi; Bölüm 1'in diğer oyunları çok basit, oynarken anlaşılmıyor, öğretmiyor, hemen bitiyor. Tasarımlar güzel; iş oyunları daha eğlenceli ve öğretici yapmak. Standart: `docs/game-standard.md` (rehberli ilk seviye, seviye başına bir fikir, hata nedenini söyler, 5-6 seviye).
+- Görevler: `docs/tasks/g1-ch1-rework.md`, `g2-ch2.md`, `g3-ch3.md`, `g4-ch4-final.md`; worktree'ler `../stellarorbit-g1..g4`, Codex ajanları g1..g4; önizleme 8450-8453 (vite 5183-5186).
+- Şu an yalnız g1 çalışıyor: örnek oyun `rezerv-butce`. g2-g4 Yusuf örneği onaylayana kadar bekliyor (kod yazmıyor). Onaydan sonra hepsi devam; her oyun Yusuf'a gösterilir.
+- `Minigame.rounds` artık seviye sayısı (`number`).
 
 ## Açık sorunlar
-- Passport'ta GitHub bağlantısı ve takım yok (Yusuf yapacak).
 - Full Orbit çift teslim kuralı doğrulanmadı.
 - İlk commit geçmişinde araştırma notları duruyor; geçmiş yeniden yazımı Yusuf'a soruldu.
 - `npm run e2e` (reuseExistingServer) 5199'daki başka worktree sunucusunu yeniden kullanabilir; e2e gerçek 3D ile yavaş (SwiftShader, 30 sn beklemeler).
