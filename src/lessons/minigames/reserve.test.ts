@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { act, busy, complete, FEE, initial, minimum, points, preview, rounds, slack, SURGE_FEE, untilFlip, XLM, type Op, type State } from './reserve';
+import { act, busy, complete, failure, FEE, initial, minimum, points, preview, rounds, slack, SURGE_FEE, untilFlip, XLM, type Op, type State } from './reserve';
 
 // Play a list of actions; stop at the first collapse.
 function play(n: number, ops: Op[], fees: number[] = []) {
@@ -31,28 +31,28 @@ describe('rezerv-butce rules', () => {
     expect(play(0, [...build(0), { place: 'offer', tile: 0 }]).outcome).toBe('collapse');
   });
 
-  it('round 2: building all four with the old offer standing collapses', () => {
-    expect(play(1, build(1)).outcome).toBe('collapse');
-    const ok = play(1, [...clear(1), ...build(1)]);
+  it('round 4: building all four with the old offer standing collapses', () => {
+    expect(play(3, build(3)).outcome).toBe('collapse');
+    const ok = play(3, [...clear(3), ...build(3)]);
     expect(ok.outcome).toBe('ok');
-    expect(complete(rounds[1], ok.s)).toBe(true);
+    expect(complete(rounds[3], ok.s)).toBe(true);
   });
 
-  it('round 2: removing the old offer just before the last item also works', () => {
-    const ops = build(1);
-    expect(play(1, [...ops.slice(0, 3), ...clear(1), ops[3]]).outcome).toBe('ok');
+  it('round 4: removing the old offer just before the last item also works', () => {
+    const ops = build(3);
+    expect(play(3, [...ops.slice(0, 3), ...clear(3), ops[3]]).outcome).toBe('ok');
   });
 
-  it('round 3: three busy-network actions fit the slack, four do not', () => {
-    const ops = [...clear(2), ...build(2)];
+  it('round 6: one busy action fits the margin, two do not', () => {
+    const ops = [...clear(5), ...build(5)];
     expect(ops).toHaveLength(6);
-    expect(play(2, ops).outcome).toBe('ok');
-    expect(play(2, ops, [SURGE_FEE, SURGE_FEE, SURGE_FEE]).outcome).toBe('ok');
-    expect(play(2, ops, [SURGE_FEE, SURGE_FEE, SURGE_FEE, SURGE_FEE]).outcome).toBe('collapse');
+    expect(play(5, ops).outcome).toBe('ok');
+    expect(play(5, ops, [SURGE_FEE]).outcome).toBe('ok');
+    expect(play(5, ops, [SURGE_FEE, SURGE_FEE]).outcome).toBe('collapse');
   });
 
   it('a tile holds one item and removing needs an item', () => {
-    const s = initial(rounds[1]);
+    const s = initial(rounds[3]);
     expect(act(s, { place: 'data', tile: 1 }).outcome).toBe('invalid');
     expect(act(s, { remove: 0 }).outcome).toBe('invalid');
   });
@@ -63,7 +63,7 @@ describe('rezerv-butce rules', () => {
   });
 
   it('busy windows alternate after a calm start', () => {
-    const surge = rounds[2].surge!;
+    const surge = rounds[5].surge!;
     expect(busy(surge, 0)).toBe(false);
     expect(busy(surge, surge.calm)).toBe(true);
     expect(busy(surge, surge.calm + surge.busy)).toBe(false);
@@ -75,5 +75,29 @@ describe('rezerv-butce rules', () => {
     expect(slack(s)).toBe(0.5 * XLM - 300);
     expect(points(s, 0)).toBe(1000 + 499 + 200);
     expect(points(s, 30_000)).toBe(1499);
+  });
+});
+
+describe('reserve lessons', () => {
+  rounds.forEach((round, index) => {
+    it(`level ${index + 1} has a playable plan with a short lesson`, () => {
+      const { s, outcome } = play(index, [...clear(index), ...build(index)]);
+      expect(outcome).toBe('ok');
+      expect(complete(round, s)).toBe(true);
+      expect(failure(round, s, 30000)).toBeNull();
+      expect(round.caption.length).toBeLessThanOrEqual(90);
+      expect(round.learned).toBeTruthy();
+    });
+  });
+  it('protects the tutorial, explains an overloaded plan and extra fees', () => {
+    expect(failure(rounds[0], { ...initial(rounds[0]), balance: 0 }, 0)).toBeNull();
+    expect(failure(rounds[1], play(1, [{ place: 'data', tile: 1 }, ...build(1)]).s, 0)).toMatch(/below.*locks/);
+    expect(failure(rounds[2], play(2, [{ place: 'data', tile: 0 }]).s, 0)).toMatch(/plan needs.*fees/);
+    expect(failure(rounds[3], play(3, build(3)).s, 0)).toMatch(/below.*locks/);
+  });
+  it('explains busy fees and timeouts', () => {
+    expect(failure(rounds[4], play(4, build(4).slice(0, 1), [SURGE_FEE]).s, 0)).toMatch(/Busy fees/);
+    expect(failure(rounds[5], play(5, clear(5), [SURGE_FEE, SURGE_FEE]).s, 0)).toMatch(/Busy fees/);
+    expect(failure(rounds[5], initial(rounds[5]), 55000)).toMatch(/Time ran out/);
   });
 });

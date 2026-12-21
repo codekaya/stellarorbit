@@ -1,6 +1,7 @@
 # STATE
 
 ## Şu an (2026-12-21 TR)
+- g1-ch1-rework dalında yalnız rezerv-butce örneği 6 seviyeye çıktı, 5183 açık. Mobil/masaüstü mock gerçek girdi ve üretim önizlemesi geçti. Açılış vekili 8 (oyun içi ölçüm eksik). t8g "devam" diyene kadar diğer oyunlar bekliyor. Ayrıntı docs/tasks/g1-ch1-rework.md.
 - **Canlıda:** https://codekaya.github.io/stellarorbit/ (GitHub Pages). Canlı QA düzeltmeleri birleşti ve yayında (041d597): Settings kartı genişliği (yalnız üretimde CSS sırası), telefonda harita etiketi dokunması, dikey galakside Dojo/Settings çakışması, favicon 404, test seed'i. Orkestratör canlıda 1440/390 doğruladı: konsol hatası 0, 404 yok.
 - Bölüm 1 (7 oyun) testnet'te oynanabilir; Bölüm 2-4 + Final "Coming soon" (`chapters.ts` `PLAYABLE=['ch1']`; Bölüm 2 eklenince tek satır). `?unlock=all` oynanabilir bölümlerin derslerini açar.
 - agy review'ları: W1, W2 CP1, Ch1 oyunları, W3 entegrasyonu (`docs/reviews/`); tüm kritik/önemli bulgular düzeltildi. Orkestratör doğruladı: typecheck 0, 124 vitest, build; e2e 64/64 (ajan).

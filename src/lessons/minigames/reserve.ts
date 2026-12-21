@@ -16,6 +16,9 @@ export interface Round {
   pocket: number;
   tiles: Tile[];          // six tiles, 3 × 2 on the island
   goal: string;
+  caption: string;
+  learned: string;
+  focus: 'minimum' | 'fee' | 'balance' | 'remove';
   surge?: Surge;          // busy-network windows (ms), calm first
   limit?: number;         // ms before the round times out
 }
@@ -23,20 +26,54 @@ export interface Round {
 export const rounds: Round[] = [
   {
     pocket: 3 * XLM,
-    goal: 'Build Trustline, Offer and Data entry on their faded tiles. 3 XLM covers these 3, not a 4th.',
+    goal: 'Match the three faded shapes to light the lantern.',
+    caption: 'Keep 1 XLM in the lantern. Pick Trustline to start.',
+    focus: 'minimum',
+    learned: 'Even an empty Stellar account needs 1 XLM, worth two base reserves.',
     tiles: [{}, { need: 'trustline' }, {}, { need: 'offer' }, { need: 'data' }, {}],
   },
   {
+    pocket: 3.1 * XLM,
+    goal: 'Fit four buildings without crossing the minimum.',
+    caption: 'Each trustline, offer or data entry locks 0.5 XLM. Watch the line rise.',
+    focus: 'minimum',
+    learned: 'Four entries lock 2 XLM on top of the 1 XLM account minimum.',
+    tiles: [{ need: 'data' }, {}, { need: 'offer' }, { need: 'trustline' }, {}, { need: 'offer' }],
+  },
+  {
+    pocket: 3.5 * XLM + 5 * FEE,
+    goal: 'Five tiles, exactly five fees. Make every move count.',
+    caption: 'Each operation costs at least 100 stroops (0.00001 XLM). Even undoing costs a fee.',
+    focus: 'fee',
+    learned: 'The minimum is 100 stroops per operation. In 2026 SDF reported a typical 2025 cost of $0.0007.',
+    tiles: [{ need: 'offer' }, { need: 'data' }, { need: 'trustline' }, {}, { need: 'data' }, { need: 'trustline' }],
+  },
+  {
     pocket: 3.5 * XLM,
-    goal: 'Build 4 items. 3.5 XLM covers only 4 in all, and the old offer is one. Remove it first.',
+    goal: 'Make room for four new entries. Find the old stall.',
+    caption: 'Select the old offer and press Remove to free 0.5 XLM.',
+    focus: 'remove',
+    learned: 'Removing an entry frees its reserve, but the operation still costs a fee.',
     tiles: [{ need: 'offer' }, { old: 'offer' }, { need: 'trustline' }, {}, { need: 'data' }, { need: 'trustline' }],
   },
   {
-    pocket: 3.2 * XLM,
-    goal: 'Remove both old items, then build 4. Act only when the fee is 0.00001: busy spells cost 0.05 XLM.',
+    pocket: 3.54 * XLM,
+    goal: 'Place five entries. Wait for a calm network to build.',
+    caption: 'Fees rise on busy networks. One 0.05 XLM surge here would use up your margin.',
+    focus: 'fee',
+    learned: 'Surge pricing raises fees when the network is busy. Waiting kept your balance safe.',
+    tiles: [{ need: 'data' }, { need: 'trustline' }, {}, { need: 'offer' }, { need: 'trustline' }, { need: 'offer' }],
+    surge: { calm: 4000, busy: 3000 },
+  },
+  {
+    pocket: 3.06 * XLM,
+    goal: 'Retire two old entries and build four before time runs out.',
+    caption: 'You can afford just one busy fee. Budget for both removals and all four builds.',
+    focus: 'balance',
+    learned: 'Your balance covered the 1 XLM base, four half-XLM reserves and all six operation fees.',
     tiles: [{ need: 'data' }, { old: 'offer' }, { need: 'trustline' }, { old: 'data' }, { need: 'offer' }, { need: 'trustline' }],
-    surge: { calm: 2600, busy: 2200 },
-    limit: 32_000,
+    surge: { calm: 3000, busy: 2600 },
+    limit: 55_000,
   },
 ];
 
@@ -96,4 +133,24 @@ export function points(s: State, ms: number) {
 /** XLM with five decimals: 2.99997 */
 export function xlm(stroops: number) {
   return (stroops / XLM).toFixed(5);
+}
+
+export function missing(round: Round, s: State) {
+  return round.tiles.flatMap((t, i) => t.need && t.need !== s.items[i] ? [i] : []);
+}
+
+// A wrong placement also needs a paid removal. Warn as soon as the plan
+// becomes unaffordable, even if the lantern hasn't fallen yet.
+export function failure(round: Round, s: State, ms: number): string | null {
+  if (round === rounds[0]) return null;
+  if (round.limit && ms >= round.limit) return 'Time ran out. Save the calm windows for building and removing entries.';
+  const floor = minimum(s);
+  if (s.balance < floor) return `Balance ${xlm(s.balance)} is below ${xlm(floor)}. Each entry locks 0.5 XLM.`;
+  const target = BASE + round.tiles.filter(t => t.need).length * RESERVE;
+  const removals = s.items.filter((k, i) => k && k !== round.tiles[i].need).length;
+  const fees = (missing(round, s).length + removals) * FEE;
+  if (s.balance - fees >= target) return null;
+  return s.surged
+    ? `Busy fees cost ${xlm(s.surged * SURGE_FEE)} XLM. You need ${xlm(target + fees)} to finish.`
+    : `Only ${xlm(s.balance)} XLM left. The plan needs ${xlm(target)} plus ${xlm(fees)} in fees.`;
 }

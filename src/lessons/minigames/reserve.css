@@ -66,3 +66,19 @@
   .reserve .waterline path { stroke-width: 6 }
 }
 @media (max-height: 740px) { .reserve-game .station { min-height: 196px } }
+
+.reserve-game .cue { outline: 3px solid #e9a743; outline-offset: 3px }
+.reserve .target .plan { opacity: .8; filter: none }
+.reserve .target .pad { fill: #fff3c8; stroke-width: 6 }
+.reserve .target .cursor { stroke: #397879 }
+.reserve-game .readout { width: 100%; justify-content: space-evenly; gap: 6px }
+.reserve-game .readout > span { display: grid; border-radius: 6px }
+.reserve-game .readout .fee { min-width: 9ch; padding: 0 }
+.reserve-game .units { color: #81574e; font-size: 13px }
+.reserve-game .units b { display: inline-block; font-variant-numeric: tabular-nums }
+.reserve-game .hint { max-width: 46ch }
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.still) .reserve-game .palette .cue,
+  body:not(.still) .reserve .target .cursor { animation: reserve-guide 1.4s ease-in-out infinite alternate }
+  @keyframes reserve-guide { to { outline-offset: 0; stroke-width: 12 } }
+}

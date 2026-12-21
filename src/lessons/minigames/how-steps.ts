@@ -112,12 +112,12 @@ function tube(fill: string, line: string, gold = 20, at = 13) {
 const stall = (u: number, v: number, tone: Tone = CORAL) => box(u, v, 10, 9, 6, CREAM) + box(u, v, 12, 11, 3, tone, 6);
 const reserve: Step[] = [
   { art: svg(island(36, tube('', 'how-line', 22, 12) + g('how-drop', stall(10, -6)))),
-    text: 'Build: min goes up' },
+    text: 'Pick an item, tap its shape' },
   { art: svg(island(36, tube('how-shrink', '', 22, 14) + g('how-fall how-alarm', stall(10, -6, ['#ff8f7a', '#e8553f', '#c9412f'])
       + `<circle cx="${XY(10, -6, 16)[0]}" cy="${XY(10, -6, 16)[1]}" r="4.2" fill="#c9412f"/><text x="${XY(10, -6, 16)[0]}" y="${XY(10, -6, 16)[1] + 2.3}" text-anchor="middle" class="how-min">!</text>`))),
-    text: 'Under min: it falls' },
+    text: 'Keep balance above min' },
   { art: svg(island(36, tube('', 'how-down', 22, 12) + g('how-fade', stall(10, -6, STONE)))),
-    text: 'Remove: refund' },
+    text: 'Remove to free reserve' },
 ];
 
 // --- Five-Second Pages (yeter-cogunluk): towers, trust bridges, the bell.

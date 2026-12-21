@@ -36,8 +36,8 @@ export const lumens: Lesson = {
     'My lantern shows it: the line is your minimum. Build the plan, and never let your balance sink below it.',
   ],
   minigame: {
-    id: 'rezerv-butce', variant: 'base', rounds: 3, goodScore: 3600, params: {},
-    prompt: 'Build each plan without your balance sinking below the minimum.',
+    id: 'rezerv-butce', variant: 'base', rounds: 6, goodScore: 7100, params: {},
+    prompt: 'Pick a building, then tap its matching shape. Keep enough XLM for reserves and fees.',
   },
   chainAction: 'fundWithFriendbot',
   proof: 'Friendbot funded your testnet account with 10,000 play XLM, so you can practise without real money.',
