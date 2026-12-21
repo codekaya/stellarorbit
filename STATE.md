@@ -26,11 +26,10 @@
   - **g2 = t98, g3 = t99, g4 = t9b** (`../stellarorbit-g2..g4`, dallar `g2-ch2`, `g3-ch3`, `g4-ch4-final`, main 254aece'den): DURDURULDU, kod yazmadı (doğrulandı: 0 değişiklik). Görev dosyaları sonradan değişti (4860271): `fo-base`'den dallanmalılar.
   - fo-plan-review (agy) bitti, kapatıldı: `docs/reviews/full-orbit-plan-agy.md` (4 kritik, 5 önemli).
 - agy bulguları: hepsi belgelere işlendi (4860271): can bitince aynı seviye; öğrenme şeridi Continue ile; "oyun hissi" kuralı; içerik korkulukları; varyant sahipleri (g2: gumruk·stablecoins + donen-yol·wallets, g4: yeter-cogunluk·speed); Final yönlendirme + Zaman Çizelgesi ekranı + Final yıldızları g4'te; ekran görüntüsü oyun başına 3; e2e kendi portunda. **Kodda henüz yapılmadı:** `fo-base` hazırlığı.
-- Şu an: g1 (t97) rezerv dosyalarını main'e geri alıyor, sonra gumruk'u yapıp duracak (Yusuf oynayacak). g2 (t98) önce `fo-base` dalını kuruyor (allowedHosts, PLAYWRIGHT_BASE_URL, ?preview=all, lessons ch1..ch4+final bölme, howSteps id:variant, coach.ts ortak caption + learnedStrip), sonra g2-ch2'ye geçip ilk oyunda duracak. fo-base hazır olunca g3 (t99) ve g4 (t9b) fo-base'e taşınıp başlatılacak. Her ajanın ilk oyunu Yusuf'a oynatılır; sonunda agy kod review'u + vekil, sonra main/canlı.
+- **Şu an (2026-12-21): bütün ajanlar kapalı** (Yusuf istedi; g1-g4 hc terminalleri ve projenin tüm vite/python önizleme sunucuları kapatıldı). Yeniden başlarken plan: g1 rezerv dosyalarını main'e geri alıp gumruk; g2 önce `fo-base` (allowedHosts, PLAYWRIGHT_BASE_URL, ?preview=all, lessons ch1..ch4+final, howSteps id:variant, coach.ts ortak caption + learnedStrip), sonra g2-ch2; g3/g4 fo-base'den. Bekleyen: Yusuf repo adını `stellaratlas` istedi; Pages adresi değişeceği için (teslim edilen link codekaya.github.io/stellarorbit/) eski adla yönlendirme reposu önerildi, Yusuf'un onayı bekleniyor.
 - `Minigame.rounds` artık seviye sayısı (`number`).
 
 ## Açık sorunlar
 - Full Orbit kuralları (çift teslim, eski kod) doğrulanmadı: DoraHacks sayfası otomatik okunamıyor (405); Yusuf sayfadan yapıştırmalı.
 - Yusuf'a açık sorular: fragmandaki kanıt kartı canlıdan yeniden çekilsin mi; ilk commit'teki araştırma notları için geçmiş yeniden yazımı.
-- Eski yardımcı sunucular açık: vite 5180 (w1), 5181 (w2), python 5190 (fragmanlar, 8449). Eski worktree'ler: t1, t2, w0, w1, w2, w2b.
 - `npm run e2e` (reuseExistingServer) 5199'daki başka worktree sunucusunu yeniden kullanabilir; e2e gerçek 3D ile yavaş (SwiftShader).
