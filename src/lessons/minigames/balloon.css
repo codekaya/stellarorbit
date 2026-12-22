@@ -1,0 +1,67 @@
+.path-game.balloon-game {
+  position: relative;
+  min-height: 0;
+  display: block;
+  padding: 0;
+  overflow: hidden;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.balloon-game header {
+  position: absolute;
+  z-index: 1;
+  inset: max(23px,env(safe-area-inset-top)) 0 auto;
+  pointer-events: none;
+}
+.balloon-game .prompt, .balloon-game .lives, .balloon-game .station:has(.controls:empty) { display: none }
+.balloon-game .status { margin-top: 6px; color: #825252; gap: 14px }
+.balloon-game .round { white-space: pre }
+.balloon-game .points { min-width: 6ch }
+.balloon-game .stage, .balloon-game canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
+}
+.balloon-game .stage::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 15%;
+  pointer-events: none;
+  background: linear-gradient(#fbe3d3 25%, #fbe3d3d9 68%, transparent);
+}
+.flight-tip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: max-content;
+  max-width: min(45vw,235px);
+  pointer-events: none;
+  font: 800 clamp(14px,1.3vw,18px)/1.3 var(--font-body);
+  padding: 10px 16px;
+  background: #fffaee;
+  border-radius: 15px;
+  box-shadow: var(--panel-shadow);
+}
+.flight-tip:empty { display: none }
+.balloon-game .station {
+  position: absolute;
+  inset: auto 0 max(26px,env(safe-area-inset-bottom));
+  min-height: 0;
+}
+.balloon-game .controls { display: flex; width: min(590px,100% - 32px); text-align: left; text-wrap: balance }
+@media (max-width: 640px) {
+  .balloon-game h1 { line-height: 46px }
+  .balloon-game .status { margin-top: 0; font-size: 14px }
+  .balloon-game .controls { flex-direction: column; text-align: center; gap: 8px; padding: 12px }
+}
+@media (max-height: 580px) {
+  .balloon-game header { top: 5px }
+  .balloon-game h1 { font-size: 16px }
+  .balloon-game .status { font-size: 13px; margin-top: 0 }
+  .balloon-game .station { bottom: 6px }
+  .balloon-game .controls { flex-direction: row; font-size: 13px; padding: 6px 12px }
+}

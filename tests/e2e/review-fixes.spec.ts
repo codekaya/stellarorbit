@@ -78,17 +78,18 @@ test('7: a focused button keeps Enter and Space in Exchange Bridges and Fix the 
   expect(after[1]).not.toBe(start[1]);
 });
 
-test('minor 1: board time starts when How to play closes', async ({ page }) => {
+test('minor 1: board time starts when play begins', async ({ page }) => {
   await fresh(page);
   for (const id of ['c1-keys', 'c1-lumens', 'c1-ledgers', 'c1-assets']) {
     await page.goto(`${APP}&lesson=${id}`);
     await page.waitForFunction(() => !!(window as { __so?: unknown }).__so);
     await page.waitForTimeout(1500);
-    await page.locator('.how-start').click();
+    if (id !== 'c1-lumens') await page.locator('.how-start').click();
     await page.evaluate(() => (window as unknown as { __so: { win: () => void } }).__so.win());
     await expect(page.locator('main.lesson')).toHaveAttribute('data-step', 'proof', SLOW);
     const ms = await page.evaluate(k => JSON.parse(localStorage.getItem(k)!).resume.result.ms, PROGRESS);
-    expect(ms, id).toBeLessThan(1200);
+    if (id === 'c1-lumens') expect(ms, id).toBeGreaterThanOrEqual(1500);
+    else expect(ms, id).toBeLessThan(1200);
   }
 });
 
@@ -110,18 +111,11 @@ test('a lesson hides the world map labels from sight and from the tab order', as
   await page.goto(`${APP}#/chapter/ch1`);
   await expect(page.locator('.map-label').first()).toBeVisible(SLOW);
   await page.goto(`${APP}&lesson=c1-lumens`, { waitUntil: 'commit' }).catch(() => page.goto(`${APP}&lesson=c1-lumens`));
-  await expect(page.locator('.how-panel')).toBeVisible(SLOW);
+  await expect(page.locator('.balloon-game canvas')).toBeVisible(SLOW);
   await expect(page.locator('#world')).toHaveAttribute('aria-hidden', 'true');
   expect(await page.locator('#world').evaluate(w => (w as HTMLElement).inert)).toBe(true);
   await expect(page.locator('.map-label:visible')).toHaveCount(0);
-  // On a phone the panel starts under the game's title and task, and Start stays on screen.
-  if ((page.viewportSize()?.width ?? 1440) <= 640) {
-    const head = (await page.locator('main.lesson header').boundingBox())!;
-    const panel = (await page.locator('.how-panel').boundingBox())!;
-    expect(panel.y).toBeGreaterThanOrEqual(head.y + head.height);
-    await expect(page.locator('.how-start')).toBeInViewport();
-  }
-  await page.locator('.how-start').click();
+  await expect(page.locator('.how-panel')).toHaveCount(0);
   await page.goto(`${APP}#/chapter/ch1`);
   await expect(page.locator('.map-label').first()).toBeVisible(SLOW);
   expect(await page.locator('#world').evaluate(w => (w as HTMLElement).inert)).toBe(false);
