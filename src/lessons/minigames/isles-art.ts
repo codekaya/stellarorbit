@@ -3,7 +3,7 @@ import { neighbours, type Asset, type Level } from './isles';
 
 // Isometric columns that rise from one cloud level, so a taller isle always shows
 // more bands. A front isle at full height still leaves the one behind it visible.
-const SX = 100, SY = 60, A = 62, B = 37;
+const SX = 108, SY = 65, A = 62, B = 37;
 export const STEP = 24;
 const FOOT = 40;
 const f = (n: number) => n.toFixed(1);
@@ -17,6 +17,29 @@ export function centre(l: Level, isle: number, height = 0): [number, number] {
 
 const bands = [['#f2b3a3', '#d78f87'], ['#7cc2b4', '#56a096'], ['#ffc87c', '#e5a35a'], ['#b3a0d6', '#8f7cb8']];
 export const coin: Record<Asset, [string, string]> = { USDC: ['#5b9fd6', '#3b76ab'], EURC: ['#a98bd0', '#7c5fa8'] };
+
+/** Arched windows and doors cut into the ground band, so every column reads as a little building. */
+function rooms(isle: number, x: number, y: number) {
+  const arch = (cx: number, w: number, h: number, side: 1 | -1, fill: string, depth: string) => {
+    const skew = -side * B / A, cy = y + B - Math.abs(cx - x) * B / A + 25;
+    const shape = `M${-w} 0V${-h + w}A${w} ${w} 0 0 1 ${w} ${-h + w}V0Z`;
+    return `<g transform="matrix(1 ${skew.toFixed(3)} 0 1 ${f(cx)} ${f(cy)})"><path d="${shape}" fill="${depth}"/><path d="${shape}" fill="${fill}" transform="translate(${side * 1.8} 0)"/></g>`;
+  };
+  const warm = '#ffd98a', dark = '#6a4358', deep = '#4a3349';
+  const left = isle % 3 === 1 ? [arch(x - 42, 5, 17, -1, dark, deep), arch(x - 21, 5, 17, -1, warm, deep)] : [arch(x - 31, 8, 21, -1, isle % 2 ? warm : dark, deep)];
+  const right = isle % 3 === 2 ? [arch(x + 31, 8, 21, 1, dark, deep)] : [arch(x + 21, 5, 17, 1, isle % 2 ? dark : warm, deep), arch(x + 42, 5, 17, 1, dark, deep)];
+  return left.join('') + right.join('');
+}
+
+/** A small thing at the back corner of a plain isle; nothing here can be tapped. */
+const props = [
+  // domed kiosk
+  `<path d="M-11 0V-15L0-9V6Z" fill="#7cc2b4"/><path d="M11 0V-15L0-9V6Z" fill="#56a096"/><path d="M-13-15A13 14 0 0 1 13-15L0-8Z" fill="#e9857a"/><path d="M0-29A13 14 0 0 1 13-15L0-8Z" fill="#b95e60" opacity=".6"/><path d="M0-29V-36" stroke="#435369" stroke-width="2"/><circle cy="-37" r="2.6" fill="#ffc53f"/><path d="M-7 1V-7A3 3 0 0 1-2-5V4Z" fill="#4a3349"/>`,
+  // two cypresses
+  `<ellipse cx="-7" cy="2" rx="9" ry="4" fill="#d9a47c" opacity=".5"/><path d="M-14 0Q-13-24-7-32Q-1-24 0 0Q-7 5-14 0Z" fill="#7cb79a"/><path d="M-7-32Q-1-24 0 0Q-4 3-7 2.500Z" fill="#4f917b"/><path d="M4 5Q5-11 10-17Q15-11 16 5Q10 9 4 5Z" fill="#8dc3a4"/><path d="M10-17Q15-11 16 5Q13 7 10 7Z" fill="#5d9d85"/>`,
+  // stone arch
+  `<path d="M-15-2V-24L-9-21V2Z" fill="#ffc87c"/><path d="M-9 2V-21L-5-23V0Z" fill="#e5a35a"/><path d="M5 8V-14L11-11V11Z" fill="#ffc87c"/><path d="M11 11V-11L15-13V9Z" fill="#e5a35a"/><path d="M-17-24L-13-32L13-19L13-10Z" fill="#ffd99b"/><path d="M13-10V-19L17-21V-12Z" fill="#d08f52"/><path d="M-13-32L-9-34L17-21L13-19Z" fill="#ffecc4"/>`,
+];
 
 /** The column under an isle: one band for the ground and one for every step of height. */
 export function body(l: Level, isle: number, height: number) {
@@ -33,7 +56,7 @@ export function body(l: Level, isle: number, height: number) {
     if (from < to) out += face(from, to, bands[step % bands.length]);
     if (step && from < to) out += `<path d="M${f(x - A)} ${f(to)}L${f(x)} ${f(to + B)}L${f(x + A)} ${f(to)}" fill="none" stroke="#fff6e3" stroke-opacity=".75" stroke-width="2"/>`;
   }
-  return out;
+  return out + rooms(isle, x, y);
 }
 
 const ground = `${quad([[0, -B], [A, 0], [0, B], [-A, 0]], '#ffefcd')}${quad([[0, -B + 7], [A - 12, 0], [0, B - 7], [-A + 12, 0]], '#f8debd')}`;
@@ -83,7 +106,9 @@ export function scene(l: Level) {
   const parts: [number, string][] = l.isles.flatMap((isle, i) => !isle ? [] : [[depth(i), `<g class="isle" data-isle="${i}">
       <g class="body"></g>
       <g class="top" role="button" tabindex="0" data-walk="${i}">${ground}<path class="mark" d="M0 ${-B + 5}L${A - 9} 0L0 ${B - 5}L${-A + 9} 0Z"/></g>
+      ${isle.lamp ? `<path class="rise" d="M${-A} 0V${-STEP}L0 ${-B - STEP}L${A} ${-STEP}V0M${-A} ${-STEP}L0 ${B - STEP}L${A} ${-STEP}M0 ${B - STEP}V${B}"/>` : ''}
       <g class="things">
+        ${!isle.asset && i !== l.gate && i !== l.start ? `<g class="prop" transform="translate(-16 -13)">${props[i % 3]}</g>` : ''}
         ${isle.asset ? `<g class="slot" transform="translate(-30 -10)"><ellipse rx="19" ry="11" cy="8"/></g><g class="asset" data-asset="${i}" transform="translate(-30 -22)"><g class="bob">${token(isle.asset)}</g></g>` : ''}
         ${i === l.gate ? `<g class="gate">${gateArt(wants)}</g>` : ''}
         ${isle.lamp ? `<g class="lamp" role="button" tabindex="0" data-lamp="${i}" transform="translate(31 -1)">${lamp}</g>` : ''}
@@ -94,7 +119,7 @@ export function scene(l: Level) {
   const xs = spots.map(p => p[0]), ys = spots.map(p => p[1]);
   const left = Math.min(...xs) - A - 14, right = Math.max(...xs) + A + 14;
   const gateTop = centre(l, l.gate, l.isles[l.gate]!.height)[1] - (wants.length ? 148 : 118);
-  const top = Math.min(gateTop, Math.min(...ys) - 3 * STEP - 62), bottom = Math.max(...ys) + FOOT + B + 26;
+  const top = Math.min(gateTop, Math.min(...ys) - 3 * STEP - 62), bottom = Math.max(...ys) + FOOT + B + 40;
   return `<svg class="island isles" viewBox="${left} ${top} ${right - left} ${bottom - top}" role="group" aria-label="Floating isles. Wick walks between isles of the same height.">
     ${parts.map(p => p[1]).join('')}
     <g class="walker"><g class="wick">${wanderer}</g><g class="carried"></g></g>

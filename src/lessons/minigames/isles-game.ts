@@ -70,9 +70,9 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
       shown = l.isles.map(isle => isle?.height ?? 0);
       view.prompt(goals[index]);
       view.controls.innerHTML = `<div class="purse">
-          <div><span class="row">${bulb(lock).repeat(2)}</span>1 XLM stays</div>
-          <div><span class="row free"></span>0.5 XLM each</div>
-          <div><span class="row"><b class="moves" aria-live="polite"></b></span>best ${l.best}</div>
+          <div><span class="row">${bulb(lock).repeat(2)}</span><span><span class="num">1 XLM</span> always stays</span></div>
+          <div><span class="row free"></span><span><span class="num spare"></span> free</span></div>
+          <div><span class="row"><b class="moves" aria-live="polite"></b></span><span>best is ${l.best}</span></div>
         </div>
         <div class="tools"><button class="undo">Undo</button><button class="again">Restart</button><button class="hint">Hint</button></div>`;
       draw();
@@ -99,6 +99,8 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
         lamp.classList.toggle('lit', isLit(s, i));
         lamp.classList.toggle('near', near.includes(i) && phase === 'play');
         lamp.classList.toggle('locked', isHeld(s, i));
+        // A faint outline shows where a light would lift this isle.
+        g.querySelector('.rise')!.classList.toggle('on', phase === 'play' && !refusal(l, s, i) && !isLit(s, i));
         lamp.setAttribute('aria-label', isHeld(s, i) ? `Lamp, locked while you hold ${isle.asset}` : isLit(s, i) ? 'Take this light back' : 'Set a light here');
       });
       bridges();
@@ -113,6 +115,7 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
       purse.innerHTML = Array.from({ length: l.lights }, (_, i) => i < l.lights - away
         ? bulb() : `<span class="away">${bulb(i >= l.lights - locked ? lock : '')}</span>`).join('');
       purse.setAttribute('aria-label', `${l.lights - away} free of ${l.lights} lights`);
+      view.get('.spare').textContent = `${(l.lights - away) / 2} XLM`;
       view.get('.moves').textContent = `${moves} move${moves === 1 ? '' : 's'}`;
       view.get<HTMLButtonElement>('.undo').disabled = !past.length;
       view.get<HTMLButtonElement>('.again').disabled = !past.length;
@@ -121,7 +124,7 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
     function lift(i: number) {
       const [x, y] = centre(l, i, shown[i]), g = isleEl(i);
       g.querySelector('.body')!.innerHTML = body(l, i, shown[i]);
-      for (const part of ['.top', '.things']) g.querySelector(part)!.setAttribute('transform', `translate(${x} ${y})`);
+      for (const part of ['.top', '.things', '.rise']) g.querySelector(part)?.setAttribute('transform', `translate(${x} ${y})`);
     }
     function bridges() {
       for (const [a, b] of links(l)) {
@@ -190,10 +193,13 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
       s = take(s);
       isleEl(at).querySelector('.asset')!.classList.add('gone');
       await fly([x - 30, y - 22], wickAt(), token(asset), 320);
+      if (signal.aborted) return;
       say(once ? 'USDC is yours. This light is locked now.' : `${asset} taken. Its light is locked.`, at, 3200);
     }
 
-    const walk = (to: number, grab = false) => act(async () => {
+    const walk = (target: number | (() => number), grab = false) => act(async () => {
+      const to = typeof target === 'number' ? target : target();
+      if (to < 0) return;
       if (to === s.at) {
         if (isHeld(s, to)) return giveBack();
         if (canTake(l, s)) return pickUp();
@@ -222,7 +228,9 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
       }
     });
 
-    const press = (isle: number) => act(async () => {
+    const press = (target: number | (() => number)) => act(async () => {
+      const isle = typeof target === 'number' ? target : target();
+      if (isle < 0 || !l.isles[isle]!.lamp) return;
       const no = refusal(l, s, isle);
       if (no) {
         refuse(lampEl(isle));
@@ -255,6 +263,7 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
       s = putBack(s);
       ctx.sfx('turn');
       await fly(wickAt(), [x - 30, y - 22], token(asset), 260);
+      if (signal.aborted) return;
       say(`${asset} is back. This light is free to take.`, s.at);
     }
 
@@ -274,20 +283,29 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
     }
 
     /** One short line beside the isle it is about, kept inside the stage. */
+    let tipAt = 0;
     function say(text: string, isle: number, ms = 2600) {
+      if (signal.aborted) return;
       clearTimeout(tipTimer);
       tip.textContent = text;
-      const stage = view.stage.getBoundingClientRect();
-      const [x, y] = centre(l, isle, shown[isle]);
-      const p = new DOMPoint(x, y).matrixTransform(svg.getScreenCTM()!);
-      const w = tip.offsetWidth, h = tip.offsetHeight, scale = svg.getScreenCTM()!.a;
-      const left = Math.min(Math.max(p.x - stage.left - w / 2, 10 - stage.left), innerWidth - stage.left - w - 10);
-      const above = p.y - stage.top - 70 * scale - h;
-      const below = p.y - stage.top + 46 * scale;
-      tip.style.transform = `translate(${left}px, ${isle === l.gate || above < 0 || isle >= l.isles.length - l.width && l.isles.length > l.width ? below : above}px)`;
+      tipAt = isle;
+      aim();
       tip.classList.add('on');
       if (ms) tipTimer = window.setTimeout(() => tip.classList.remove('on'), ctx.reduced ? ms * 1.5 : ms);
     }
+    function aim() {
+      const matrix = svg.getScreenCTM();
+      if (!matrix) return;
+      const stage = view.stage.getBoundingClientRect();
+      const [x, y] = centre(l, tipAt, shown[tipAt]);
+      const p = new DOMPoint(x, y).matrixTransform(matrix);
+      const w = tip.offsetWidth, h = tip.offsetHeight;
+      const left = Math.min(Math.max(p.x - stage.left - w / 2, 10 - stage.left), innerWidth - stage.left - w - 10);
+      const above = p.y - stage.top - 70 * matrix.a - h, below = p.y - stage.top + 46 * matrix.a;
+      const frontRow = l.isles.length > l.width && tipAt >= l.isles.length - l.width;
+      tip.style.transform = `translate(${left}px, ${tipAt === l.gate || above < 0 || frontRow ? below : above}px)`;
+    }
+    window.addEventListener('resize', () => { if (tip.classList.contains('on')) aim(); }, { signal });
     function hush() {
       clearTimeout(tipTimer);
       tip.classList.remove('on');
@@ -324,10 +342,10 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
           tipTimer = window.setTimeout(() => { hush(); guide(); }, 2400);
           return;
         }
-        const text = !past.length ? 'Tap the lamp. Its light lifts the isle.'
+        const text = !past.length ? 'Lock 0.5 XLM in this lamp. Its light lifts the isle.'
           : step.kind === 'gate' ? 'Level with the gate. Tap it.'
           : step.from !== s.at ? 'Same height, so there is a bridge. Tap the isle.'
-          : step.kind === 'lamp' && isLit(s, step.isle) ? 'Take that light back. You need it again.' : 'Now lift this one.';
+          : step.kind === 'lamp' && isLit(s, step.isle) ? 'Take your 0.5 XLM back. You need it again.' : 'Now lift this one.';
         point(step, text);
       } else if (canTake(l, s) && !tip.classList.contains('on')) {
         say(`Tap ${l.isles[s.at]!.asset} to take it.`, s.at, index === 1 ? 0 : 2600);
@@ -359,6 +377,7 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
       score += gained;
       draw();
       ctx.sfx('win');
+      view.controls.querySelectorAll('button').forEach(b => { b.disabled = true; });
       const [x, y] = centre(l, l.gate, shown[l.gate]);
       const [fx, fy] = spot(l.gate);
       const stars = Array.from({ length: 12 }, (_, i) => {
@@ -412,23 +431,22 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
       const side: Record<string, [number, number]> = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1] };
       keys(signal, e => {
         const target = e.target as Element | null;
-        if (target?.closest?.('button')) return;
+        if ((e.key === 'Enter' || e.key === ' ') && target?.closest?.('button')) return;
         if (e.repeat || phase !== 'play') return;
         const d = side[e.key];
         if (d) {
-          const to = s.at + d[0] + d[1] * l.width;
-          if (!neighbours(l, s.at).includes(to)) return true;
-          if (!e.shiftKey) void walk(to);
-          else if (l.isles[to]!.lamp) void press(to);
+          // Read where Wick stands when the move runs, not when the key goes down.
+          const next = () => { const to = s.at + d[0] + d[1] * l.width; return neighbours(l, s.at).includes(to) ? to : -1; };
+          void (e.shiftKey ? press(next) : walk(next));
           return true;
         }
         const role = target?.closest?.('.isles [role=button]');
         if ((e.key === 'Enter' || e.key === ' ') && role) { on(role); return true; }
-        if (e.key === ' ') { if (l.isles[s.at]!.lamp) void press(s.at); return true; }
+        if (e.key === ' ') { void press(() => s.at); return true; }
         const k = e.key.toLowerCase();
         if (k === 'u') { void rewind(false); return true; }
         if (k === 'h') { hint(); return true; }
-        if (k === 't') { void walk(s.at); return true; }
+        if (k === 't') { void walk(() => s.at); return true; }
       });
     }
     start();

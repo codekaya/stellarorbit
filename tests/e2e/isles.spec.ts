@@ -59,3 +59,29 @@ test('a refused lamp explains itself, a taken asset leaves its isle, and Undo st
   await lamp(5);
   await expect(page.locator('.isles-tip')).toHaveText('Locked. Put USDC back here to free this light.');
 });
+
+test('the keyboard still works after a click on Undo, and leaving mid-move is quiet', async ({ page }) => {
+  test.setTimeout(90_000);
+  const errors: string[] = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await page.goto('./?chain=mock&lesson=c1-lumens');
+  await expect(page.locator('svg.isles')).toBeVisible({ timeout: 30_000 });
+  const moves = page.locator('.moves');
+  await page.keyboard.press(' ');
+  await expect(moves).toHaveText('1 move');
+  await page.locator('.undo').click();
+  await expect(moves).toHaveText('0 moves');
+  await page.keyboard.press(' ');
+  await expect(moves).toHaveText('1 move');
+  // Walk right, then Space at once: the lamp under Wick's new isle is the one that answers.
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press(' ');
+  await expect(page.locator('.isles-tip')).toHaveText('No free light. Take one back first.');
+  await page.keyboard.press('Shift+ArrowLeft');
+  await expect(moves).toHaveText('2 moves');
+  await page.keyboard.press(' ');
+  await page.evaluate(() => { location.hash = '#/chapter/ch1'; });
+  await expect(page.locator('svg.isles')).toHaveCount(0);
+  await page.waitForTimeout(1200);
+  expect(errors).toEqual([]);
+});

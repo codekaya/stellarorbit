@@ -1,9 +1,9 @@
 .isles-game .lives { display: none }
 .isles-game .stage { position: relative }
-/* Haze between the puzzle and the world behind it, so only the isles read as solid. */
-.isles-game .stage::before {
-  content: ''; position: absolute; inset: -12% 0; pointer-events: none;
-  background: radial-gradient(ellipse min(46vw, 620px) 52% at 50% 52%, rgb(253 232 219 / 94%) 0 58%, transparent 100%);
+/* While the puzzle is open the world's near island steps aside: only sky stays behind the isles. */
+body:has(.isles-game) #world canvas {
+  -webkit-mask-image: radial-gradient(ellipse max(46vw, 330px) 58% at 50% 45%, transparent 0 78%, #000 100%);
+  mask-image: radial-gradient(ellipse max(46vw, 330px) 58% at 50% 45%, transparent 0 78%, #000 100%);
 }
 .isles-game .stage svg.isles { position: relative }
 .isles-game > :not(.stage) { position: relative; z-index: 1 }
@@ -16,6 +16,9 @@
 .isles .isle.walkable .mark { fill-opacity: .3; stroke-opacity: .65 }
 .isles .isle.walkable .top:hover .mark { fill-opacity: .6 }
 .isles .top:focus-visible .mark { stroke: #1c8076; stroke-opacity: 1; stroke-width: 5 }
+
+.isles .rise { fill: none; stroke: #1c8076; stroke-width: 2; stroke-dasharray: 5 5; opacity: 0; transition: opacity .25s; pointer-events: none }
+.isles .rise.on { opacity: .6 }
 
 .isles .hit { fill: transparent }
 .isles .globe { fill: #fff8ea; stroke: #435a6d; stroke-width: 3; transition: fill .25s }
@@ -47,6 +50,7 @@
 .isles .lamp.pulse .halo { animation: isles-halo 1.1s ease-in-out infinite }
 .isles .no { animation: isles-no .3s }
 .isles .traveler { animation: float 2.8s ease-in-out infinite }
+.isles .walker.left .wick { transform: scaleX(-1) }
 .isles .burst { fill: #ffc53f }
 @keyframes isles-bob { 50% { transform: translateY(-5px) } }
 @keyframes isles-bridge { from { opacity: 0 } }
@@ -65,6 +69,7 @@
 .isles-game .purse > div { display: grid; justify-items: center; gap: 4px }
 .isles-game .purse .row { display: flex; gap: 4px; height: 30px; align-items: center }
 .isles-game .purse svg { width: 30px; height: 30px; overflow: visible }
+.isles-game .purse .num { font-weight: 800; color: #33475b }
 .isles-game .purse b { color: #33475b; font-weight: 850; font-size: 19px; font-variant-numeric: tabular-nums }
 .isles-game .bulb { fill: #ffc53f; stroke: #c98a22; stroke-width: 2; transition: fill .25s }
 .isles-game .away .bulb { fill: transparent; stroke: #b99683; stroke-dasharray: 3 3 }
@@ -81,4 +86,8 @@
   .isles-game .tools { width: 100%; gap: 8px }
   .isles-game .tools button { min-width: 0; flex: 1; padding: 8px }
 }
+/* What Hint points at stays marked even when nothing may move. */
+.isles .pulse .mark { fill-opacity: .7; stroke-opacity: 1 }
+.isles .lamp.pulse .halo { opacity: .65 }
+.isles-game .tools .nudge { box-shadow: 0 0 0 4px #ffc16d99 }
 @media (prefers-reduced-motion: reduce) { .isles *, .isles-game .tools .nudge { animation: none !important; transition: none !important } }
