@@ -59,13 +59,12 @@ test('5: one Dojo submit at a time, and its result stays on its own board', asyn
 
 test('7: a focused button keeps Enter and Space in Exchange Bridges and Fix the Contract', async ({ page }) => {
   await fresh(page);
-  await openGame(page, 'c1-dex');
-  const moves = page.locator('.ledger-line');
-  const count = async () => Number((await moves.textContent())!.match(/(\d+) moves? left/)![1]);
-  const before = await count();
-  await page.locator('.rotate').focus();
+  await page.goto(`${APP}&lesson=c1-dex`);
+  await expect(page.locator('svg.plaza')).toBeVisible(SLOW);
+  await page.locator('.tools .hint').focus();
   await page.keyboard.press('Enter');
-  await expect.poll(count).toBe(before - 1);
+  await expect(page.locator('.plaza .landing.pulse')).toHaveCount(1);
+  await expect(page.locator('.moves')).toHaveText('0 swipes');
 
   await openGame(page, 'c1-contracts');
   const switches = page.locator('.switch');

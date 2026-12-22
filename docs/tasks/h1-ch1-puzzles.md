@@ -11,6 +11,14 @@ Yusuf (2026-12-22): Two Keys and Lift the Isles are good; the other five are "bo
 4. **Bottle chase (c1-gifts).** Turn based on a small grid. You carry a gift link to a friend; a gull moves after each of your steps by a fixed, visible rule and takes the bottle if it gets there first. Later the bottle is a claimable balance: only the named person can open it, but only before a given day. Teaches: a gift link opens for whoever comes first; a claimable balance names who and when.
 5. **Contract machine (c1-contracts).** Score letters ride belts. Place and turn a few gates (signed? better than the old score?) and press Run: every letter follows the same rules. Honest best scores must reach the board, forged ones fall out. Teaches: a contract runs exactly what is written, for everyone; the order of checks matters; require_auth.
 
+## Review kararları (docs/reviews/h1-ideas.md)
+Order: Sliding coin first (fun 8 and 8), then Harbor, Contract machine, Chain of bells, Bottle chase; the last four are not built before their flaw is fixed on paper and re-scored.
+- Sliding coin: matching offers sink into the floor, others stand up as walls; two routes with different amounts; a wrong or small payment rolls back; offers are one way ("offer", not "market"); at most five currencies in between.
+- Harbor: too close to a known commercial sliding-ship game. Needs another mechanic, with the player's own trustline (code + issuer) as the lock.
+- Bells: build trust bridges, then test for a fork and for a silent tower; thresholds differ per validator.
+- Bottle: the gull must matter in both halves; a claimable balance needs a way back to the sender.
+- Contract: branching belts, a live best score; the bug is a path that skips require_auth, because a failed call rolls everything back.
+
 ## Kapsam
 Per game: rules + solver module, game module, art, css, unit tests, one e2e; mapping in `index.ts`; its entry in `lessons.ts`. Not touched: `src/chain/**`, `src/world/**`, `src/game/**`. The chain results stay as today (gumruk returns the real `trustOptions()` choice, ledgers returns caught ledgers, dex returns the live quote).
 
@@ -18,7 +26,7 @@ Per game: rules + solver module, game module, art, css, unit tests, one e2e; map
 Solver proves every level and its best count; e2e solves the levels with real input at 390 and 1440; typecheck, test, build. Yusuf plays each game before the next is built. Before merging: agy code review, vekil, chapter e2e, `kapi`.
 
 ## Durum
-2026-12-22: ideas under review; Harbor levels being generated.
+2026-12-22: Sliding coin playable, six levels; waiting for Yusuf.
 
 ## Sorular
 None.
