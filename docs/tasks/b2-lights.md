@@ -35,7 +35,7 @@ Written by Claude (orchestrator) on branch `b2-lights`: `src/lessons/minigames/i
 Unit tests for rules and all five levels; e2e solves the game with real taps at 390 and 1440; typecheck, test, build. Then Yusuf plays. Before merging: agy code review, vekil, chapter e2e.
 
 ## Durum
-2026-12-22: all five levels playable; waiting for Yusuf. Before merging: agy code review, vekil, chapter e2e.
+2026-12-22: done. agy code review fixed, vekil 7 after three rounds, Yusuf: "iyi, canlıya al". Merged.
 
 ## Sorular
 None.
