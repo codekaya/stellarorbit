@@ -35,7 +35,7 @@ async function playLesson(page: Page, id: string) {
   for (let i = 1; i < lesson.dialogue.length; i++) await card(page).getByRole('button', { name: 'Next' }).click();
   await card(page).getByRole('button', { name: 'Start puzzle' }).click();
   await page.waitForFunction(() => !!window.__so);
-  await expect(page.locator('.how-to')).toBeVisible();
+  await expect(page.locator(id === 'c1-lumens' ? 'svg.isles' : '.how-to')).toBeVisible();
   await page.evaluate(() => window.__so!.win());
   await expect(page.locator('main.lesson')).toHaveAttribute('data-step', 'proof', SLOW);
   if (lesson.chainAction === 'submitScore') {

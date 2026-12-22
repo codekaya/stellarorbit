@@ -80,7 +80,7 @@ test('7: a focused button keeps Enter and Space in Exchange Bridges and Fix the 
 
 test('minor 1: board time starts when How to play closes', async ({ page }) => {
   await fresh(page);
-  for (const id of ['c1-keys', 'c1-lumens', 'c1-ledgers', 'c1-assets']) {
+  for (const id of ['c1-keys', 'c1-ledgers', 'c1-assets']) {
     await page.goto(`${APP}&lesson=${id}`);
     await page.waitForFunction(() => !!(window as { __so?: unknown }).__so);
     await page.waitForTimeout(1500);
@@ -109,7 +109,7 @@ test('a lesson hides the world map labels from sight and from the tab order', as
   await fresh(page);
   await page.goto(`${APP}#/chapter/ch1`);
   await expect(page.locator('.map-label').first()).toBeVisible(SLOW);
-  await page.goto(`${APP}&lesson=c1-lumens`, { waitUntil: 'commit' }).catch(() => page.goto(`${APP}&lesson=c1-lumens`));
+  await page.goto(`${APP}&lesson=c1-ledgers`, { waitUntil: 'commit' }).catch(() => page.goto(`${APP}&lesson=c1-ledgers`));
   await expect(page.locator('.how-panel')).toBeVisible(SLOW);
   await expect(page.locator('#world')).toHaveAttribute('aria-hidden', 'true');
   expect(await page.locator('#world').evaluate(w => (w as HTMLElement).inert)).toBe(true);

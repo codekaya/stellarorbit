@@ -1,0 +1,93 @@
+.isles-game .lives { display: none }
+.isles-game .stage { position: relative }
+/* While the puzzle is open the world's near island steps aside: only sky stays behind the isles. */
+body:has(.isles-game) #world canvas {
+  -webkit-mask-image: radial-gradient(ellipse max(46vw, 330px) 58% at 50% 45%, transparent 0 78%, #000 100%);
+  mask-image: radial-gradient(ellipse max(46vw, 330px) 58% at 50% 45%, transparent 0 78%, #000 100%);
+}
+.isles-game .stage svg.isles { position: relative }
+.isles-game > :not(.stage) { position: relative; z-index: 1 }
+.stage .isles, .stage .isles:active { cursor: default; touch-action: manipulation }
+.isles [role=button] { cursor: pointer; outline: none }
+.isles text { font-family: var(--font-body); font-weight: 900; fill: #fffaf0; pointer-events: none }
+.isles .things, .isles .walker { pointer-events: none }
+.isles .lamp, .isles .asset { pointer-events: auto }
+.isles .mark { fill: #ffd36e; fill-opacity: 0; stroke: #ffb648; stroke-width: 3; stroke-opacity: 0; transition: fill-opacity .2s, stroke-opacity .2s }
+.isles .isle.walkable .mark { fill-opacity: .3; stroke-opacity: .65 }
+.isles .isle.walkable .top:hover .mark { fill-opacity: .6 }
+.isles .top:focus-visible .mark { stroke: #1c8076; stroke-opacity: 1; stroke-width: 5 }
+
+.isles .rise { fill: none; stroke: #1c8076; stroke-width: 2; stroke-dasharray: 5 5; opacity: 0; transition: opacity .25s; pointer-events: none }
+.isles .rise.on { opacity: .6 }
+
+.isles .hit { fill: transparent }
+.isles .globe { fill: #fff8ea; stroke: #435a6d; stroke-width: 3; transition: fill .25s }
+.isles .spark { fill: #d8c5b2 }
+.isles .halo { fill: #ffd36e; opacity: 0; transition: opacity .3s }
+.isles .reach { fill: none; stroke: #1c8076; stroke-width: 2.6; opacity: 0 }
+.isles .lamp { opacity: .5; transition: opacity .2s }
+.isles .lamp.near, .isles .lamp.lit { opacity: 1 }
+.isles .lamp.near .reach { opacity: .9 }
+.isles .lamp.lit .globe { fill: #ffc53f }
+.isles .lamp.lit .spark { fill: #fffbe6 }
+.isles .lamp.lit .halo { opacity: .42 }
+.isles .lamp.near:hover .globe, .isles .lamp:focus-visible .globe { stroke: #1c8076; stroke-width: 5 }
+.isles .padlock { display: none }
+.isles .lamp.locked .padlock { display: block }
+
+.isles .slot ellipse { fill: #e9c6a4; stroke: #c98d69; stroke-width: 2; stroke-dasharray: 4 4 }
+.isles .asset { opacity: .62; transition: opacity .25s }
+.isles .isle.on .asset { opacity: 1 }
+.isles .isle .asset.gone { opacity: 0 }
+.isles .bob { animation: isles-bob 2.6s ease-in-out infinite }
+.isles .want { opacity: .45; transition: opacity .3s }
+.isles .want.have { opacity: 1 }
+.isles .door { fill: #343f54; transition: fill .5s }
+.isles .gate.open .door { fill: #ffd778 }
+.isles .bridge { animation: isles-bridge .28s ease-out }
+.isles .pulse .mark { animation: isles-mark 1.1s ease-in-out infinite }
+.isles .lamp.pulse { opacity: 1 }
+.isles .lamp.pulse .halo { animation: isles-halo 1.1s ease-in-out infinite }
+.isles .no { animation: isles-no .3s }
+.isles .traveler { animation: float 2.8s ease-in-out infinite }
+.isles .walker.left .wick { transform: scaleX(-1) }
+.isles .burst { fill: #ffc53f }
+@keyframes isles-bob { 50% { transform: translateY(-5px) } }
+@keyframes isles-bridge { from { opacity: 0 } }
+@keyframes isles-mark { 50% { fill-opacity: .85; stroke-opacity: 1 } }
+@keyframes isles-halo { 0%, 100% { opacity: .15 } 50% { opacity: .8 } }
+@keyframes isles-no { 25% { translate: -5px 0 } 75% { translate: 5px 0 } }
+
+.isles-tip {
+  position: absolute; z-index: 2; left: 0; top: 0; width: max-content; max-width: 220px; padding: 8px 14px;
+  border-radius: 14px; background: #33475b; color: #fff6e8; font: 750 15px/1.3 var(--font-body); text-align: center;
+  box-shadow: 0 8px 24px rgb(51 71 91 / 24%); pointer-events: none; opacity: 0; transition: opacity .18s; text-wrap: balance;
+}
+.isles-tip.on { opacity: 1 }
+
+.isles-game .purse { display: flex; align-items: center; justify-content: center; gap: 20px; font-size: 14px; color: #6e4c48 }
+.isles-game .purse > div { display: grid; justify-items: center; gap: 4px }
+.isles-game .purse .row { display: flex; gap: 4px; height: 30px; align-items: center }
+.isles-game .purse svg { width: 30px; height: 30px; overflow: visible }
+.isles-game .purse .num { font-weight: 800; color: #33475b }
+.isles-game .purse b { color: #33475b; font-weight: 850; font-size: 19px; font-variant-numeric: tabular-nums }
+.isles-game .bulb { fill: #ffc53f; stroke: #c98a22; stroke-width: 2; transition: fill .25s }
+.isles-game .away .bulb { fill: transparent; stroke: #b99683; stroke-dasharray: 3 3 }
+.isles-game .tools { display: flex; gap: 10px }
+.isles-game .tools button { min-width: 104px; min-height: 46px; border-radius: 14px; font-size: 16px }
+.isles-game .tools .nudge { animation: isles-nudge 1.4s ease-in-out infinite }
+@keyframes isles-nudge { 50% { box-shadow: 0 0 0 6px #ffc16d88 } }
+.isles-game .done p { max-width: 40ch; margin: 6px auto 0; font-size: 17px; line-height: 1.4; text-wrap: balance }
+.isles-game .continue { min-width: 180px }
+@media (max-width: 640px) {
+  .isles-game .prompt { min-height: 0; margin: 14px auto 8px }
+  .isles-game .station { min-height: 184px }
+  .isles-game .purse { gap: 14px; font-size: 13px }
+  .isles-game .tools { width: 100%; gap: 8px }
+  .isles-game .tools button { min-width: 0; flex: 1; padding: 8px }
+}
+/* What Hint points at stays marked even when nothing may move. */
+.isles .pulse .mark { fill-opacity: .7; stroke-opacity: 1 }
+.isles .lamp.pulse .halo { opacity: .65 }
+.isles-game .tools .nudge { box-shadow: 0 0 0 4px #ffc16d99 }
+@media (prefers-reduced-motion: reduce) { .isles *, .isles-game .tools .nudge { animation: none !important; transition: none !important } }
