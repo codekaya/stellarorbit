@@ -34,7 +34,7 @@ Same world as the rest of the game: light, warm, Monument Valley 2 mood, flat-sh
 - In this branch point `'rezerv-butce'` in `src/lessons/minigames/index.ts` to `balloon-game`, set `rounds: 2` and a fitting `goodScore` and prompt for `c1-lumens`, and change the one dialogue line about the lantern to match the tank. Leave the old Fuel & Reserve files in place: if Yusuf says no, the live game stays.
 - 2D Canvas or SVG only (one WebGL context, the world's); 60 fps on a phone; no layout jumps; 390x844 and 1440x900 both first class; touch, mouse and keyboard; `prefers-reduced-motion`: no parallax or swinging, slower flight. Pause when the tab is hidden. Pointer capture so that a hold never sticks; no text selection or context menu on long press.
 - `frame.ts` for the header and `ctx.win()` hook as in the other games; the big bottom panel is not needed, give that space to the stage.
-- `vite.config.ts`: `server.allowedHosts: ['vps.tail151d86.ts.net']`.
+- `vite.config.ts`: `server.allowedHosts` from the env var `VITE_ALLOWED_HOSTS` (comma separated); never commit the preview host name.
 - Do not touch `src/chain/**`, `src/world/**`, `src/game/**`, other games, docs other than this file.
 
 ## Kabul
@@ -48,7 +48,7 @@ Same world as the rest of the game: light, warm, Monument Valley 2 mood, flat-sh
 Commit + push the branch, dev server left running: `npx vite --port 5183 --strictPort --host 127.0.0.1`. Then `hc send t8g "b1: hazır - <what you tuned after playing, one line>"` and STOP. Orchestrator messages via hc come first.
 
 ## Durum
-Started 2026-12-22.
+Started 2026-12-22. Plan review (docs/reviews/b1-balloon-plan-agy.md) accepted in full and sent to the agent; where it differs from the text above, the review wins.
 
 ## Sorular
 None.
