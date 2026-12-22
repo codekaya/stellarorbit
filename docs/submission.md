@@ -28,29 +28,52 @@ https://codekaya.github.io/stellarorbit/
 **video_url**
 <YouTube link>
 
-## (b) Stellar Hacks: Full Orbit (DoraHacks), BUIDL description
+## (b) Stellar Hacks: Full Orbit (DoraHacks)
 
-**Stellar Atlas: learn Stellar, and Stellar's 2026, by playing**
+**BUIDL name**
+Stellar Atlas
 
-Stellar Atlas is a 3D web game in the style of Monument Valley. You travel between pastel islands, meet a guide on each one, solve a short puzzle and then do the real thing on Stellar testnet. There is no wallet to install and no seed phrase: the game creates a testnet key in your browser and signs locally.
+**One-line intro**
+A calm 3D puzzle game that teaches Stellar by sending real testnet transactions. No wallet install, no seed phrase.
 
-**Built and live now (Chapter 1 "First Orbit", 7 lessons):**
-- Two Keys: a key pair made in the browser; why an account needs 1 XLM to exist.
-- Fuel & Reserve: Friendbot funding, the 100 stroop fee and the 0.5 XLM reserve per entry.
-- Five-Second Pages: a quorum puzzle that rings on each real ledger close from a Horizon stream.
-- Check the Issuer: a trustline to the right USDC among three decoys with look-alike domains.
-- Exchange Bridges: a 10 XLM to USDC path payment on the SDEX (strict send).
-- Message in a Bottle: a 5 XLM gift link, claimed by merging the gift account.
-- Code That Keeps Score: a Soroban leaderboard in Rust with `require_auth`.
+**Category / tags**
+Gaming, Education, Payments, Soroban
 
-Every transaction ends with a proof card and explorer links. Stack: TypeScript, Vite, three.js, `@stellar/stellar-sdk`, Soroban (Rust), Vitest and Playwright. Desktop and phone, touch and keyboard.
+**Links**
+- Live: https://codekaya.github.io/stellarorbit/
+- For judges, all Chapter 1 lessons open: https://codekaya.github.io/stellarorbit/?unlock=all
+- Code: https://github.com/codekaya/stellarorbit
+- Video: <YouTube link, optional>
 
-**Roadmap to December 29:**
-- Chapter 2, Money World: stablecoins, anchors, remittances, bank-issued dollars, wallets.
-- Chapter 3, Wall Street Onchain: tokenized funds, oracles, DeFi pools, the 2026 attacks and the validator emergency brake.
-- Chapter 4, Tomorrow's Network: privacy proofs, smart accounts, consensus speed, quantum-safe signatures, AI agents that pay.
-- A Final set at Meridian Lisbon, and a 2026 Timeline of 73 sourced events unlocked as you play.
-- Reflector oracle and Passkey Kit smart wallet onboarding, plus more chain actions in Chapters 2 to 4.
+**Description**
 
-Play: https://codekaya.github.io/stellarorbit/ (all Chapter 1 lessons: `?unlock=all`)
-Code: https://github.com/codekaya/stellarorbit
+People hear about Stellar and still can't say what it does. Stellar Atlas lets them play it. You travel between pastel islands, meet a guide, solve a short puzzle, and then the game does the real thing on Stellar testnet and shows you the transaction in an explorer. The game creates a testnet key in your browser and signs locally, so a newcomer starts in seconds.
+
+**Live now: Chapter 1 "First Orbit", 7 lessons**
+- Two Keys: turn rings to build a path; learn what a public and a secret key do.
+- Fuel & Reserve: every light you set locks 0.5 XLM and lifts an isle. Pick up USDC and that light stays locked, which changes the way ahead. This is how trustline reserves work, as a puzzle.
+- Five-Second Pages: a quorum puzzle that rings on each real ledger close, from a Horizon stream.
+- Check the Issuer: find the real USDC among decoys with look-alike domains, then open a trustline to it.
+- Exchange Bridges: a real 10 XLM to USDC path payment on the SDEX.
+- Message in a Bottle: a 5 XLM gift link a friend claims by merging the gift account.
+- Code That Keeps Score: repair a Soroban contract, then post your time to an onchain leaderboard.
+
+**How it uses Stellar (testnet)**
+Friendbot, Horizon ledger stream, changeTrust, strictSendPaths and pathPaymentStrictSend, createAccount, accountMerge, and a Soroban leaderboard in Rust that calls require_auth on the player. No backend.
+
+**Verify it**
+- Leaderboard contract: CCZ36GXBG5HVVZ7ZWAP55MAQJDVQQW5PVCDXLSUPI5NDBWCLG7H4ANKT
+  https://stellar.expert/explorer/testnet/contract/CCZ36GXBG5HVVZ7ZWAP55MAQJDVQQW5PVCDXLSUPI5NDBWCLG7H4ANKT
+- Market maker's first offers: https://stellar.expert/explorer/testnet/tx/88e14cae2d8159039c73893496dbcddbf45c779642094d660be3fb052d455b21
+
+**Who it is for**
+Newcomers who want to understand Stellar before they hold any funds, and communities or ambassadors who need one link to share with them.
+
+**Built with**
+TypeScript, Vite, three.js, @stellar/stellar-sdk, Soroban (Rust), Vitest, Playwright. Works on desktop and phone, with touch, keyboard and reduced motion. The repository starts on December 20, 2026.
+
+**Next**
+Chapters 2 to 4 are designed and marked "Coming soon" in the game: stablecoins and remittances, tokenized funds and oracles, privacy, smart accounts and AI agents that pay.
+
+**Also submitted to**
+Build Your Bridge (Stellar Passport), December 2026.

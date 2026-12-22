@@ -17,8 +17,8 @@ This year a lot happened on Stellar. Six protocol upgrades. MetaMask added Stell
 **[0:20 to 0:40] Press Play. Show the galaxy map, then click First Orbit.**
 Stellar Atlas is a small world of floating islands. Each island is one lesson. You don't install a wallet and you don't write down a seed phrase. You open a link, and the game creates a Stellar testnet account for you in the browser.
 
-**[0:40 to 1:10] Open the first lesson. Show "How to play", turn a ring in Two Keys, build one item in Fuel & Reserve.**
-Every lesson is a short puzzle with three rounds. In Two Keys you learn that an account has a public address and a secret key. In Fuel & Reserve you build on a tiny budget, and you feel why every trustline or offer locks half a lumen of reserve.
+**[0:40 to 1:10] Open the first lesson. Show "How to play", turn a ring in Two Keys, lift one isle in Fuel & Reserve.**
+Every lesson is a short puzzle. In Two Keys you learn that an account has a public address and a secret key. In Fuel & Reserve each light lifts an island and locks half a lumen, just like a trustline does.
 
 **[1:10 to 1:45] Reject one ship in Check the Issuer, then build the route in Exchange Bridges and press Send. On the proof card, open the stellar.expert link.**
 In Check the Issuer you are a customs officer. Ships arrive that all say USDC, but only one issuer is real. Pick it, and the game opens a real trustline. In Exchange Bridges you find the best route from XLM to USDC through the exchange, and the game sends a real path payment. Here is the transaction, live on the explorer. Nothing is faked.

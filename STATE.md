@@ -31,6 +31,6 @@
 - `Minigame.rounds` artık seviye sayısı (`number`).
 
 ## Açık sorunlar
-- Full Orbit kuralları (çift teslim, eski kod) doğrulanmadı: DoraHacks sayfası otomatik okunamıyor (405); Yusuf sayfadan yapıştırmalı.
+- Full Orbit başvurusu: metin hazır (`docs/submission.md` (b)); DoraHacks girişi Yusuf'ta, formu Yusuf gönderir. İkincil kaynaklara göre yalnız 14-29 Aralık işi sayılır, video şart görünmüyor; çift teslim kuralı hâlâ doğrulanmadı (resmi sayfa otomatik okunamıyor).
 - Yusuf'a açık sorular: fragmandaki kanıt kartı canlıdan yeniden çekilsin mi; ilk commit'teki araştırma notları için geçmiş yeniden yazımı.
 - `npm run e2e` (reuseExistingServer) 5199'daki başka bir sunucuyu (ör. worktree açılırsa) yeniden kullanabilir; e2e gerçek 3D ile yavaş (SwiftShader).

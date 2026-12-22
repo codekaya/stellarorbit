@@ -38,7 +38,7 @@ More detail on setup and each transaction: [docs/chain.md](docs/chain.md).
 ## What's in Chapter 1 "First Orbit"
 
 1. **Two Keys:** your public key is your address, your secret key signs. Turn rings to build a path to the gate.
-2. **Fuel & Reserve:** fees and the minimum balance. Plan your spending without dropping below the reserve line.
+2. **Fuel & Reserve:** each trustline locks 0.5 XLM until you empty and close it. Lift floating isles with your lights, collect USDC and EURC, and lead Wick to the gate.
 3. **Five-Second Pages:** how validators agree on a new ledger about every 5 seconds without mining. Build trust bridges until the network agrees.
 4. **Check the Issuer:** a token is a code plus an issuer. Inspect ships at customs and let only the real USDC in.
 5. **Exchange Bridges:** path payments convert one asset to another in a single transaction. Line up the route that pays the most USDC.
