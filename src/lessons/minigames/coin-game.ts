@@ -4,7 +4,7 @@ import type { Minigame, MinigameResult } from '../../game/types';
 import type { GameContext } from './donen-yol';
 import { chip, centre, coinArt, H, paint, scene, W } from './coin-art';
 import { first, isOpen, levels, offers, points, slide, solve, steps, type Coin, type Direction, type Money } from './coin';
-import { animator, frame, keys } from './frame';
+import { animator, frame, keys, wait } from './frame';
 import './coin.css';
 
 const goals = ['Swipe to send the coin to your friend.', 'Turn XLM into USDC on the way.', 'No direct offer here. Go through TRY.',
@@ -17,6 +17,7 @@ const learned = [
   'Different routes pay different amounts, so it is worth comparing them. (The rates here are examples.)',
   'A payment can pass through up to five currencies on the way. Next, a real one: 10 XLM on testnet.',
 ];
+const dock = -1;                                          // a tip under the board, where it hides nothing
 const smooth = (t: number) => 1 - (1 - t) ** 2;
 const show = (n: number) => String(Math.round(n * 100) / 100);
 
@@ -33,8 +34,8 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
     let index = 0, score = 0, moves = 0, hints = 0, failed = 0;
     let l = levels[0], coin: Coin = first(l);
     let past: Coin[] = [], track: Coin[] = [], tracks: Coin[][] = [];
-    let phase: 'play' | 'done' = 'play', busy = false, next: Direction | undefined, hintNext = false;
-    let svg: SVGSVGElement, piece: SVGGElement, tipAt = 0, tipTimer = 0, idle = 0, hinted = '';
+    let phase: 'play' | 'done' = 'play', busy = false, refusing = false, next: Direction | undefined, hintNext = false;
+    let svg: SVGSVGElement, piece: SVGGElement, tipAt = 0, tipTimer = 0, idle = 0, hinted = '', told = -1;
     let choice: PathQuote | undefined;
 
     // The real payment after the puzzle uses the live route that pays the most.
@@ -55,7 +56,7 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
       clearTimeout(idle);
       resolve({ won, score, ms: Math.round(performance.now() - started), choice: won ? choice : undefined });
     }
-    void loading.then(() => ctx.onWinHook?.(() => { score = game.goodScore; finish(true); }));
+    void loading.then(() => { if (!signal.aborted) ctx.onWinHook?.(() => { score = game.goodScore; finish(true); }); });
 
     function begin() {
       l = levels[index];
@@ -93,7 +94,7 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
       const mini = (m: Money) => `<svg viewBox="-13 -13 26 27" aria-hidden="true">${chip(m, 12)}</svg>`;
       route.innerHTML = parts.map(c => `<span>${mini(c.money)}${show(c.amount)} ${c.money}</span>`).join('<i>→</i>');
       view.get('.goal').innerHTML = `Friend wants <b>${l.min} USDC</b> or more · <b class="moves">${moves} swipe${moves === 1 ? '' : 's'}</b>, best ${l.best}`;
-      view.get<HTMLButtonElement>('.undo').disabled = view.get<HTMLButtonElement>('.again').disabled = !past.length;
+      view.get<HTMLButtonElement>('.undo').disabled = view.get<HTMLButtonElement>('.again').disabled = phase !== 'play' || !past.length;
     }
 
     /** The coin lives in the row it is on, so towers in front of it stay in front. */
@@ -124,19 +125,30 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
       view.get('.trail').innerHTML = out;
     }
 
+    function rings(ice = '', tiles = '') {
+      view.get('.spots').innerHTML = ice;
+      view.get('.marks').innerHTML = tiles;
+    }
     /** Shows where each swipe would stop, and in which currency. */
     function landings() {
       const arrows = ['M-5-8L4 0L-5 8', 'M-8-5L0 4L8-5', 'M5-8L-4 0L5 8', 'M-8 5L0-4L8 5'];
-      view.get('.spots').innerHTML = phase !== 'play' ? '' : ([0, 1, 2, 3] as Direction[]).map(d => {
+      // A ring on the ice lies under the towers; on an offer it is a frame around the tile.
+      let ice = '', tiles = '';
+      if (phase === 'play') for (const d of [0, 1, 2, 3] as Direction[]) {
         const s = slide(l, coin, d), last = s.cells.at(-1);
-        if (!last) return '';
+        if (!last) continue;
         const [fill, edge] = paint[last.money];
-        return `<g transform="translate(${centre(l, last.at).join(' ')})"><g class="landing" data-go="${d}"><circle r="21" fill="${fill}" stroke="${fill}"/><path d="${arrows[d]}" stroke="${edge}"/></g></g>`;
-      }).join('');
+        const place = `<g transform="translate(${centre(l, last.at).join(' ')})"><g class="landing" data-go="${d}">`;
+        if (offers[l.cells[last.at]]) tiles += `${place}<rect x="-31" y="-27" width="62" height="54" rx="9" stroke="${edge}"/></g></g>`;
+        else ice += `${place}<circle r="21" fill="${fill}" stroke="${fill}"/><path d="${arrows[d]}" stroke="${edge}"/></g></g>`;
+      }
+      rings(ice, tiles);
     }
 
     async function go(d: Direction) {
       if (phase !== 'play') return;
+      if (refusing) return;
+      hintNext = false;
       if (busy) { next = d; return; }
       const s = slide(l, coin, d);
       hush();
@@ -155,7 +167,7 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
       }
       busy = true;
       view.root.toggleAttribute('data-busy', true);
-      view.get('.spots').innerHTML = '';
+      rings();
       ctx.sfx('turn');
       past.push(coin);
       tracks.push(track);
@@ -202,13 +214,15 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
     /** The friend cannot take it: the whole payment rolls back to the start, as XLM. */
     async function refuse(why: 'wrong' | 'less') {
       failed++;
+      refusing = true;
       next = undefined;
+      hintNext = false;
       ctx.sfx('loss');
-      view.get('.spots').innerHTML = '';
+      rings();
       const back = [...track].reverse();
       say(why === 'wrong' ? `"I asked for USDC, not ${coin.money}." The payment fails.`
         : `Only ${show(coin.amount)} USDC. Your friend needs ${l.min}. The payment fails.`, l.friend, 0);
-      await animate(1500, () => { /* time to read */ });
+      await wait(signal, 1700);
       if (signal.aborted) return;
       const path = back.map(c => centre(l, c.at));
       let shown = '';
@@ -222,7 +236,8 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
       reset();
       moves = 0;
       draw();
-      say('Nothing was sent. You still have your 10 XLM.', l.start, 2600);
+      refusing = false;
+      say('Nothing was sent. You still have your 10 XLM.', dock, 2600);
     }
 
     function rewind(all: boolean) {
@@ -248,16 +263,18 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
     function aim() {
       const matrix = svg.getScreenCTM();
       if (!matrix) return;
-      const stage = view.stage.getBoundingClientRect(), [x, y] = centre(l, tipAt);
+      const stage = view.stage.getBoundingClientRect(), 
+        [x, y] = tipAt === dock ? [l.width * W / 2, l.height * H + 84] : centre(l, tipAt);
       const p = new DOMPoint(x, y).matrixTransform(matrix), w = tip.offsetWidth, h = tip.offsetHeight;
       const left = Math.min(Math.max(p.x - stage.left - w / 2, 10 - stage.left), innerWidth - stage.left - w - 10);
-      const top = Math.floor(tipAt / l.width) < l.height / 2 ? p.y - stage.top + (H / 2 + 6) * matrix.a : p.y - stage.top - 60 * matrix.a - h;
+      const top = tipAt === dock ? p.y - stage.top : Math.floor(tipAt / l.width) < l.height / 2 ? p.y - stage.top + (H / 2 + 6) * matrix.a : p.y - stage.top - 60 * matrix.a - h;
       tip.style.transform = `translate(${left}px, ${top}px)`;
     }
     window.addEventListener('resize', () => { if (tip.classList.contains('on')) aim(); }, { signal });
     function hush() {
       clearTimeout(tipTimer);
       tip.classList.remove('on');
+      svg.querySelector('.push')?.remove();
       svg.querySelectorAll('.pulse').forEach(n => n.classList.remove('pulse'));
       view.root.querySelector('.nudge')?.classList.remove('nudge');
     }
@@ -269,7 +286,10 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
     function point(d: Direction, text: string) {
       const spot = svg.querySelector(`[data-go="${d}"]`);
       spot?.classList.add('pulse');
-      say(text, slide(l, coin, d).cells.at(-1)!.at, 0);
+      // Three arrows leave the coin in the direction to swipe.
+      view.get('.marks').insertAdjacentHTML('beforeend', `<g class="push" transform="translate(${centre(l, coin.at).join(' ')}) rotate(${d * 90})">${
+        [36, 50, 64].map((x, i) => `<path style="animation-delay:${i * .16}s" d="M${x - 5}-9L${x + 4} 0L${x - 5} 9"/>`).join('')}</g>`);
+      say(text, dock, 0);
     }
     /** Level 1 is guided. The others say one line about what is new. */
     function guide() {
@@ -277,15 +297,19 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
       if (index === 0) {
         const d = solve(l, coin)?.[0];
         if (d === undefined) return;
-        point(d, !past.length ? 'Swipe right. The coin slides over the offer and becomes USDC.' : 'USDC in hand. Swipe down to your friend.');
-      } else if (index === 1 && !past.length && !failed) {
-        say('Rings show where each swipe stops. Swipe, or tap a ring.', l.width * 6 + 5, 5000);
-      } else if (index === 2 && !past.length && !failed) {
-        say('This offer buys TRY, so for XLM it stands up like a wall.', l.cells.indexOf('c'), 5000);
+        const way = ['right', 'down', 'left', 'up'][d];
+        point(d, slide(l, coin, d).end === 'paid' ? `Now it is USDC. Swipe it ${way} to your friend.`
+          : coin.money === 'XLM' && coin.at === l.start ? `Swipe the coin ${way}, over the offer. It turns into USDC.` : `Swipe ${way}.`);
+      } else if (told !== index && index === 1) {
+        told = index;
+        say('Rings show where each swipe stops.', dock, 6000);
+      } else if (told !== index && index === 2) {
+        told = index;
+        say('An offer that buys TRY stands up like a wall for XLM.', dock, 6000);
       }
     }
     function hint() {
-      if (phase !== 'play') return;
+      if (phase !== 'play' || refusing) return;
       hintNext = busy;
       if (busy) return;
       const id = `${index},${coin.at},${coin.money},${coin.amount}`;
@@ -295,7 +319,7 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
       const d = solve(l, coin)?.[0];
       if (d === undefined) {
         view.get('.undo').classList.add('nudge');
-        say('This route cannot pay enough any more. Undo, or restart.', coin.at, 0);
+        say('This route cannot pay enough any more. Undo, or restart.', dock, 0);
       } else point(d, 'This way.');
       poke();
     }
@@ -345,6 +369,7 @@ export function mount(el: HTMLElement, game: Minigame, ctx: GameContext): Promis
       if (phase !== 'done' || button.disabled) return;
       if (index < levels.length - 1) { index++; begin(); return; }
       button.disabled = true;
+      if (!choice) button.textContent = 'Asking the exchange...';
       await loading;
       if (!choice && !signal.aborted) { loading = loadQuote(); await loading; }
       if (signal.aborted) return;
