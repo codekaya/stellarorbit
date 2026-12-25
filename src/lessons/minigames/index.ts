@@ -7,7 +7,7 @@ export type Mount = (el: HTMLElement, game: Minigame, ctx: GameContext) => Promi
 export const games: Partial<Record<MinigameId, () => Promise<{ mount: Mount }>>> = {
   'donen-yol': () => import('./donen-yol'),
   'rezerv-butce': () => import('./isles-game'),
-  'kur-koprusu': () => import('./kur-koprusu'),
+  'kur-koprusu': () => import('./coin-game'),
   'sise-mesaj': () => import('./sise-mesaj'),
   'kontrat-tamiri': () => import('./kontrat-tamiri'),
   'yeter-cogunluk': () => import('./yeter-cogunluk'),

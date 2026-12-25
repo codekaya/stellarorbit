@@ -1,0 +1,78 @@
+.coin-game .lives { display: none }
+.coin-game .stage { position: relative }
+.coin-game .stage svg.plaza { position: relative; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none }
+.coin-game > :not(.stage) { position: relative; z-index: 1 }
+body:has(.coin-game) #world canvas {
+  -webkit-mask-image: radial-gradient(ellipse max(46vw, 330px) 58% at 50% 45%, transparent 0 78%, #000 100%);
+  mask-image: radial-gradient(ellipse max(46vw, 330px) 58% at 50% 45%, transparent 0 78%, #000 100%);
+}
+.plaza text { font-family: var(--font-body); font-weight: 900; fill: #fffaf0; pointer-events: none }
+
+.plaza .sign .rate { font-size: 14.5px; fill: #33475b }
+.plaza .well { fill: #d9a98b }
+.plaza .face { fill: #c08a72 }
+.plaza .lid { transform: translateY(-22px); transition: transform .28s cubic-bezier(.3, 1.3, .6, 1) }
+.plaza .lid .top { fill: #e9cdb8; stroke: #c79a80; stroke-width: 1.5; transition: fill .25s }
+.plaza .lid .front { fill: #b9877a; transition: opacity .2s }
+.plaza .lid .sign { opacity: .62; transition: opacity .25s }
+.plaza .lid .cast { transform: translateY(22px); transition: opacity .2s }
+.plaza .offer.open .lid .cast { opacity: 0 }
+.plaza .offer.open .lid { transform: none }
+.plaza .offer.open .lid .front { opacity: 0 }
+.plaza .offer.open .lid .top { fill: #ffe7a8; stroke: #eab04a }
+.plaza .offer.open .lid .sign { opacity: 1 }
+
+.plaza .spot { fill: #ffd36e; fill-opacity: .45; stroke: #eab04a; stroke-width: 2.5; stroke-dasharray: 6 5 }
+.plaza .wish { pointer-events: none }
+.plaza .wish rect, .plaza .wish path { fill: #3b76ab }
+.plaza .wish text { font-size: 14.5px }
+.plaza .landing { cursor: pointer }
+.plaza .landing circle { fill-opacity: .16; stroke-width: 3; stroke-dasharray: 5 5 }
+.plaza .landing path { fill: none; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round }
+.plaza .landing rect { fill: #fff; fill-opacity: .01; stroke-width: 3; stroke-dasharray: 5 5 }
+.plaza .landing.pulse rect { stroke-dasharray: none; stroke-width: 5 }
+.plaza .push { pointer-events: none }
+.plaza .push path { fill: none; stroke: #c98a22; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; animation: coin-push 1.1s ease-in-out infinite }
+.plaza .landing.pulse circle { fill-opacity: .5; stroke-dasharray: none; stroke-width: 5 }
+.plaza .landing.pulse { animation: coin-pulse 1.1s ease-in-out infinite; transform-box: fill-box; transform-origin: center }
+.plaza .trail path { fill: none; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; opacity: .5 }
+.plaza .coin { pointer-events: none }
+.plaza .coin .tag rect { fill: #33475b }
+.plaza .coin .tag text { font-size: 14.5px; font-variant-numeric: tabular-nums }
+.plaza .flip { animation: coin-flip .3s ease-out; transform-box: fill-box; transform-origin: center }
+.plaza .bump { animation: coin-bump .24s }
+.plaza .burst { fill: #ffc53f }
+@keyframes coin-pulse { 50% { transform: scale(1.14) } }
+@keyframes coin-push { 0%, 100% { opacity: .25 } 40% { opacity: 1 } }
+@keyframes coin-flip { from { transform: scaleX(.05) } }
+@keyframes coin-bump { 40% { transform: translate(var(--bx), var(--by)) } }
+
+.coin-tip {
+  position: absolute; z-index: 2; left: 0; top: 0; width: max-content; max-width: min(320px, 88vw); padding: 8px 16px; border-radius: 14px;
+  background: #33475b; color: #fff6e8; font: 750 15px/1.3 var(--font-body); text-align: center;
+  box-shadow: 0 8px 24px rgb(51 71 91 / 24%); pointer-events: none; opacity: 0; transition: opacity .18s;
+}
+.coin-tip.on { opacity: 1 }
+
+.coin-game .route { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; min-height: 34px; color: #33475b; font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums }
+.coin-game .route span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap }
+.coin-game .route svg { width: 24px; height: 24px; overflow: visible }
+.coin-game .route svg text { font: 900 12px var(--font-body); fill: #fffaf0 }
+.coin-game .route i { font-style: normal; color: #a5786a }
+.coin-game .goal { font-size: 14px; color: #6e4c48 }
+.coin-game .goal b { color: #33475b }
+.coin-game .tools { display: flex; gap: 10px }
+.coin-game .tools button { min-width: 104px; min-height: 46px; border-radius: 14px; font-size: 16px }
+.coin-game .tools .nudge { box-shadow: 0 0 0 5px #ffc16d99 }
+.coin-game .done p { max-width: 42ch; margin: 6px auto 0; font-size: 17px; line-height: 1.4; text-wrap: balance }
+.coin-game .continue { min-width: 180px }
+@media (max-width: 640px) {
+  .coin-game .prompt { min-height: 0; margin: 14px auto 8px }
+  .coin-game .station { min-height: 184px }
+  .coin-game .route { font-size: 14px; gap: 2px 4px }
+  .coin-game .route svg { width: 19px; height: 19px }
+  .coin-game .route span { gap: 3px }
+  .coin-game .tools { width: 100%; gap: 8px }
+  .coin-game .tools button { min-width: 0; flex: 1; padding: 8px }
+}
+@media (prefers-reduced-motion: reduce) { .plaza * { animation: none !important; transition: none !important } }
