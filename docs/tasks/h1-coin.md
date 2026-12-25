@@ -11,7 +11,7 @@ Replace the old Exchange Bridges mini game (c1-dex) with a real puzzle. First ga
 Solver proves six levels; e2e solves them with real swipes at 390 and 1440; typecheck, test, build, chapter e2e; agy code review; vekil; `kapi h1-coin`.
 
 ## Durum
-2026-12-25: Yusuf: "evet canlıya alalım". Gates running.
+2026-12-25: agy review fixed, vekil 7 after three rounds, accepted by Yusuf ("iyi, canlıya al"). e2e: mobile 39 passed 2 skipped, desktop 41 passed.
 
 ## Sorular
 None.
